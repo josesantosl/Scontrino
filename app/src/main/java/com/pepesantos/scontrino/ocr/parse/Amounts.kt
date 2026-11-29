@@ -15,8 +15,12 @@ object Amounts {
     /** Stray marks the OCR glues to numbers: quotes, underscores, bars... */
     private const val JUNK = "‘’'`“”\"_|>«»*/"
 
-    /** Currency glued to the amount: "R$15,47" (Brazil), "€1,99", "1,99€". */
-    private val CURRENCY = Regex("""^(R\$|US\$|\$|€)|€$""")
+    /**
+     * Any currency symbol glued to the amount (Unicode "Sc": € $ £ ¥ ₹ ...), optionally
+     * with a country prefix ("R$", "US$", "HK$") and after the sign ("-£0.50").
+     * Group 1 keeps the sign.
+     */
+    private val CURRENCY = Regex("""^([-–~]?)[A-Z]{0,3}\p{Sc}|\p{Sc}$""")
 
     /** Amount in cents (negative for discounts), or null if the word is not an amount. */
     fun parseCents(word: String): Long? {
@@ -39,5 +43,5 @@ object Amounts {
     }
 
     private fun clean(word: String) =
-        word.trim().replace(CURRENCY, "").trimStart { it in JUNK }.trimEnd { it in JUNK || it == '.' }
+        CURRENCY.replace(word.trim()) { it.groupValues[1] }.trimStart { it in JUNK }.trimEnd { it in JUNK || it == '.' }
 }

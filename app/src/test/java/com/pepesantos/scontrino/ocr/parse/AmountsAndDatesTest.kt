@@ -27,6 +27,25 @@ class AmountsAndDatesTest {
         assertEquals(199L, Amounts.parseCents("€1,99"))
         assertEquals(199L, Amounts.parseCents("1,99€"))
         assertEquals(402L, Amounts.parseCents("$4.02"))
+        assertEquals(2699L, Amounts.parseCents("£26.99"))
+        assertEquals(1250L, Amounts.parseCents("₹12.50"))
+        assertEquals(310L, Amounts.parseCents("US$3.10"))
+        assertEquals(310L, Amounts.parseCents("HK$3.10"))
+        assertEquals(199L, Amounts.parseCents("1.99£"))
+    }
+
+    @Test
+    fun `the sign before the currency is kept`() {
+        assertEquals(-50L, Amounts.parseCents("-£0.50"))
+        assertEquals(-90L, Amounts.parseCents("-€0,90"))
+        assertEquals(-90L, Amounts.parseCents("~€0,90"))
+    }
+
+    @Test
+    fun `a currency symbol alone or with letters only is not an amount`() {
+        assertNull(Amounts.parseCents("£"))
+        assertNull(Amounts.parseCents("EUR"))
+        assertNull(Amounts.parseCents("€/kg"))
     }
 
     @Test
