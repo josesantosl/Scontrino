@@ -1,0 +1,11 @@
+# source.png | caption        (a.png+b.png = two phones side by side)
+# Order here = order in the store. See scripts/frame_screenshots.sh.
+
+1.png | 所有小票，一目了然
+2.png | 拍下小票
+3.png | 商品自动识别填写
+4.png | 每件商品的价格、重量和分类
+5.png | 每家超市花了多少
+12.png | 找出哪里买最便宜
+7.png+8.png | 钱都花在哪些商品和分类上
+10.png | 会员卡随身带

@@ -20,6 +20,7 @@ one locale at a time for all seven languages.
 *** WAIT Generate fake tickets
 **** DONE scripted
 **** DONE printed
+[[./scripts/demo_receipts/printed.jpeg]]
 **** DONE cut printed tickets
 **** WAIT capture scanner and scanned stickers
  ~waiting~ for the paper to flatten out
