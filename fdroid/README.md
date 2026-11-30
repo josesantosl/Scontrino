@@ -19,10 +19,29 @@ the app build itself.
 
 ## Recipe
 
+The versionCode is `baseVersionCode * 10` (`app/build.gradle.kts`; beta builds use `* 10 + 1`),
+so version 1.0 is 10 and its changelog is `fastlane/metadata/android/<locale>/changelogs/10.txt`.
+
 ```yaml
+Categories:
+  - Finance Manager
+  - Market & Price
+  - Pass Wallet
+  - Shopping List
+License: TODO  # SPDX id, once the project has a LICENSE file
+AuthorName: José Santos L.
+SourceCode: https://github.com/josesantosl/Scontrino
+IssueTracker: https://github.com/josesantosl/Scontrino/issues
+Changelog: https://github.com/josesantosl/Scontrino/blob/HEAD/RoadMap.org
+
+AutoName: Scontrino
+
+RepoType: git
+Repo: https://github.com/josesantosl/Scontrino.git
+
 Builds:
   - versionName: '1.0'
-    versionCode: 1
+    versionCode: 10
     commit: v1.0
     subdir: app
     sudo:
@@ -39,7 +58,14 @@ Builds:
         ../opencv/build-opencv.sh
     gradle:
       - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 10
 ```
+
+AutoUpdateMode/UpdateCheckMode need a `v<versionName>` tag per release (`git tag v1.0`).
 
 If fdroiddata doesn't have them yet, the srclibs go in `srclibs/OpenCV.yml` and
 `srclibs/KleidiCV.yml`:

@@ -82,6 +82,12 @@ android {
         compose = true
         buildConfig = true
     }
+    // AGP otherwise embeds a dependency list encrypted for Google in the APK/AAB: F-Droid
+    // rejects it, and it breaks reproducible builds.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 }
 
 androidComponents {
