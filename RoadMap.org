@@ -33,6 +33,13 @@ one locale at a time for all seven languages.
 Taken from a release build on an emulator with demo data filled in by hand, with
 the system bar in demo mode (fixed clock, full battery, no notifications).
 Backgrounds and captions are added afterwards.
+** DONE License: GPL-3.0-only
+CLOSED: [2026-11-30 Mon]
+The day the project got its license; before this, all rights were reserved.
+GPL-3.0-only, so forks have to stay free software and their improvements can
+come back. Two additional terms under section 7 (in NOTICE): the name
+"Scontrino" and the icon are not licensed (7e), and modified versions must use
+another name and icon and not pass as the original (7c).
 ** TODO Release signing key
 The release build is currently signed with the debug key for local testing. A
 real keystore has to be created and kept safe before anything is published:

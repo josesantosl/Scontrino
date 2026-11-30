@@ -50,9 +50,13 @@ Active development. Preparing the first release on F-Droid and Google Play, curr
 
 ## License
 
-© 2026 José Santos L. All rights reserved.
+© 2026 José Santos L.
 
-The source code is publicly available for reference and portfolio purposes only. No license is granted to use, copy, modify, or redistribute it.
+Scontrino is free software, licensed under the [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only), with the additional terms in [NOTICE](NOTICE).
+
+### Trademark
+
+The license covers the code, not the name or the logo. The name "Scontrino" and the app icon are not licensed: forks are welcome, but must be published under a different name and icon and must not be presented as the original app (GPL-3.0 section 7(c) and 7(e), see [NOTICE](NOTICE)).
 
 
 ---

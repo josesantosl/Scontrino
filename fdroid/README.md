@@ -28,7 +28,7 @@ Categories:
   - Market & Price
   - Pass Wallet
   - Shopping List
-License: TODO  # SPDX id, once the project has a LICENSE file
+License: GPL-3.0-only
 AuthorName: José Santos L.
 SourceCode: https://github.com/josesantosl/Scontrino
 IssueTracker: https://github.com/josesantosl/Scontrino/issues
