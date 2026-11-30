@@ -101,12 +101,12 @@ fun AddReceiptScreen(
      */
     onScan: (() -> Unit)? = null,
     /**
-     * Opens the OCR lab (top bar button, debug builds only), with [scanImage]'s photo when
+     * Opens the OCR lab (top bar button, tester tools only), with [scanImage]'s photo when
      * reviewing a scan; null hides it. This screen stays as it is underneath.
      */
     onOpenLab: (() -> Unit)? = null,
     /**
-     * Shares [scanImage]'s image and OCR JSON (button above the note, debug builds only, with
+     * Shares [scanImage]'s image and OCR JSON (button above the note, tester tools only, with
      * the lab icon to tell it is part of testing); null hides it.
      */
     onShareScan: (() -> Unit)? = null,

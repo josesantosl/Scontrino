@@ -15,13 +15,13 @@ class ScannedReceiptImage(
     val bitmap: Bitmap,
     /** Box of each row of the chosen reading, in [bitmap] coordinates. */
     val rowBoxes: List<BoundingBox>,
-    /** The photo it was read from, to open it again in the OCR lab (debug builds). */
+    /** The photo it was read from, to open it again in the OCR lab (tester tools). */
     val source: Uri? = null,
     /**
-     * Debug builds only: the scan's full-resolution image and OCR JSON as files to share
+     * Tester tools only: the scan's full-resolution image and OCR JSON as files to share
      * (see [OcrShareFiles]); null in release builds.
      */
-    val debugShare: (suspend () -> List<File>?)? = null,
+    val testerShare: (suspend () -> List<File>?)? = null,
 ) {
     /** The parts of the image showing [rows], one per run of consecutive rows. */
     fun crops(rows: List<Int>): List<BoundingBox> =
@@ -37,11 +37,11 @@ class ScannedReceiptImage(
         fun of(
             result: ReceiptScanner.Result,
             photo: Uri?,
-            debugShare: (suspend () -> List<File>?)? = null,
+            testerShare: (suspend () -> List<File>?)? = null,
         ): ScannedReceiptImage {
             val source = result.processed.bitmap
             val boxes = result.best.rows.map { it.box }
-            if (source.width <= MAX_WIDTH) return ScannedReceiptImage(source, boxes, photo, debugShare)
+            if (source.width <= MAX_WIDTH) return ScannedReceiptImage(source, boxes, photo, testerShare)
 
             val factor = MAX_WIDTH.toDouble() / source.width
             fun Int.scaled() = (this * factor).roundToInt()
@@ -49,7 +49,7 @@ class ScannedReceiptImage(
                 bitmap = source.scale(MAX_WIDTH, source.height.scaled()),
                 rowBoxes = boxes.map { BoundingBox(it.left.scaled(), it.top.scaled(), it.right.scaled(), it.bottom.scaled()) },
                 source = photo,
-                debugShare = debugShare,
+                testerShare = testerShare,
             )
         }
     }

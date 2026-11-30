@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="649" height="2462" viewBox="0 0 649 2462" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="649" height="2510" viewBox="0 0 649 2510" font-family="sans-serif" font-size="13">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<line x1="30" y1="15" x2="30" y2="2432" stroke="#424242" stroke-width="2"/>
-<polygon points="23,2430 37,2430 30,2444" fill="#424242"/>
+<line x1="30" y1="15" x2="30" y2="2480" stroke="#424242" stroke-width="2"/>
+<polygon points="23,2478 37,2478 30,2492" fill="#424242"/>
 <circle cx="30" cy="30" r="5" fill="#2e7d32"/>
 <text x="50" y="34.5" fill="#212121"><tspan>Project structure and tab navigation</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-05-05</tspan></text>
 <circle cx="30" cy="54" r="5" fill="#2e7d32"/>
@@ -157,47 +157,51 @@
 <circle cx="30" cy="1854" r="5" fill="#2e7d32"/>
 <text x="50" y="1858.5" fill="#212121"><tspan>Turn off system backup for now</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-11-28</tspan></text>
 <circle cx="30" cy="1878" r="5" fill="#2e7d32"/>
-<text x="50" y="1882.5" fill="#212121"><tspan>Share a scan for testing</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-11-30</tspan></text>
+<text x="50" y="1882.5" fill="#212121"><tspan>Beta build for testers</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-11-30</tspan></text>
 <circle cx="30" cy="1902" r="5" fill="#2e7d32"/>
-<text x="50" y="1906.5" fill="#212121"><tspan>Open the lab from the new receipt screen</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-11-30</tspan></text>
-<circle cx="30" cy="1936" r="5" fill="#ef6c00"/>
-<text x="50" y="1940.5" fill="#212121"><tspan>Store screenshots</tspan><tspan fill="#c0605a" font-weight="normal">: 2026-12-01</tspan></text>
+<text x="50" y="1906.5" fill="#212121"><tspan>Share a scan for testing</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-11-30</tspan></text>
+<circle cx="30" cy="1926" r="5" fill="#2e7d32"/>
+<text x="50" y="1930.5" fill="#212121"><tspan>Open the lab from the new receipt screen</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-11-30</tspan></text>
 <circle cx="30" cy="1960" r="5" fill="#ef6c00"/>
-<text x="50" y="1964.5" fill="#212121"><tspan>Line and crease eraser in regular scanning</tspan></text>
+<text x="50" y="1964.5" fill="#212121"><tspan>Store screenshots</tspan><tspan fill="#c0605a" font-weight="normal">: 2026-12-01</tspan></text>
 <circle cx="30" cy="1984" r="5" fill="#ef6c00"/>
-<text x="50" y="1988.5" fill="#212121"><tspan>Portuguese receipts</tspan></text>
-<circle cx="30" cy="2018" r="5" fill="#1565c0"/>
-<text x="50" y="2022.5" fill="#212121"><tspan>Release signing key</tspan></text>
+<text x="50" y="1988.5" fill="#212121"><tspan>Line and crease eraser in regular scanning</tspan></text>
+<circle cx="30" cy="2008" r="5" fill="#ef6c00"/>
+<text x="50" y="2012.5" fill="#212121"><tspan>Portuguese receipts</tspan></text>
 <circle cx="30" cy="2042" r="5" fill="#1565c0"/>
-<text x="50" y="2046.5" fill="#212121"><tspan>First release on F-Droid</tspan></text>
+<text x="50" y="2046.5" fill="#212121"><tspan>Release signing key</tspan></text>
 <circle cx="30" cy="2066" r="5" fill="#1565c0"/>
-<text x="50" y="2070.5" fill="#212121"><tspan>First release on Google Play</tspan></text>
+<text x="50" y="2070.5" fill="#212121"><tspan>Closed test on Google Play</tspan></text>
 <circle cx="30" cy="2090" r="5" fill="#1565c0"/>
-<text x="50" y="2094.5" fill="#212121"><tspan>Regression tests on real receipt photos</tspan></text>
+<text x="50" y="2094.5" fill="#212121"><tspan>First release on F-Droid</tspan></text>
 <circle cx="30" cy="2114" r="5" fill="#1565c0"/>
-<text x="50" y="2118.5" fill="#212121"><tspan>French receipt column headers</tspan></text>
+<text x="50" y="2118.5" fill="#212121"><tspan>First release on Google Play</tspan></text>
 <circle cx="30" cy="2138" r="5" fill="#1565c0"/>
-<text x="50" y="2142.5" fill="#212121"><tspan>tutorial First launch: adding a receipt</tspan></text>
+<text x="50" y="2142.5" fill="#212121"><tspan>Regression tests on real receipt photos</tspan></text>
 <circle cx="30" cy="2162" r="5" fill="#1565c0"/>
-<text x="50" y="2166.5" fill="#212121"><tspan>explain First item edit: aliases and product size</tspan></text>
+<text x="50" y="2166.5" fill="#212121"><tspan>French receipt column headers</tspan></text>
 <circle cx="30" cy="2186" r="5" fill="#1565c0"/>
-<text x="50" y="2190.5" fill="#212121"><tspan>explain After the first receipt: add a loyalty card</tspan></text>
+<text x="50" y="2190.5" fill="#212121"><tspan>tutorial First launch: adding a receipt</tspan></text>
 <circle cx="30" cy="2210" r="5" fill="#1565c0"/>
-<text x="50" y="2214.5" fill="#212121"><tspan>Price comparison hint</tspan></text>
+<text x="50" y="2214.5" fill="#212121"><tspan>explain First item edit: aliases and product size</tspan></text>
 <circle cx="30" cy="2234" r="5" fill="#1565c0"/>
-<text x="50" y="2238.5" fill="#212121"><tspan>Replay the tutorial from settings</tspan></text>
+<text x="50" y="2238.5" fill="#212121"><tspan>explain After the first receipt: add a loyalty card</tspan></text>
 <circle cx="30" cy="2258" r="5" fill="#1565c0"/>
-<text x="50" y="2262.5" fill="#212121"><tspan>User-controlled backups</tspan></text>
-<circle cx="30" cy="2292" r="5" fill="#8e24aa"/>
-<text x="50" y="2296.5" fill="#555555"><tspan>Column-based reading</tspan></text>
-<circle cx="30" cy="2316" r="5" fill="#8e24aa"/>
-<text x="50" y="2320.5" fill="#555555"><tspan>Simplified Chinese receipts</tspan></text>
+<text x="50" y="2262.5" fill="#212121"><tspan>Price comparison hint</tspan></text>
+<circle cx="30" cy="2282" r="5" fill="#1565c0"/>
+<text x="50" y="2286.5" fill="#212121"><tspan>Replay the tutorial from settings</tspan></text>
+<circle cx="30" cy="2306" r="5" fill="#1565c0"/>
+<text x="50" y="2310.5" fill="#212121"><tspan>User-controlled backups</tspan></text>
 <circle cx="30" cy="2340" r="5" fill="#8e24aa"/>
-<text x="50" y="2344.5" fill="#555555"><tspan>Fine-tune Tesseract for slashed zeros</tspan></text>
+<text x="50" y="2344.5" fill="#555555"><tspan>Column-based reading</tspan></text>
 <circle cx="30" cy="2364" r="5" fill="#8e24aa"/>
-<text x="50" y="2368.5" fill="#555555"><tspan>Personal tip: use a receipt as a shopping list</tspan></text>
+<text x="50" y="2368.5" fill="#555555"><tspan>Simplified Chinese receipts</tspan></text>
 <circle cx="30" cy="2388" r="5" fill="#8e24aa"/>
-<text x="50" y="2392.5" fill="#555555"><tspan>Store video: shows how the app works while selling it.</tspan></text>
+<text x="50" y="2392.5" fill="#555555"><tspan>Fine-tune Tesseract for slashed zeros</tspan></text>
 <circle cx="30" cy="2412" r="5" fill="#8e24aa"/>
-<text x="50" y="2416.5" fill="#555555"><tspan>Tablet and landscape layout</tspan></text>
+<text x="50" y="2416.5" fill="#555555"><tspan>Personal tip: use a receipt as a shopping list</tspan></text>
+<circle cx="30" cy="2436" r="5" fill="#8e24aa"/>
+<text x="50" y="2440.5" fill="#555555"><tspan>Store video: shows how the app works while selling it.</tspan></text>
+<circle cx="30" cy="2460" r="5" fill="#8e24aa"/>
+<text x="50" y="2464.5" fill="#555555"><tspan>Tablet and landscape layout</tspan></text>
 </svg>

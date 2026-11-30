@@ -1,12 +1,12 @@
 package com.pepesantos.scontrino.ui.viewmodel
 
 import android.app.Application
-import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.pepesantos.scontrino.BuildConfig
 import com.pepesantos.scontrino.data.settings.SettingsRepository
 import com.pepesantos.scontrino.ocr.OcrJson
 import com.pepesantos.scontrino.ocr.OcrLanguage
@@ -66,10 +66,7 @@ class ScanReceiptViewModel @JvmOverloads constructor(
 
     private var job: Job? = null
 
-    private val isDebuggable =
-        application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-
-    /** Debug builds: the last scan's files to share, written while it is reviewed. */
+    /** Tester tools: the last scan's files to share, written while it is reviewed. */
     private var shareFiles: Deferred<List<File>>? = null
 
     /** The photo being read or last read, to read it again in other languages. */
@@ -89,11 +86,11 @@ class ScanReceiptViewModel @JvmOverloads constructor(
                 _state.value = if (result.parsed.items.isEmpty()) {
                     ScanState.NothingFound
                 } else {
-                    val share = if (isDebuggable) writeShareFiles(result) else null
+                    val share = if (BuildConfig.TESTER_TOOLS) writeShareFiles(result) else null
                     ScanState.Done(
                         result.parsed,
                         withContext(Dispatchers.Default) {
-                            ScannedReceiptImage.of(result, uri, debugShare = share?.let { files -> { files.await() } })
+                            ScannedReceiptImage.of(result, uri, testerShare = share?.let { files -> { files.await() } })
                         },
                     )
                 }

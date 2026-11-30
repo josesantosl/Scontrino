@@ -148,7 +148,7 @@ class OcrDebugViewModel @JvmOverloads constructor(
                     }
                 }
                 val scanImage = withContext(Dispatchers.Default) {
-                    ScannedReceiptImage.of(scan, uri, debugShare = ::shareFiles)
+                    ScannedReceiptImage.of(scan, uri, testerShare = ::shareFiles)
                 }
                 _uiState.update {
                     it.copy(

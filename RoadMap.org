@@ -36,7 +36,22 @@ Backgrounds and captions are added afterwards.
 ** TODO Release signing key
 The release build is currently signed with the debug key for local testing. A
 real keystore has to be created and kept safe before anything is published:
-losing it means users can't update the app.
+losing it means users can't update the app. Plan: one key for everything, our
+own key uploaded to Play App Signing when the app is created, and reproducible
+builds so F-Droid ships the same signature; users and testers can then move
+between stores without reinstalling.
+** DONE Beta build for testers
+CLOSED: [2026-11-30 Mon]
+A third build type next to debug and release: release as it will be published
+(R8, ARM only, same package and signing) plus the tester tools (OCR lab, share
+image + JSON). Tester tools hang on one flag, on in debug and beta and a
+constant off in release, so their code isn't even in the published app. Beta's
+version code is release's plus one, so on Play's closed testing track testers
+get the beta and keep their data when they go back to the normal app.
+** TODO Closed test on Google Play
+New personal developer accounts need a closed test with at least 12 testers
+opted in for 14 days in a row before publishing to production. The beta build
+goes on that track; the clean release build goes to production.
 ** TODO First release on F-Droid
 The build recipe is drafted. Everything builds from source:
 - Tesseract4Android comes from JitPack, which F-Droid accepts.
@@ -338,7 +353,7 @@ CLOSED: [2026-11-23 Mon]
 Tried: the zoom ended up too close to be useful.
 ** DONE Share a scan for testing
 CLOSED: [2026-11-30 Mon]
-Debug builds only. From the scan review: share the processed image together
+Debug and beta builds only. From the scan review: share the processed image together
 with the OCR JSON, so testers can send new receipt formats easily. Copying the
 JSON alone stays in the lab. Nothing is kept: a temporary file, deleted when
 leaving the review.
@@ -360,7 +375,7 @@ read, so the full-resolution image doesn't stay in memory during the review, and
 are deleted when the review is left.
 ** DONE Open the lab from the new receipt screen
 CLOSED: [2026-11-30 Mon]
-Debug builds only. A lab button in the top bar of the new receipt screen
+Debug and beta builds only. A lab button in the top bar of the new receipt screen
 replaces the one in the receipts list. In a scan review it reads the same photo
 again with the scan's own options (copy and share are there); in an empty
 receipt the lab opens empty, to pick a photo from the gallery. It opens on top
@@ -495,7 +510,7 @@ what you plan to buy, then fill in prices and weights while shopping or back hom
 Dismissable card, not a coach mark. Proposed trigger: the first manual receipt
 once there are at least three saved. Not convinced it's the right moment yet.
 ** TODO Replay the tutorial from settings
-Debug builds for now; whether it stays in release is undecided.
+Debug and beta builds for now; whether it stays in release is undecided.
 
 ** IDEA Store video: shows how the app works while selling it.
 It works as both a tutorial and an ad. It shows the most common workflow of the app.

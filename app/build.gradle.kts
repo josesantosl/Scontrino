@@ -4,6 +4,10 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// Bump this for each version. Release gets baseVersionCode * 10 and beta * 10 + 1, so on the
+// Play closed track a tester always gets the beta build over the production one.
+val baseVersionCode = 1
+
 android {
     namespace = "com.pepesantos.scontrino"
     compileSdk {
@@ -16,7 +20,7 @@ android {
         applicationId = "com.pepesantos.scontrino"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
+        versionCode = baseVersionCode * 10
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -25,10 +29,15 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
+
+        // Tools for people testing the app (OCR lab, share image + JSON...). Never in release:
+        // there it is a constant false, so R8 strips that code.
+        buildConfigField("boolean", "TESTER_TOOLS", "false")
     }
 
     buildTypes {
         debug {
+            buildConfigField("boolean", "TESTER_TOOLS", "true")
             // Allow running on the x86_64 emulator during development.
             ndk {
                 abiFilters += "x86_64"
@@ -45,6 +54,25 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // For testers, by APK or on the Play closed testing track: release as it will be
+        // published (R8, ARM only, same package and signing) plus the tester tools.
+        // (Gradle forbids build type names starting with "test", hence "beta".)
+        create("beta") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "TESTER_TOOLS", "true")
+            versionNameSuffix = "-beta"
+            // Libraries (:opencv) have no beta build type.
+            matchingFallbacks += "release"
+        }
+    }
+    sourceSets {
+        // What the tester tools need outside the code (the FileProvider for sharing).
+        for (buildType in listOf("debug", "beta")) {
+            getByName(buildType) {
+                manifest.srcFile("src/testerTools/AndroidManifest.xml")
+                res.directories += "src/testerTools/res"
+            }
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -52,6 +80,13 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("beta")) { variant ->
+        variant.outputs.forEach { it.versionCode.set(baseVersionCode * 10 + 1) }
     }
 }
 

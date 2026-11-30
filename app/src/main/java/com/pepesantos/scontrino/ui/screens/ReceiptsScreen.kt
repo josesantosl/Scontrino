@@ -1,6 +1,5 @@
 package com.pepesantos.scontrino.ui.screens
 
-import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.pepesantos.scontrino.BuildConfig
 import com.pepesantos.scontrino.R
 import com.pepesantos.scontrino.data.model.ReceiptWithStoreName
 import com.pepesantos.scontrino.ocr.OcrShareFiles
@@ -53,16 +53,13 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
     fun closeScanReview() {
         scanDraft = null
         scanImage = null
-        // Debug builds: the image + JSON written for sharing go with the review.
-        OcrShareFiles.clear(context, OcrShareFiles.SCAN)
+        // Tester tools: the image + JSON written for sharing go with the review.
+        if (BuildConfig.TESTER_TOOLS) OcrShareFiles.clear(context, OcrShareFiles.SCAN)
     }
-    // The OCR lab (every knob and intermediate step), debug builds only: opened from the
+    // The OCR lab (every knob and intermediate step), tester tools only: opened from the
     // new receipt screen, on top of it, with the reviewed scan's photo if there is one.
     var showLab by remember { mutableStateOf(false) }
     var labPhoto by remember { mutableStateOf<Uri?>(null) }
-    val isDebuggable = remember {
-        context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-    }
 
     val receipts by viewModel.receipts.collectAsState()
     val selectedItems by viewModel.selectedItems.collectAsState()
@@ -104,7 +101,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
             )
         }
     }
-    val openLab: ((Uri?) -> Unit)? = if (isDebuggable) { photo ->
+    val openLab: ((Uri?) -> Unit)? = if (BuildConfig.TESTER_TOOLS) { photo ->
         labPhoto = photo
         showLab = true
     } else null
@@ -155,7 +152,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                         showScan = true
                     },
                     onOpenLab = openLab?.let { open -> { open(scanImage?.source) } },
-                    onShareScan = scanImage?.debugShare?.let { files ->
+                    onShareScan = scanImage?.testerShare?.let { files ->
                         {
                             scope.launch {
                                 try {
