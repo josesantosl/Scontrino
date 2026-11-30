@@ -5,7 +5,7 @@
 [[./RoadMap.svg]]
 
 * Release
-** WAIT Store screenshots
+** STRT Store screenshots
 DEADLINE: <2026-12-01 Tue>
 Screenshots for F-Droid and Google Play, stored under fastlane/metadata so both
 stores use the same set. Dark theme for most shots plus one in light theme, taken
@@ -20,8 +20,9 @@ one locale at a time for all seven languages.
 *** WAIT Generate fake tickets
 **** DONE scripted
 **** DONE printed
-**** TODO cut printed tickets
-**** TODO capture scanner and scanned stickers
+**** DONE cut printed tickets
+**** WAIT capture scanner and scanned stickers
+ ~waiting~ for the paper to flatten out
 - [ ] de-DE
 - [ ] en-US
 - [ ] es-ES
@@ -55,16 +56,14 @@ image + JSON). Tester tools hang on one flag, on in debug and beta and a
 constant off in release, so their code isn't even in the published app. Beta's
 version code is release's plus one, so on Play's closed testing track testers
 get the beta and keep their data when they go back to the normal app.
+** TODO Create the Google Play developer account
+DEADLINE: <2026-12-04 Fri>
+Personal account: one-time fee and identity verification. Needed before the
+closed test can start, and the 14 days of the closed test only count from then.
 ** TODO Closed test on Google Play
 New personal developer accounts need a closed test with at least 12 testers
 opted in for 14 days in a row before publishing to production. The beta build
 goes on that track; the clean release build goes to production.
-** TODO First release on F-Droid
-The build recipe is drafted. Everything builds from source:
-- Tesseract4Android comes from JitPack, which F-Droid accepts.
-- OpenCV is built by our own script, which can clone its sources itself and
-  produces the same bytes from any directory.
-- No proprietary dependencies, no tracking, no network access.
 ** TODO First release on Google Play
 Same APK contents as the F-Droid build: no Play-only flavour, no Google
 libraries. Needs the store listing, the data safety form (no data collected,
@@ -122,6 +121,46 @@ maintain.
 CLOSED: [2026-11-27 Fri]
 The payment app shortcut started as a debug-only experiment. Now in every build,
 with a sensible default card colour for the best-known wallet apps.
+
+* F-Droid
+What's left before the merge request to fdroiddata. The draft recipe lives in
+fdroid/README.md.
+** DONE No Google dependency metadata in the APK
+CLOSED: [2026-11-30 Mon]
+AGP embeds a dependency list encrypted for Google in every APK and bundle.
+F-Droid rejects it and it breaks reproducible builds, so it's turned off.
+** DONE Recipe metadata and version code
+CLOSED: [2026-11-30 Mon]
+Categories (Finance Manager, Market & Price, Pass Wallet, Shopping List), repo
+links, license and tag-based update checks. Version 1.0 is version code 10
+(base * 10, beta * 10 + 1), so the store changelogs are named 10.txt.
+** HOLD Shopping list: category and store description
+Undecided. Filling a receipt before going shopping makes the app work as a
+shopping list, but that's more a consequence of how it works than a feature of
+its own. To choose: keep or drop the Shopping List category, and whether the
+store description (all seven languages) mentions that use. If the category
+stays, the description should say so, or reviewers may ask why it's there.
+** TODO Release tag and public repository
+F-Droid builds from a git tag (v1.0) and checks tags for new versions. The
+GitHub repository has to be public when the merge request is opened.
+** TODO Check the NDK on the F-Droid build server
+The OpenCV build is byte-identical only with NDK 29.0.14206865. If the server
+doesn't offer it, use the closest one (the libraries still work, just with
+different bytes).
+** TODO Test the recipe with fdroidserver
+Run fdroid lint and fdroid build locally (Docker image) on a fork of
+fdroiddata, to catch scanner complaints before the reviewers do.
+** TODO Reproducible build with our own signature
+Once the release key exists: publish our signed APK on GitHub Releases and add
+Binaries / AllowedAPKSigningKeys to the recipe, so F-Droid ships our signature
+and users can switch between F-Droid and Play without reinstalling. The whole
+APK must come out byte-identical, not just OpenCV.
+** TODO First release on F-Droid
+Everything builds from source:
+- Tesseract4Android comes from JitPack, which F-Droid accepts.
+- OpenCV is built by our own script, which can clone its sources itself and
+  produces the same bytes from any directory.
+- No proprietary dependencies, no tracking, no network access.
 
 * Foundations
 ** DONE Project structure and tab navigation
