@@ -1,0 +1,16 @@
+Scontrino è un gestore personale di scontrini e carte fedeltà. L'OCR funziona direttamente sul dispositivo con Tesseract e OpenCV, l'analisi si basa su regole e non ci sono chiamate API, account o abbonamenti. I tuoi dati restano sul tuo telefono.
+
+L'app non richiede l'accesso a internet: l'unico permesso che chiede è la fotocamera. Niente Google Play Services, niente analytics, niente librerie proprietarie.
+
+<b>Funzionalità</b>
+<ul>
+<li>Scansiona gli scontrini con la fotocamera e salvali, con categorizzazione automatica dei prodotti</li>
+<li>Controlla ogni scansione accanto alla foto: ogni articolo mostra la riga dello scontrino da cui è stato letto</li>
+<li>Vedi a colpo d'occhio cosa ha corretto l'app, come un nome letto male o un prezzo adattato per tornare con il totale</li>
+<li>Alias dei prodotti, così lo stesso prodotto viene riconosciuto in supermercati diversi anche se il nome cambia</li>
+<li>Confronto dei prezzi tra negozi e statistiche di spesa</li>
+<li>Tieni tutte le tue carte fedeltà in un unico posto, con il codice a barre pronto alla cassa</li>
+<li>Accesso rapido alla tua app di pagamento dal portafoglio</li>
+<li>Gli scontrini prendono automaticamente il colore del negozio quando aggiungi una carta fedeltà</li>
+<li>Funziona completamente offline</li>
+</ul>

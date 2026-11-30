@@ -1,0 +1,16 @@
+Scontrino est un gestionnaire personnel de tickets de caisse et de cartes de fidélité. La reconnaissance de texte (OCR) fonctionne directement sur l'appareil avec Tesseract et OpenCV, l'analyse repose sur des règles et il n'y a ni appels d'API, ni compte, ni abonnement. Vos données restent sur votre téléphone.
+
+L'application ne demande pas l'accès à Internet : la seule autorisation demandée est l'appareil photo. Pas de services Google Play, pas de statistiques d'usage, pas de bibliothèques propriétaires.
+
+<b>Fonctionnalités</b>
+<ul>
+<li>Scannez vos tickets avec l'appareil photo et enregistrez-les, avec catégorisation automatique des produits</li>
+<li>Vérifiez chaque scan à côté de la photo : chaque article indique la ligne du ticket d'où il a été lu</li>
+<li>Voyez en un coup d'œil ce que l'application a corrigé, comme un nom mal lu ou un prix ajusté pour correspondre au total</li>
+<li>Alias de produits, pour reconnaître le même produit dans différents supermarchés même si son nom change</li>
+<li>Comparaison des prix entre magasins et statistiques de dépenses</li>
+<li>Toutes vos cartes de fidélité au même endroit, avec le code-barres prêt en caisse</li>
+<li>Accès rapide à votre application de paiement depuis le portefeuille</li>
+<li>Les tickets prennent automatiquement la couleur du magasin quand vous ajoutez une carte de fidélité</li>
+<li>Fonctionne entièrement hors ligne</li>
+</ul>

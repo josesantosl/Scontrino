@@ -1,0 +1,11 @@
+# source.png | caption        (a.png+b.png = two phones side by side)
+# Order here = order in the store. See scripts/frame_screenshots.sh.
+
+1.png | All your receipts at a glance
+2.png | Snap a photo of the receipt
+3.png | Items fill themselves in
+4.png | Price, weight and category for every item
+5.png | How much you spend at each supermarket
+12.png | Find where a product costs less
+7.png+8.png | What you spend most on, by product and category
+10.png | Your loyalty cards, always with you

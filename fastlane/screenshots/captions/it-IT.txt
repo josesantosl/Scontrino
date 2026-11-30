@@ -1,0 +1,11 @@
+# source.png | caption        (a.png+b.png = two phones side by side)
+# Order here = order in the store. See scripts/frame_screenshots.sh.
+
+1.png | I tuoi scontrini a colpo d'occhio
+2.png | Fotografa lo scontrino
+3.png | Gli articoli si compilano da soli
+4.png | Prezzo, peso e categoria di ogni articolo
+5.png | Quanto spendi in ogni supermercato
+12.png | Scopri dove un prodotto costa meno
+7.png+8.png | Su cosa spendi di più, per prodotto e categoria
+10.png | Le tue carte fedeltà sempre con te

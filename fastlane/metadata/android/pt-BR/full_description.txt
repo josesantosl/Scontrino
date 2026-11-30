@@ -1,0 +1,16 @@
+Scontrino é um gerenciador pessoal de recibos de compra e cartões fidelidade. O OCR roda no próprio aparelho com Tesseract e OpenCV, a análise é baseada em regras e não há chamadas de API, contas nem assinatura. Seus dados ficam no seu celular.
+
+O app não pede acesso à internet: a única permissão solicitada é a câmera. Sem Google Play Services, sem análises de uso, sem bibliotecas proprietárias.
+
+<b>Recursos</b>
+<ul>
+<li>Escaneie recibos com a câmera e salve-os, com categorização automática dos produtos</li>
+<li>Revise cada escaneamento ao lado da foto: cada item mostra a linha do recibo de onde foi lido</li>
+<li>Veja rapidamente o que o app corrigiu, como um nome lido errado ou um preço ajustado para bater com o total</li>
+<li>Apelidos de produtos, para reconhecer o mesmo produto em supermercados diferentes mesmo quando o nome muda</li>
+<li>Comparação de preços entre lojas e estatísticas de gastos</li>
+<li>Todos os seus cartões fidelidade em um só lugar, com o código de barras pronto no caixa</li>
+<li>Acesso rápido ao seu app de pagamento pela carteira</li>
+<li>Os recibos ganham automaticamente a cor da loja quando você adiciona um cartão fidelidade</li>
+<li>Funciona totalmente offline</li>
+</ul>

@@ -1,0 +1,16 @@
+Scontrino is a personal receipt and loyalty card manager. OCR runs on-device with Tesseract and OpenCV, parsing is rule-based, and there are no API calls, no accounts and no subscription. Your data stays on your phone.
+
+The app doesn't request internet access: the only permission it asks for is the camera. No Google Play Services, no analytics, no proprietary libraries.
+
+<b>Features</b>
+<ul>
+<li>Scan receipts with the camera and store them, with automatic product categorization</li>
+<li>Review every scan next to the photo: each item shows the receipt line it was read from</li>
+<li>See at a glance what the app corrected, like a misread name or a price adjusted to match the total</li>
+<li>Product aliases, so the same product matches across supermarkets even when names differ</li>
+<li>Price comparison between stores and spending stats</li>
+<li>Keep your loyalty cards in one place with barcode display at checkout</li>
+<li>Quick access to your payment app from the wallet</li>
+<li>Color-code receipts by store automatically when you add a loyalty card</li>
+<li>Works fully offline</li>
+</ul>

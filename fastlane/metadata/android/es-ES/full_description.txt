@@ -1,0 +1,16 @@
+Scontrino es un gestor personal de tickets de compra y tarjetas de fidelización. El OCR funciona en el propio dispositivo con Tesseract y OpenCV, el análisis se basa en reglas y no hay llamadas a APIs, cuentas ni suscripciones. Tus datos se quedan en tu teléfono.
+
+La app no pide acceso a internet: el único permiso que solicita es la cámara. Sin Google Play Services, sin analíticas, sin librerías propietarias.
+
+<b>Funciones</b>
+<ul>
+<li>Escanea tus tickets con la cámara y guárdalos, con categorización automática de productos</li>
+<li>Revisa cada escaneo junto a la foto: cada artículo muestra la línea del ticket de la que se leyó</li>
+<li>Ve de un vistazo qué corrigió la app, como un nombre mal leído o un precio ajustado para cuadrar con el total</li>
+<li>Alias de productos, para reconocer el mismo producto en distintos supermercados aunque cambie el nombre</li>
+<li>Comparación de precios entre tiendas y estadísticas de gasto</li>
+<li>Todas tus tarjetas de fidelización en un solo lugar, con el código de barras listo en caja</li>
+<li>Acceso rápido a tu app de pago desde la cartera</li>
+<li>Los tickets toman automáticamente el color de la tienda cuando añades una tarjeta de fidelización</li>
+<li>Funciona totalmente sin conexión</li>
+</ul>

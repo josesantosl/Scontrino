@@ -1,0 +1,1 @@
+Scanner de recibos e cartões fidelidade offline. Sem conta, sem nuvem.
