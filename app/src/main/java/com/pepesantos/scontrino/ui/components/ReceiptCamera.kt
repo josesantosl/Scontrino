@@ -2,6 +2,10 @@ package com.pepesantos.scontrino.ui.components
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
+import android.graphics.Rect
 import android.net.Uri
 import android.util.Log
 import android.view.MotionEvent
@@ -13,6 +17,7 @@ import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -49,6 +54,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,8 +72,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
+import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.pepesantos.scontrino.R
+import com.pepesantos.scontrino.ocr.ReceiptImageLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Share of the preview's width the receipt guide takes. */
@@ -77,10 +90,19 @@ private const val GUIDE_WIDTH_FRACTION = 0.78f
 private const val GUIDE_HEIGHT_FRACTION = 0.72f
 
 /**
+ * Extra room kept around the guide when cropping the photo, as a share of the preview size
+ * per side, so a receipt slightly overflowing the frame keeps its edges.
+ */
+private const val CROP_MARGIN_FRACTION = 0.05f
+
+/**
  * Full-screen camera to photograph a receipt (CameraX, fully offline).
  *
- * The frame drawn on top is only a guide for the user: the photo is saved whole and the
- * preprocessor finds the receipt in it, exactly as with a gallery picture. Captures at the
+ * What you see is what you get: the use cases share the preview's view port, so the photo
+ * covers exactly the visible area (the preview fills the screen and crops the 4:3 sensor
+ * frame; without the view port the photo kept the hidden sides). The photo is then cropped
+ * to the guide frame plus a small margin, so nothing around it (another receipt, the sheet
+ * it lies on) can be mistaken for the receipt by the preprocessor. Captures at the
  * highest resolution available, favouring quality over latency, since small receipt fonts
  * need every pixel. Tap on the preview to focus, pinch to zoom.
  *
@@ -107,6 +129,9 @@ fun ReceiptCamera(
     var capturing by remember { mutableStateOf(false) }
 
     var camera by remember { mutableStateOf<Camera?>(null) }
+    /** True once bound with the preview's view port: only then does the guide map onto the photo. */
+    var matchesPreview by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     val previewView = remember {
         PreviewView(context).apply {
@@ -144,16 +169,32 @@ fun ReceiptCamera(
         var disposed = false
         providerFuture.addListener({
             if (disposed) return@addListener
-            try {
-                val p = providerFuture.get().also { provider = it }
-                p.unbind(preview, imageCapture)
-                preview.setSurfaceProvider(previewView.surfaceProvider)
-                camera = p.bindToLifecycle(
-                    lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture,
-                )
-            } catch (e: Exception) {
-                Log.e("ReceiptCamera", "Cannot start the camera", e)
-                onError(e.message ?: e.javaClass.simpleName)
+            // The view port needs the view's size and display, so wait for the layout.
+            previewView.doOnLayout {
+                if (disposed) return@doOnLayout
+                try {
+                    val p = providerFuture.get().also { provider = it }
+                    p.unbind(preview, imageCapture)
+                    preview.setSurfaceProvider(previewView.surfaceProvider)
+                    val viewPort = previewView.viewPort
+                    camera = if (viewPort != null) {
+                        val group = UseCaseGroup.Builder()
+                            .setViewPort(viewPort)
+                            .addUseCase(preview)
+                            .addUseCase(imageCapture)
+                            .build()
+                        p.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, group)
+                    } else {
+                        Log.w("ReceiptCamera", "No view port: the photo will not match the preview")
+                        p.bindToLifecycle(
+                            lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture,
+                        )
+                    }
+                    matchesPreview = viewPort != null
+                } catch (e: Exception) {
+                    Log.e("ReceiptCamera", "Cannot start the camera", e)
+                    onError(e.message ?: e.javaClass.simpleName)
+                }
             }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
@@ -244,7 +285,8 @@ fun ReceiptCamera(
                         .clickable(role = Role.Button) {
                             capturing = true
                             takePicture(
-                                context, imageCapture,
+                                context, imageCapture, scope,
+                                cropToGuide = matchesPreview,
                                 onSaved = { uri ->
                                     capturing = false
                                     onCaptured(uri)
@@ -316,6 +358,8 @@ private fun PreviewView.installTouchGestures(camera: () -> Camera?) {
 private fun takePicture(
     context: Context,
     imageCapture: ImageCapture,
+    scope: CoroutineScope,
+    cropToGuide: Boolean,
     onSaved: (Uri) -> Unit,
     onFailed: (String) -> Unit,
 ) {
@@ -329,7 +373,16 @@ private fun takePicture(
         ContextCompat.getMainExecutor(context),
         object : ImageCapture.OnImageSavedCallback {
             override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                onSaved(output.savedUri ?: Uri.fromFile(file))
+                scope.launch {
+                    if (cropToGuide) {
+                        withContext(Dispatchers.IO) {
+                            // A failed crop is not fatal: the whole photo is still usable.
+                            runCatching { cropToGuide(file) }
+                                .onFailure { Log.w("ReceiptCamera", "Cannot crop to the guide", it) }
+                        }
+                    }
+                    onSaved(output.savedUri ?: Uri.fromFile(file))
+                }
             }
 
             override fun onError(exception: ImageCaptureException) {
@@ -338,6 +391,58 @@ private fun takePicture(
             }
         },
     )
+}
+
+/**
+ * Crops the saved photo in place to the guide frame plus [CROP_MARGIN_FRACTION] per side.
+ *
+ * The photo matches the preview (shared view port) and the guide is centred, so the crop is a
+ * centred share of the photo. CameraX may store the pixels in sensor orientation with an EXIF
+ * rotation instead of rotating them: for 90°/270° the shares are swapped, and the orientation
+ * tag is copied over so [ReceiptImageLoader] still turns it upright. Only the region is decoded,
+ * subsampled to what the loader would keep anyway, to bound memory on large sensors.
+ */
+private fun cropToGuide(file: File) {
+    val orientation = ExifInterface(file.absolutePath)
+        .getAttribute(ExifInterface.TAG_ORIENTATION)
+    val rotation = ExifInterface(file.absolutePath).rotationDegrees
+
+    val widthShare = (GUIDE_WIDTH_FRACTION + 2 * CROP_MARGIN_FRACTION).coerceAtMost(1f)
+    val heightShare = (GUIDE_HEIGHT_FRACTION + 2 * CROP_MARGIN_FRACTION).coerceAtMost(1f)
+    val sideways = rotation == 90 || rotation == 270
+    val rawWidthShare = if (sideways) heightShare else widthShare
+    val rawHeightShare = if (sideways) widthShare else heightShare
+
+    @Suppress("DEPRECATION") // newInstance(String) is API 31+.
+    val decoder = BitmapRegionDecoder.newInstance(file.absolutePath, false)
+    val cropped: Bitmap = try {
+        val w = decoder.width
+        val h = decoder.height
+        val cropW = (w * rawWidthShare).toInt()
+        val cropH = (h * rawHeightShare).toInt()
+        val left = (w - cropW) / 2
+        val top = (h - cropH) / 2
+        var sampleSize = 1
+        while (maxOf(cropW, cropH) / (sampleSize * 2) >= ReceiptImageLoader.MAX_SIDE) sampleSize *= 2
+        decoder.decodeRegion(
+            Rect(left, top, left + cropW, top + cropH),
+            BitmapFactory.Options().apply { inSampleSize = sampleSize },
+        ) ?: error("Cannot decode ${file.name}")
+    } finally {
+        decoder.recycle()
+    }
+
+    try {
+        file.outputStream().use { cropped.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+    } finally {
+        cropped.recycle()
+    }
+    if (orientation != null) {
+        ExifInterface(file.absolutePath).apply {
+            setAttribute(ExifInterface.TAG_ORIENTATION, orientation)
+            saveAttributes()
+        }
+    }
 }
 
 private fun captureDir(context: Context): File =

@@ -103,6 +103,13 @@ object ReceiptParser {
     private val VAT_HEADER = Regex("""^.?IVA.?$""")
     /** Highest VAT rate that a number in the VAT column can be (cents of a percent). */
     private const val MAX_VAT_RATE_CENTS = 3000L
+
+    /**
+     * A pack weight in grams whose "G" the thermal print turned into a "6": "1256" for
+     * "125G", "2X906" for "2X90G". Only round sizes (ending in 0 or 5) qualify, which is
+     * how packs are sold, so a real number such as "1246" is left alone.
+     */
+    private val GRAMS_READ_AS_SIX = Regex("""^((?:\d{1,2}[X×])?\d{1,3}[05])6$""")
     /**
      * "2 x 0,79", "3 X 1,20", "2 * 0,50", "2x0,79" at the start of a line, tolerating
      * the usual misreads of the thin print: a speck after the count ("2.") and a
@@ -624,6 +631,7 @@ object ReceiptParser {
             // Receipts print names in capitals; lone lowercase letters are specks.
             .filterNot { it.length == 1 && it[0].isLowerCase() }
             .filter { Amounts.parsePercent(it) == null }
+            .map { token -> GRAMS_READ_AS_SIX.matchEntire(token)?.let { "${it.groupValues[1]}G" } ?: token }
         // Some stores print an article code first: "353406 CONT.LEGGEREZZA G"; Brazilian
         // ones the item number and the barcode: "001 7891000100103 LEITE INTEGRAL".
         val codes = tokens.takeWhile { token -> token.length >= 3 && token.all { it.isDigit() } }

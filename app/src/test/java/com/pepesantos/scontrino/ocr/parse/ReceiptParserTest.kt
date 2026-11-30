@@ -43,6 +43,24 @@ class ReceiptParserTest {
     }
 
     @Test
+    fun `a G misread as 6 after a round pack weight is restored`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("DESCRIZIONE", "IVA PREZZO"),
+                row("MOZZARELLA 1256", "4%", "0,89"),
+                row("TIRAMISU 2X906", "10%", "2,99"),
+                row("PESTO 190G", "10%", "2,59"),
+                row("BIRRA 1246", "22%", "1,00"),
+                row("TOTALE", "7,47"),
+            )
+        )
+        assertEquals(
+            listOf("MOZZARELLA 125G", "TIRAMISU 2X90G", "PESTO 190G", "BIRRA 1246"),
+            parsed.items.map { it.name },
+        )
+    }
+
+    @Test
     fun `German - count before the name, Einzelpreis is per unit, Zwischensumme is not paid`() {
         val parsed = ReceiptParser.parse(
             listOf(

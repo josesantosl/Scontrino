@@ -4,8 +4,8 @@ import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -43,6 +43,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,9 +69,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pepesantos.scontrino.R
+import com.pepesantos.scontrino.ocr.OcrShareFiles
 import com.pepesantos.scontrino.ocr.ScannedReceiptImage
 import com.pepesantos.scontrino.ui.components.ReceiptCamera
 import com.pepesantos.scontrino.ocr.OcrLanguage
@@ -82,7 +83,6 @@ import com.pepesantos.scontrino.ocr.parse.ParsedReceipt
 import com.pepesantos.scontrino.ui.viewmodel.OcrDebugUiState
 import com.pepesantos.scontrino.ui.viewmodel.OcrDebugViewModel
 import kotlinx.coroutines.launch
-import java.io.File
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -95,10 +95,16 @@ fun OcrDebugScreen(
     onNavigateBack: () -> Unit,
     /** Opens the new receipt screen prefilled with what was read. */
     onUseReceipt: (ParsedReceipt, ScannedReceiptImage?) -> Unit,
+    /** A photo from the scan review, read again on opening with the scan's own options. */
+    scanPhoto: Uri? = null,
     viewModel: OcrDebugViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+
+    LaunchedEffect(scanPhoto) {
+        if (scanPhoto != null) viewModel.openScan(scanPhoto)
+    }
 
     BackHandler(onBack = onNavigateBack)
 
@@ -284,7 +290,7 @@ fun OcrDebugScreen(
                                 isPreparingShare = true
                                 scope.launch {
                                     try {
-                                        viewModel.shareFiles()?.let { shareFiles(context, it) }
+                                        viewModel.shareFiles()?.let { OcrShareFiles.share(context, it) }
                                     } catch (e: CancellationException) {
                                         throw e
                                     } catch (e: Exception) {
@@ -486,20 +492,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWordBoxes(resul
             style = stroke,
         )
     }
-}
-
-/** Opens the share sheet with [files] (debug builds only: the FileProvider is in the debug manifest). */
-private fun shareFiles(context: Context, files: List<File>) {
-    val authority = OcrDebugViewModel.shareAuthority(context.packageName)
-    val uris = files.map { FileProvider.getUriForFile(context, authority, it) }
-    val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-        type = "*/*"
-        putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
-        // The ClipData carries the read grant through the chooser to the target app.
-        clipData = ClipData.newRawUri(null, uris.first()).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(Intent.createChooser(send, null))
 }
 
 private fun copyToClipboard(context: Context, label: String, text: String) {

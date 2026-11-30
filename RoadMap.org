@@ -5,11 +5,30 @@
 [[./RoadMap.svg]]
 
 * Release
-** STRT Store screenshots
+** WAIT Store screenshots
 DEADLINE: <2026-12-01 Tue>
 Screenshots for F-Droid and Google Play, stored under fastlane/metadata so both
 stores use the same set. Dark theme for most shots plus one in light theme, taken
 one locale at a time for all seven languages.
+- [ ] de-DE
+- [ ] en-US
+- [ ] es-ES
+- [ ] fr-FR
+- [-] it-IT
+- [ ] pt-BR
+- [ ] zh-CN
+*** WAIT Generate fake tickets
+**** DONE scripted
+**** DONE printed
+**** TODO cut printed tickets
+**** TODO capture scanner and scanned stickers
+- [ ] de-DE
+- [ ] en-US
+- [ ] es-ES
+- [ ] fr-FR
+- [-] it-IT
+- [ ] pt-BR
+- [ ] zh-CN
 
 Taken from a release build on an emulator with demo data filled in by hand, with
 the system bar in demo mode (fixed clock, full battery, no notifications).
@@ -317,11 +336,12 @@ they couldn't read their own receipt.
 ** KILL Tap a line crop to open the viewer zoomed on it
 CLOSED: [2026-11-23 Mon]
 Tried: the zoom ended up too close to be useful.
-** WAIT Share a scan for testing
-Debug builds only. From the scan review: copy the OCR result as JSON, and share
-the processed image together with the JSON, so testers can send new receipt
-formats easily. Nothing is kept: a temporary file, deleted when leaving the
-review. Would replace the debug lab button in the receipts list.
+** DONE Share a scan for testing
+CLOSED: [2026-11-30 Mon]
+Debug builds only. From the scan review: share the processed image together
+with the OCR JSON, so testers can send new receipt formats easily. Copying the
+JSON alone stays in the lab. Nothing is kept: a temporary file, deleted when
+leaving the review.
 
 *** DONE First part: a "Share image + JSON" button in the debug lab
  next to "Copy JSON". The entry from the scan review comes later.
@@ -332,6 +352,20 @@ be told apart and kept as fixtures. The store is one of the tester's own stores,
 recognised like in the scan review (by name or VAT number), lower case, no
 accents, dashes for the rest; =receipt= if none is recognised. The date is the
 receipt's, or the day it is shared if none was read.
+*** DONE Share image + JSON straight from the scan review
+CLOSED: [2026-11-30 Mon]
+A "Share image + JSON" button above the note, with the lab icon so it reads as
+part of testing. The files are written in the background as soon as the scan is
+read, so the full-resolution image doesn't stay in memory during the review, and
+are deleted when the review is left.
+** DONE Open the lab from the new receipt screen
+CLOSED: [2026-11-30 Mon]
+Debug builds only. A lab button in the top bar of the new receipt screen
+replaces the one in the receipts list. In a scan review it reads the same photo
+again with the scan's own options (copy and share are there); in an empty
+receipt the lab opens empty, to pick a photo from the gallery. It opens on top
+of the receipt, so nothing typed is lost. Tried first inside the photo viewer:
+that left no way to open the lab without a scan.
 
 * Products
 ** DONE Category translations
@@ -435,7 +469,7 @@ CLOSED: [2026-11-26 Thu]
 Long-press shortcuts on the app icon (scan, wallet). Not needed for now.
 
 * Tutorial
-** TODO First launch: adding a receipt
+** TODO tutorial First launch: adding a receipt
 Coach marks over the real screens, not a slideshow, drawn by the app itself (no
 showcase library). Not shown if the app already has receipts.
 1. Point at the add button.
@@ -444,12 +478,14 @@ showcase library). Not shown if the app already has receipts.
 3. The scan button. Continues whether you scan or skip.
 4. Item cards: fix mistakes, add or remove products, change category, price or
    name. Skippable.
-** TODO First item edit: aliases and product size
+** TODO explain First item edit: aliases and product size
 Shown the first time a card is filled or edited, which may be days later:
 1. Long-press a card to add an alias, so products match across supermarkets.
 2. Fill in the size (grams or litres) for better comparisons.
-** TODO After the first receipt: add a loyalty card
+** TODO explain After the first receipt: add a loyalty card
 On leaving the first receipt, saved or not, take the user to the wallet.
+If user drop receipt tutorial and go directly to the wallet screen, also execute this tutorial.
+
 ** TODO Price comparison hint
 A one-time hint in Stats, shown once at least one product has been bought in two
 different stores. Opening Stats before that doesn't use it up.

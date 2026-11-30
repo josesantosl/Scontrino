@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -99,6 +100,16 @@ fun AddReceiptScreen(
      * already typed is replaced, so it asks first if there is anything.
      */
     onScan: (() -> Unit)? = null,
+    /**
+     * Opens the OCR lab (top bar button, debug builds only), with [scanImage]'s photo when
+     * reviewing a scan; null hides it. This screen stays as it is underneath.
+     */
+    onOpenLab: (() -> Unit)? = null,
+    /**
+     * Shares [scanImage]'s image and OCR JSON (button above the note, debug builds only, with
+     * the lab icon to tell it is part of testing); null hides it.
+     */
+    onShareScan: (() -> Unit)? = null,
 ) {
     val receiptId = existingReceipt?.receipt?.id ?: -1
     val isEditMode = existingReceipt != null
@@ -394,6 +405,17 @@ fun AddReceiptScreen(
                     }
                 },
                 actions = {
+                    if (onOpenLab != null) {
+                        IconButton(onClick = {
+                            focusManager.clearFocus()
+                            onOpenLab()
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.Science,
+                                contentDescription = stringResource(R.string.ocr_debug_open)
+                            )
+                        }
+                    }
                     if (receiptBitmap != null) {
                         // A thumbnail of the receipt's top: the same image the crops use,
                         // drawn small, so it costs no extra memory.
@@ -651,6 +673,14 @@ fun AddReceiptScreen(
                         total = items.sumOf { it.price * it.quantity } + tax,
                         currency = currency,
                     )
+                }
+            }
+            if (onShareScan != null) {
+                item {
+                    OutlinedButton(onClick = onShareScan, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Science, contentDescription = null)
+                        Text(stringResource(R.string.ocr_share), modifier = Modifier.padding(start = 8.dp))
+                    }
                 }
             }
             item {

@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 object ReceiptImageLoader {
 
     /** Large enough for small receipt fonts, small enough to keep memory reasonable. */
-    private const val MAX_SIDE = 3000
+    const val MAX_SIDE = 3000
 
     fun load(context: Context, uri: Uri, maxSide: Int = MAX_SIDE): Bitmap {
         val resolver = context.contentResolver

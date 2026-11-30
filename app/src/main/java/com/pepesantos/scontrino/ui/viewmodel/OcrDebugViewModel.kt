@@ -15,11 +15,8 @@ import com.pepesantos.scontrino.ocr.ReceiptImagePreprocessor
 import com.pepesantos.scontrino.ocr.ReceiptRow
 import com.pepesantos.scontrino.ocr.ReceiptScanner
 import com.pepesantos.scontrino.ocr.ScannedReceiptImage
-import com.pepesantos.scontrino.data.AppDatabase
-import com.pepesantos.scontrino.ocr.OcrShareName
-import com.pepesantos.scontrino.ocr.draft.StoreMatcher
+import com.pepesantos.scontrino.ocr.OcrShareFiles
 import com.pepesantos.scontrino.ocr.parse.ParsedReceipt
-import com.pepesantos.scontrino.ocr.parse.ReceiptDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
@@ -29,7 +26,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
-import java.util.Calendar
 import kotlin.coroutines.cancellation.CancellationException
 
 private val DEFAULTS = ReceiptScanner.Options()
@@ -106,6 +102,22 @@ class OcrDebugViewModel @JvmOverloads constructor(
         run()
     }
 
+    /**
+     * A photo coming from the scan review: read again with the scan feature's own options
+     * (default knobs, languages from the settings), so the lab shows that same reading.
+     */
+    fun openScan(uri: Uri) {
+        runJob?.cancel()
+        _uiState.update {
+            OcrDebugUiState(
+                sourceUri = uri,
+                languages = ReceiptScanner.languagesFromSettings(getApplication()),
+                knownNames = it.knownNames,
+            )
+        }
+        run()
+    }
+
     fun toggleLanguage(language: OcrLanguage) = _uiState.update {
         val languages = if (language in it.languages) it.languages - language else it.languages + language
         it.copy(languages = languages)
@@ -135,7 +147,9 @@ class OcrDebugViewModel @JvmOverloads constructor(
                         )
                     }
                 }
-                val scanImage = withContext(Dispatchers.Default) { ScannedReceiptImage.of(scan) }
+                val scanImage = withContext(Dispatchers.Default) {
+                    ScannedReceiptImage.of(scan, uri, debugShare = ::shareFiles)
+                }
                 _uiState.update {
                     it.copy(
                         scanImage = scanImage,
@@ -163,50 +177,19 @@ class OcrDebugViewModel @JvmOverloads constructor(
         return OcrJson.toJson(result, state.rows)
     }
 
-    /**
-     * The preprocessed image (full OCR resolution) and [exportJson], written to a temp
-     * folder so testers can send both as a fixture. Overwritten on each call and deleted
-     * when the lab is left; nothing else is kept. Named after the store and date, see
-     * [OcrShareName].
-     */
+    /** The preprocessed image and [exportJson] of the last run, see [OcrShareFiles]. */
     suspend fun shareFiles(): List<File>? {
         val state = _uiState.value
         val bitmap = state.processedImage ?: return null
         val json = exportJson() ?: return null
-        return withContext(Dispatchers.IO) {
-            val baseName = OcrShareName.of(storeName(state.parsed), state.parsed?.date, today())
-            val dir = shareDir().apply { deleteRecursively(); mkdirs() }
-            val image = File(dir, "$baseName.png")
-            image.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            val text = File(dir, "$baseName.json").apply { writeText(json) }
-            listOf(image, text)
-        }
+        return OcrShareFiles.write(getApplication(), OcrShareFiles.LAB, bitmap, json, state.parsed)
     }
-
-    /** One of the user's stores, recognised the same way as in the scan review. */
-    private suspend fun storeName(parsed: ParsedReceipt?): String? {
-        parsed ?: return null
-        val stores = AppDatabase.getDatabase(getApplication()).storeDao().getAll()
-        return StoreMatcher.match(stores, parsed.nonItemLines, parsed.vatNumber)?.store?.name
-    }
-
-    private fun today(): ReceiptDate = Calendar.getInstance().run {
-        ReceiptDate(get(Calendar.YEAR), get(Calendar.MONTH) + 1, get(Calendar.DAY_OF_MONTH))
-    }
-
-    private fun shareDir() = File(getApplication<Application>().cacheDir, SHARE_DIR)
 
     override fun onCleared() {
-        shareDir().deleteRecursively()
+        OcrShareFiles.clear(getApplication(), OcrShareFiles.LAB)
     }
 
-    companion object {
-        private const val TAG = "OcrDebugViewModel"
-
-        /** Must match res/xml/debug_share_paths.xml in the debug source set. */
-        private const val SHARE_DIR = "debug-share"
-
-        /** FileProvider authority, declared in the debug manifest only. */
-        fun shareAuthority(packageName: String) = "$packageName.debugshare"
+    private companion object {
+        const val TAG = "OcrDebugViewModel"
     }
 }

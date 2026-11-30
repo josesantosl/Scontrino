@@ -1,19 +1,24 @@
 package com.pepesantos.scontrino.ui.viewmodel
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.pepesantos.scontrino.data.settings.SettingsRepository
+import com.pepesantos.scontrino.ocr.OcrJson
 import com.pepesantos.scontrino.ocr.OcrLanguage
+import com.pepesantos.scontrino.ocr.OcrShareFiles
 import com.pepesantos.scontrino.ocr.ReceiptScanner
 import com.pepesantos.scontrino.ocr.ScannedReceiptImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.pepesantos.scontrino.ocr.parse.ParsedReceipt
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Steps of scanning a receipt, from the camera to the review screen. */
@@ -60,6 +66,12 @@ class ScanReceiptViewModel @JvmOverloads constructor(
 
     private var job: Job? = null
 
+    private val isDebuggable =
+        application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    /** Debug builds: the last scan's files to share, written while it is reviewed. */
+    private var shareFiles: Deferred<List<File>>? = null
+
     /** The photo being read or last read, to read it again in other languages. */
     private var lastUri: Uri? = null
 
@@ -77,7 +89,13 @@ class ScanReceiptViewModel @JvmOverloads constructor(
                 _state.value = if (result.parsed.items.isEmpty()) {
                     ScanState.NothingFound
                 } else {
-                    ScanState.Done(result.parsed, withContext(Dispatchers.Default) { ScannedReceiptImage.of(result) })
+                    val share = if (isDebuggable) writeShareFiles(result) else null
+                    ScanState.Done(
+                        result.parsed,
+                        withContext(Dispatchers.Default) {
+                            ScannedReceiptImage.of(result, uri, debugShare = share?.let { files -> { files.await() } })
+                        },
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -104,6 +122,18 @@ class ScanReceiptViewModel @JvmOverloads constructor(
         job = null
         lastUri = null
         _state.value = ScanState.Idle
+    }
+
+    /**
+     * Written right away, in the background: once written, the full-resolution image no
+     * longer has to stay in memory while the scan is reviewed.
+     */
+    private fun writeShareFiles(result: ReceiptScanner.Result): Deferred<List<File>> {
+        shareFiles?.cancel()
+        val json = OcrJson.toJson(result.best.result, result.best.rows)
+        return viewModelScope.async {
+            OcrShareFiles.write(getApplication(), OcrShareFiles.SCAN, result.processed.bitmap, json, result.parsed)
+        }.also { shareFiles = it }
     }
 
     private fun resolve(codes: List<String>): List<OcrLanguage> =

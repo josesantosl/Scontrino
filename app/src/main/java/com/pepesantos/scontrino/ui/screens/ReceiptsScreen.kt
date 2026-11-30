@@ -1,6 +1,8 @@
 package com.pepesantos.scontrino.ui.screens
 
 import android.content.pm.ApplicationInfo
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -9,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -20,8 +21,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.pepesantos.scontrino.R
 import com.pepesantos.scontrino.data.model.ReceiptWithStoreName
+import com.pepesantos.scontrino.ocr.OcrShareFiles
 import com.pepesantos.scontrino.ocr.ScannedReceiptImage
 import com.pepesantos.scontrino.ocr.draft.ReceiptDraft
 import com.pepesantos.scontrino.ui.components.Money
@@ -30,13 +34,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 @Composable
 fun ReceiptsScreen(viewModel: ReceiptViewModel) {
     var showAddReceipt by remember { mutableStateOf(false) }
     var editingReceipt by remember { mutableStateOf<ReceiptWithStoreName?>(null) }
     var receiptToDelete by remember { mutableStateOf<ReceiptWithStoreName?>(null) }
-    var showOcrDebug by remember { mutableStateOf(false) }
     // Opened from the list (main button) or from the new receipt screen (top bar button);
     // leaving it goes back to where it was opened from.
     var showScan by remember { mutableStateOf(false) }
@@ -45,12 +49,17 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
     var scanDraft by remember { mutableStateOf<ReceiptDraft?>(null) }
     // The photo it was read from, only while reviewing (never saved).
     var scanImage by remember { mutableStateOf<ScannedReceiptImage?>(null) }
+    val context = LocalContext.current
     fun closeScanReview() {
         scanDraft = null
         scanImage = null
+        // Debug builds: the image + JSON written for sharing go with the review.
+        OcrShareFiles.clear(context, OcrShareFiles.SCAN)
     }
-    // The OCR lab screen (every knob and intermediate step) is only for debug builds.
-    val context = LocalContext.current
+    // The OCR lab (every knob and intermediate step), debug builds only: opened from the
+    // new receipt screen, on top of it, with the reviewed scan's photo if there is one.
+    var showLab by remember { mutableStateOf(false) }
+    var labPhoto by remember { mutableStateOf<Uri?>(null) }
     val isDebuggable = remember {
         context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     }
@@ -68,11 +77,37 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
     }
 
     // Fresh stores and products for autocomplete and for recognising scanned receipts.
-    LaunchedEffect(showAddReceipt, editingReceipt, showOcrDebug, showScan) {
-        if (showAddReceipt || editingReceipt != null || showOcrDebug || showScan) {
+    LaunchedEffect(showAddReceipt, editingReceipt, showLab, showScan) {
+        if (showAddReceipt || editingReceipt != null || showLab || showScan) {
             viewModel.loadStoresAndProducts()
         }
     }
+
+    if (showLab) {
+        // A dialog, so the receipt underneath (and what was typed in it) stays as it is.
+        Dialog(
+            onDismissRequest = { showLab = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        ) {
+            OcrDebugScreen(
+                onNavigateBack = { showLab = false },
+                onUseReceipt = { parsed, image ->
+                    // Short database read (the store's past weights), then the review screen.
+                    scope.launch {
+                        scanDraft = viewModel.createDraft(parsed)
+                        scanImage = image
+                        showAddReceipt = false
+                        showLab = false
+                    }
+                },
+                scanPhoto = labPhoto,
+            )
+        }
+    }
+    val openLab: ((Uri?) -> Unit)? = if (isDebuggable) { photo ->
+        labPhoto = photo
+        showLab = true
+    } else null
 
     when {
         showScan -> {
@@ -96,41 +131,49 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                 },
             )
         }
-        showOcrDebug -> {
-            OcrDebugScreen(
-                onNavigateBack = { showOcrDebug = false },
-                onUseReceipt = { parsed, image ->
-                    // Short database read (the store's past weights), then the review screen.
-                    scope.launch {
-                        scanDraft = viewModel.createDraft(parsed)
-                        scanImage = image
-                        showOcrDebug = false
-                    }
-                },
-            )
-        }
         scanDraft != null -> {
             val draft = scanDraft!!
-            AddReceiptScreen(
-                onNavigateBack = ::closeScanReview,
-                onSave = { storeName, date, note, items, tax ->
-                    viewModel.saveReceipt(storeName, date, note, items, tax, storeVatNumber = draft.storeVatNumber)
-                    closeScanReview()
-                },
-                categories = categories,
-                availableStores = stores,
-                availableProducts = products,
-                draft = draft,
-                scanImage = scanImage,
-                purchaseHistory = purchaseHistory,
-                onStoreNameChange = { viewModel.loadPurchaseHistory(it, excludeReceiptId = -1) },
-                // Another photo replaces this reading.
-                onScan = {
-                    closeScanReview()
-                    scanFromAddReceipt = true
-                    showScan = true
-                },
-            )
+            // A new reading from the lab starts the review over.
+            key(draft) {
+                AddReceiptScreen(
+                    onNavigateBack = ::closeScanReview,
+                    onSave = { storeName, date, note, items, tax ->
+                        viewModel.saveReceipt(storeName, date, note, items, tax, storeVatNumber = draft.storeVatNumber)
+                        closeScanReview()
+                    },
+                    categories = categories,
+                    availableStores = stores,
+                    availableProducts = products,
+                    draft = draft,
+                    scanImage = scanImage,
+                    purchaseHistory = purchaseHistory,
+                    onStoreNameChange = { viewModel.loadPurchaseHistory(it, excludeReceiptId = -1) },
+                    // Another photo replaces this reading.
+                    onScan = {
+                        closeScanReview()
+                        scanFromAddReceipt = true
+                        showScan = true
+                    },
+                    onOpenLab = openLab?.let { open -> { open(scanImage?.source) } },
+                    onShareScan = scanImage?.debugShare?.let { files ->
+                        {
+                            scope.launch {
+                                try {
+                                    files()?.let { OcrShareFiles.share(context, it) }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.ocr_error, e.message ?: e.javaClass.simpleName),
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
+                        }
+                    },
+                )
+            }
         }
         showAddReceipt -> {
             AddReceiptScreen(
@@ -149,6 +192,8 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                     scanFromAddReceipt = true
                     showScan = true
                 },
+                // Empty lab: pick a photo from the gallery or take one there.
+                onOpenLab = openLab?.let { open -> { open(null) } },
             )
         }
         editingReceipt != null -> {
@@ -198,14 +243,6 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                         horizontalAlignment = androidx.compose.ui.Alignment.End,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        if (isDebuggable) {
-                            SmallFloatingActionButton(onClick = { showOcrDebug = true }) {
-                                Icon(
-                                    imageVector = Icons.Filled.Science,
-                                    contentDescription = stringResource(R.string.ocr_debug_open)
-                                )
-                            }
-                        }
                         // Manual entry (also handy as a shopping list before going out).
                         // Neutral colours: they stand out on black and on white without
                         // competing with the store colours of the cards. The manual one is a
