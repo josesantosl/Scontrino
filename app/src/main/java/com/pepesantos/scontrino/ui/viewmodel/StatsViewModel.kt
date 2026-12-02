@@ -9,13 +9,11 @@ import com.pepesantos.scontrino.data.model.TopProductSpending
 import com.pepesantos.scontrino.data.repository.ItemRepository
 import com.pepesantos.scontrino.data.repository.ReceiptRepository
 import com.pepesantos.scontrino.data.settings.SettingsRepository
+import com.pepesantos.scontrino.ui.components.Dates
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 enum class TimePeriod {
     THIS_MONTH,
@@ -168,15 +166,12 @@ class StatsViewModel(
     private fun aggregateSpendingPoints(receipts: List<Receipt>, period: TimePeriod): List<DailySpendingPoint> {
         if (receipts.isEmpty()) return emptyList()
 
-        val dateFormat = when (period) {
-            TimePeriod.THIS_MONTH -> SimpleDateFormat("dd/MM", Locale.getDefault())
-            TimePeriod.THREE_MONTHS -> SimpleDateFormat("dd/MM", Locale.getDefault())
-            TimePeriod.THIS_YEAR -> SimpleDateFormat("MMM", Locale.getDefault())
+        val label: (Long) -> String = when (period) {
+            TimePeriod.THIS_MONTH, TimePeriod.THREE_MONTHS -> Dates::dayMonth
+            TimePeriod.THIS_YEAR -> Dates::month
         }
 
-        val grouped = receipts.groupBy { receipt ->
-            dateFormat.format(Date(receipt.date))
-        }
+        val grouped = receipts.groupBy { receipt -> label(receipt.date) }
 
         return grouped.map { (label, list) ->
             DailySpendingPoint(label = label, amount = list.sumOf { it.total })

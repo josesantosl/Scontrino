@@ -29,10 +29,8 @@ import com.pepesantos.scontrino.ocr.OcrShareFiles
 import com.pepesantos.scontrino.ocr.ScannedReceiptImage
 import com.pepesantos.scontrino.ocr.draft.ReceiptDraft
 import com.pepesantos.scontrino.ui.components.Money
+import com.pepesantos.scontrino.ui.components.Dates
 import com.pepesantos.scontrino.ui.viewmodel.ReceiptViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -315,9 +313,7 @@ fun ReceiptCard(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {}
 ) {
-    val formattedDate = remember(date) {
-        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(date))
-    }
+    val formattedDate = remember(date) { Dates.full(date) }
     
     val cardColor = if (storeColor != null) Color(storeColor) else MaterialTheme.colorScheme.surfaceVariant
     val contentColor = if (storeColor != null) onCardColor(cardColor) else MaterialTheme.colorScheme.onSurface

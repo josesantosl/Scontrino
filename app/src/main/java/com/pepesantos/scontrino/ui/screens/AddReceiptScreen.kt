@@ -58,6 +58,7 @@ import com.pepesantos.scontrino.ui.components.ReceiptPhotoViewer
 import com.pepesantos.scontrino.ui.components.LocalCurrency
 import com.pepesantos.scontrino.ui.components.LocalTaxIncluded
 import com.pepesantos.scontrino.ui.components.Money
+import com.pepesantos.scontrino.ui.components.Dates
 import com.pepesantos.scontrino.ui.components.AliasDialog
 import com.pepesantos.scontrino.ui.components.CategoryPickerDialog
 import com.pepesantos.scontrino.ui.theme.CategoryIcons
@@ -191,9 +192,7 @@ fun AddReceiptScreen(
                 ?: System.currentTimeMillis()
         )
     }
-    val selectedDate = datePickerState.selectedDateMillis?.let {
-        java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(it)
-    } ?: ""
+    val selectedDate = datePickerState.selectedDateMillis?.let { Dates.full(it) } ?: ""
     val selectedDateMillis = datePickerState.selectedDateMillis
 
     // Ask for the store's purchase history once the user stops typing its name.
