@@ -36,8 +36,6 @@ import com.pepesantos.scontrino.ui.viewmodel.StorePriceRow
 import com.pepesantos.scontrino.ui.viewmodel.WeightSource
 import kotlin.math.roundToInt
 
-private val CheapestColor = Color(0xFF2E7D32)
-
 /**
  * Compares the latest price of a product across supermarkets, normalized per kg (or per L for beverages).
  */
@@ -283,7 +281,7 @@ private fun StorePriceItem(
                 text = "${Money.format(row.pricePerUnit, LocalCurrency.current)}/${unitLabel(unit)}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                color = if (isCheapest) CheapestColor else MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -293,7 +291,7 @@ private fun StorePriceItem(
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp)),
-            color = if (isCheapest) CheapestColor else storeColor,
+            color = storeColor,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
         )
 
