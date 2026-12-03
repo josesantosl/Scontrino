@@ -7,6 +7,7 @@ import com.pepesantos.scontrino.data.AppDatabase
 import com.pepesantos.scontrino.data.settings.SettingsRepository
 import com.pepesantos.scontrino.ocr.draft.ProductNames
 import com.pepesantos.scontrino.ocr.parse.ParsedReceipt
+import com.pepesantos.scontrino.ocr.parse.ReceiptDateParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -46,6 +47,11 @@ class ReceiptScanner(
         val pageSegMode: OcrPageSegMode = OcrPageSegMode.SINGLE_COLUMN,
         /** If the chosen mode's reading does not add up, try the other modes too. */
         val tryOtherModes: Boolean = true,
+        /**
+         * Read "03/05/2026" as March 5. From the region of the default locale (the
+         * device's, see AppLocale), not the language: English in the UK is day first.
+         */
+        val monthFirstDates: Boolean = ReceiptDateParser.monthFirstFor(Locale.getDefault()),
     )
 
     data class Result(
@@ -80,7 +86,7 @@ class ReceiptScanner(
 
         suspend fun attempt(mode: OcrPageSegMode): LayoutAttempt {
             val result = recognizer.recognize(processed.bitmap, options.languages, mode)
-            return withContext(Dispatchers.Default) { LayoutAttempt.of(mode, result) }
+            return withContext(Dispatchers.Default) { LayoutAttempt.of(mode, result, options.monthFirstDates) }
         }
 
         // The chosen mode first; the others only if its reading does not add up,

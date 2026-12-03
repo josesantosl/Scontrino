@@ -165,7 +165,8 @@ object ReceiptParser {
     /** NIF of the "final consumer" (no customer id given). */
     private const val FINAL_CONSUMER_NIF = "999999990"
 
-    fun parse(rows: List<ReceiptRow>): ParsedReceipt {
+    /** @param monthFirstDates see [ReceiptDateParser.find]. */
+    fun parse(rows: List<ReceiptRow>, monthFirstDates: Boolean = false): ParsedReceipt {
         val upper = rows.map { it.text.uppercase(Locale.ROOT) }
 
         val columnHeader = upper.indexOfFirst { COLUMN_HEADER.containsMatchIn(it) }
@@ -302,7 +303,7 @@ object ReceiptParser {
         return ParsedReceipt(
             items = checkedItems,
             totalCents = total,
-            date = ReceiptDateParser.find(rows.map { it.text }),
+            date = ReceiptDateParser.find(rows.map { it.text }, monthFirstDates),
             vatNumber = upper.firstNotNullOfOrNull { line ->
                 ItalianVatNumber.find(line)
                     ?: TAX_IDS.firstNotNullOfOrNull { regex ->

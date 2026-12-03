@@ -23,9 +23,9 @@ data class LayoutAttempt(
         parsed.items.count { ProductNames.normalize(it.name) in known }
 
     companion object {
-        fun of(mode: OcrPageSegMode, result: OcrResult): LayoutAttempt {
+        fun of(mode: OcrPageSegMode, result: OcrResult, monthFirstDates: Boolean = false): LayoutAttempt {
             val rows = ReceiptRowBuilder.build(result.words, useEngineLines = mode.fullWidthLines)
-            return LayoutAttempt(mode, result, rows, ReceiptParser.parse(rows))
+            return LayoutAttempt(mode, result, rows, ReceiptParser.parse(rows, monthFirstDates))
         }
     }
 }

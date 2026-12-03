@@ -371,6 +371,11 @@ rotation that OpenCV couldn't undo and that badly hurt OCR. The capture rotation
 is now pinned to portrait, matching the portrait-only UI. Tap to focus, pinch to
 zoom and the torch work as before. Gallery photos still follow their EXIF
 rotation.
+** DONE US receipt dates
+CLOSED: [2026-12-03 Thu]
+With the device region set to the US, "03/05/2026" is read as March 5. Dates that
+can only be day first, and dates with dots (European), are still read day first.
+Other regions unchanged.
 ** TODO Regression tests on real receipt photos
 Unit tests cover everything after OCR, but preprocessing and Tesseract have no
 automated tests: a preprocessing change can silently break receipts that read

@@ -1,8 +1,11 @@
 package com.pepesantos.scontrino.ocr.parse
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class AmountsAndDatesTest {
 
@@ -102,6 +105,31 @@ class AmountsAndDatesTest {
     fun `year first dates`() {
         assertEquals(ReceiptDate(2026, 11, 8), ReceiptDateParser.find(listOf("2026/11/08 TIENDA:5 POS:202 <A>")))
         assertEquals(ReceiptDate(2026, 3, 5, 14, 2), ReceiptDateParser.find(listOf("2026-03-05 14:02")))
+    }
+
+    @Test
+    fun `German dates with dots and a four digit year`() {
+        assertEquals(ReceiptDate(2019, 1, 30, 14, 33), ReceiptDateParser.find(listOf("30.01.2019 14:33")))
+        assertEquals(ReceiptDate(2026, 3, 5), ReceiptDateParser.find(listOf("05.03.2026"), monthFirst = true))
+    }
+
+    @Test
+    fun `month first only in the US`() {
+        assertEquals(ReceiptDate(2026, 3, 5, 18, 2), ReceiptDateParser.find(listOf("03/05/2026 18:02"), monthFirst = true))
+        assertEquals(ReceiptDate(2026, 11, 20), ReceiptDateParser.find(listOf("11/20/26"), monthFirst = true))
+        // Only possible day first: still read, e.g. a receipt from abroad.
+        assertEquals(ReceiptDate(2026, 8, 17), ReceiptDateParser.find(listOf("17/08/2026"), monthFirst = true))
+        // Slashed zero misread, month first: "98" is the 08th.
+        assertEquals(ReceiptDate(2026, 11, 8), ReceiptDateParser.find(listOf("11/98/2026"), monthFirst = true))
+        // Elsewhere, unchanged.
+        assertEquals(ReceiptDate(2026, 5, 3), ReceiptDateParser.find(listOf("03/05/2026")))
+        assertNull(ReceiptDateParser.find(listOf("11/20/2026")))
+
+        assertTrue(ReceiptDateParser.monthFirstFor(Locale.US))
+        assertTrue(ReceiptDateParser.monthFirstFor(Locale.forLanguageTag("es-US")))
+        assertFalse(ReceiptDateParser.monthFirstFor(Locale.UK))
+        assertFalse(ReceiptDateParser.monthFirstFor(Locale.GERMANY))
+        assertFalse(ReceiptDateParser.monthFirstFor(Locale.ENGLISH))
     }
 
     @Test
