@@ -28,7 +28,7 @@
     <string name="add_receipt_title">Novo recibo</string>
     <string name="add_receipt_back">Voltar</string>
     <string name="unsaved_changes_title">Alterações não salvas</string>
-    <string name="unsaved_changes_message">Tem certeza de que deseja sair sem salvar?</string>
+    <string name="unsaved_changes_message">Quer mesmo sair sem salvar?</string>
     <string name="unsaved_changes_leave">Sair</string>
     <string name="add_receipt_store">Loja</string>
     <string name="add_receipt_date">Data</string>
@@ -52,14 +52,14 @@
     <string name="wallet_edit" >Editar</string>
     <string name="wallet_add_card">" Adicionar um cartão"</string>
     <string name="edit_receipt_title">Editar recibo</string>
-    <string name="delete_receipt_title">Excluir recibo</string>
-    <string name="delete_receipt_message">Tem certeza de que deseja excluir este recibo?</string>
-    <string name="delete_confirm">Excluir</string>
+    <string name="delete_receipt_title">Apagar recibo</string>
+    <string name="delete_receipt_message">Quer mesmo apagar este recibo?</string>
+    <string name="delete_confirm">Apagar</string>
     <string name="delete_cancel">Cancelar</string>
 
     <!-- Wallet -->
-    <string name="delete_card_title">Excluir cartão</string>
-    <string name="delete_card_message">Tem certeza de que deseja excluir este cartão?</string>
+    <string name="delete_card_title">Apagar cartão</string>
+    <string name="delete_card_message">Quer mesmo apagar este cartão?</string>
     <string name="wallet_add_card_title">Novo cartão</string>
     <string name="wallet_card_name">Nome</string>
     <string name="wallet_card_number">Número do cartão</string>
@@ -97,9 +97,9 @@
     <string name="stats_compare_title">Comparar preços</string>
     <string name="stats_compare_subtitle">Descubra em qual supermercado um produto é mais barato</string>
     <string name="compare_title">Comparação de preços</string>
-    <string name="compare_search_hint">Buscar um produto</string>
+    <string name="compare_search_hint">Pesquisar um produto</string>
     <string name="compare_clear">Limpar</string>
-    <string name="compare_empty_hint">Busque um produto para comparar seu último preço em cada supermercado.</string>
+    <string name="compare_empty_hint">Pesquise um produto para comparar o último preço dele em cada supermercado.</string>
     <string name="compare_no_data">Ainda não há compras deste produto.</string>
     <string name="compare_single_store">Comprado em um só supermercado. Compre em outro para comparar.</string>
     <string name="compare_paid">Pago %1$s</string>
@@ -107,7 +107,7 @@
     <string name="compare_source_volume">volume</string>
     <string name="compare_source_estimated">≈ estimado</string>
     <string name="compare_source_unit">por unidade</string>
-    <string name="compare_savings">Comprando em %1$s você economiza %2$d%% em relação a %3$s (%4$s).</string>
+    <string name="compare_savings">Em %1$s fica %2$d%% mais barato do que em %3$s (%4$s).</string>
     <string name="compare_same_price">Mesmo preço em todos os supermercados.</string>
     <plurals name="compare_store_count">
         <item quantity="one">%d loja</item>
@@ -129,7 +129,7 @@
     <string name="scan_retake">Tirar outra foto</string>
     <string name="scan_languages">Lendo em: %1$s</string>
     <string name="scan_languages_change">Alterar</string>
-    <string name="scan_replace_message">Escanear um recibo substitui o que você inseriu aqui.</string>
+    <string name="scan_replace_message">Escanear um recibo substitui o que foi inserido aqui.</string>
     <string name="ocr_debug_title">OCR de recibos (beta)</string>
     <string name="ocr_pick_image">Escolher foto</string>
     <string name="ocr_take_photo">Tirar foto</string>
@@ -209,7 +209,7 @@
     <string name="settings_currency_scope_message">Usar %1$s também nos recibos já salvos, ou só nos novos? Os valores não são convertidos.</string>
     <string name="settings_currency_scope_all">Todos os recibos</string>
     <string name="settings_currency_scope_new">Só os novos</string>
-    <string name="settings_aliases">Apelidos de produtos</string>
+    <string name="settings_aliases">Alias de produtos</string>
     <string name="settings_aliases_subtitle">Agrupe o mesmo produto de marcas ou lojas diferentes</string>
     <string name="settings_licenses">Licenças de código aberto</string>
     <string name="settings_licenses_subtitle">Bibliotecas usadas pelo app</string>
@@ -222,13 +222,13 @@
     <string name="wallet_open_payment_app">Abrir para pagar</string>
     <string name="wallet_edit_card_title">Editar cartão</string>
     <string name="wallet_store_has_card">%1$s já tem outro cartão</string>
-    <string name="wallet_card_duplicate">Você já tem este cartão</string>
+    <string name="wallet_card_duplicate">Este cartão já foi adicionado</string>
     <string name="wallet_reorder">Reordenar cartões</string>
     <string name="wallet_reorder_done">Pronto</string>
     <string name="wallet_drag_handle">Arraste para mover</string>
     <string name="wallet_remove_payment_app">Remover</string>
     <string name="wallet_remove_payment_app_title">Remover o app de pagamento?</string>
-    <string name="wallet_remove_payment_app_message">Você pode escolhê-lo de novo nas Configurações.</string>
+    <string name="wallet_remove_payment_app_message">Pode escolhê-lo de novo nos Ajustes.</string>
     <string name="wallet_custom_color">Cor personalizada</string>
     <string name="wallet_color_hex">Hex</string>
     <string name="wallet_color_hue">Matiz</string>
@@ -238,25 +238,25 @@
     <string name="licenses_purpose_tesseract">Lê o texto dos recibos</string>
     <string name="licenses_purpose_opencv">Recorta e endireita a foto do recibo antes de lê-la</string>
     <string name="licenses_purpose_zxing_cpp">Escaneia o código de barras dos cartões de fidelidade</string>
-    <string name="licenses_purpose_zxing">Desenha o código de barras dos cartões para mostrar no caixa</string>
+    <string name="licenses_purpose_zxing">Desenha o código de barras dos cartões para mostrar na hora de pagar</string>
     <string name="licenses_purpose_reorderable">Permite reordenar os cartões da carteira arrastando-os</string>
-    <string name="licenses_purpose_jetpack">Interface, banco de dados e câmera do app</string>
+    <string name="licenses_purpose_jetpack">Interface, armazenamento de dados e câmera do app</string>
     <string name="licenses_purpose_kotlin">A linguagem em que o app foi escrito</string>
 
     <!-- Aliases -->
-    <string name="aliases_title">Apelidos</string>
-    <string name="aliases_search_hint">Buscar produto ou apelido</string>
-    <string name="aliases_empty">Ainda não há produtos: eles aparecem aqui conforme você salva recibos.</string>
-    <string name="aliases_no_match">Nenhum produto corresponde à busca.</string>
-    <string name="aliases_section_without">Sem apelido (%1$d)</string>
-    <string name="aliases_section_with">Com apelido (%1$d)</string>
-    <string name="alias_dialog_title">Apelido</string>
-    <string name="alias_field">Apelido</string>
+    <string name="aliases_title">Alias</string>
+    <string name="aliases_search_hint">Pesquisar produto ou alias</string>
+    <string name="aliases_empty">Ainda não há produtos: aparecem aqui à medida que salva recibos.</string>
+    <string name="aliases_no_match">Nenhum produto corresponde à pesquisa.</string>
+    <string name="aliases_section_without">Sem alias (%1$d)</string>
+    <string name="aliases_section_with">Com alias (%1$d)</string>
+    <string name="alias_dialog_title">Alias</string>
+    <string name="alias_field">Alias</string>
     <string name="alias_placeholder">ex.: leite de soja</string>
     <string name="alias_suggestions">Sugestões</string>
-    <string name="alias_suggestion_alias">Apelido existente</string>
+    <string name="alias_suggestion_alias">Alias existente</string>
     <string name="alias_suggestion_product">Produto</string>
     <string name="alias_save">Salvar</string>
     <string name="alias_remove">Remover</string>
-    <string name="alias_edit">Editar apelido</string>
+    <string name="alias_edit">Editar alias</string>
 </resources>

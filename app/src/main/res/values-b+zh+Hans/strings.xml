@@ -107,7 +107,7 @@
     <string name="compare_source_volume">按容量</string>
     <string name="compare_source_estimated">≈ 估算</string>
     <string name="compare_source_unit">按件</string>
-    <string name="compare_savings">在 %1$s 购买比 %3$s（%4$s）便宜 %2$d%%。</string>
+    <string name="compare_savings">在%1$s购买比%3$s（%4$s）便宜%2$d%%。</string>
     <string name="compare_same_price">各超市价格相同。</string>
     <plurals name="compare_store_count">
         <item quantity="other">%d 家商店</item>
