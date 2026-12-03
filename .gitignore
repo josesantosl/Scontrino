@@ -14,3 +14,6 @@ local.properties
 /propuesta.*
 /DSSGeneral.png
 /modelodidominio.png
+
+# Raw captures for the store screenshots; only the framed images are kept
+/fastlane/screenshots/raw/

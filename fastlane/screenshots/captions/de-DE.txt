@@ -2,10 +2,9 @@
 # Order here = order in the store. See scripts/frame_screenshots.sh.
 
 1.png | Alle Kassenbons auf einen Blick
-2.png | Fotografiere den Kassenbon
+2.png | Einfach den Kassenbon fotografieren
 3.png | Die Artikel werden automatisch erfasst
-4.png | Preis, Gewicht und Kategorie für jeden Artikel
 5.png | Wie viel du in jedem Supermarkt ausgibst
-12.png | Finde heraus, wo ein Produkt günstiger ist
+12.png | Sieh, wo es am günstigsten ist
 7.png+8.png | Wofür du am meisten ausgibst, nach Produkt und Kategorie
 10.png | Deine Kundenkarten immer dabei

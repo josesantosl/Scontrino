@@ -1,1 +1,1 @@
-Kassenbon-Scanner und Kundenkarten, komplett offline. Kein Konto, keine Cloud.
+Kassenbons scannen und Kundenkarten verwalten. Offline, ohne Konto, ohne Cloud.

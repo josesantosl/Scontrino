@@ -1,16 +1,16 @@
-Scontrino es un gestor personal de tickets de compra y tarjetas de fidelización. El OCR funciona en el propio dispositivo con Tesseract y OpenCV, el análisis se basa en reglas y no hay llamadas a APIs, cuentas ni suscripciones. Tus datos se quedan en tu teléfono.
+Scontrino te ayuda a tener en orden tus tickets de compra y tus tarjetas de cliente. El reconocimiento de texto (OCR) funciona en local con Tesseract y OpenCV, el análisis se basa en reglas y no hay llamadas a APIs, cuentas ni suscripciones. Tus datos no salen de tu móvil.
 
-La app no pide acceso a internet: el único permiso que solicita es la cámara. Sin Google Play Services, sin analíticas, sin librerías propietarias.
+La app ni siquiera pide acceso a internet: el único permiso que necesita es el de la cámara. Sin servicios de Google Play, sin analíticas, sin librerías propietarias.
 
 <b>Funciones</b>
 <ul>
-<li>Escanea tus tickets con la cámara y guárdalos, con categorización automática de productos</li>
-<li>Revisa cada escaneo junto a la foto: cada artículo muestra la línea del ticket de la que se leyó</li>
-<li>Ve de un vistazo qué corrigió la app, como un nombre mal leído o un precio ajustado para cuadrar con el total</li>
-<li>Alias de productos, para reconocer el mismo producto en distintos supermercados aunque cambie el nombre</li>
-<li>Comparación de precios entre tiendas y estadísticas de gasto</li>
-<li>Todas tus tarjetas de fidelización en un solo lugar, con el código de barras listo en caja</li>
-<li>Acceso rápido a tu app de pago desde la cartera</li>
-<li>Los tickets toman automáticamente el color de la tienda cuando añades una tarjeta de fidelización</li>
+<li>Escanea tus tickets con la cámara y guárdalos: los productos se clasifican por categorías solos</li>
+<li>Revisa cada escaneo con la foto al lado: en cada artículo ves de qué línea del ticket sale</li>
+<li>Comprueba de un vistazo qué ha corregido la app, como un nombre mal leído o un precio retocado para que cuadre con el total</li>
+<li>Alias de productos: reconoce el mismo producto en distintos supermercados aunque cada uno lo llame a su manera</li>
+<li>Compara precios entre tiendas y controla en qué se te va el dinero</li>
+<li>Todas tus tarjetas de cliente en un mismo sitio, con el código de barras listo para pasar por caja</li>
+<li>Abre tu app de pago al momento desde la cartera</li>
+<li>Añade una tarjeta de cliente y los tickets de esa tienda se pintan con su color</li>
 <li>Funciona totalmente sin conexión</li>
 </ul>

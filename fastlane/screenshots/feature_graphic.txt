@@ -1,0 +1,12 @@
+# Feature graphic texts, one line per locale. See scripts/feature_graphic.sh.
+# locale | headline | subline        (\n = line break; the headline shrinks to fit)
+# zh-CN does not promise the photo yet: Chinese receipt scanning is not ready.
+
+de-DE | Deine Kassenbons geordnet,\ndirekt auf dem Handy. | Speichere deine Kassenbons mit einem Foto.\nFunktioniert ohne Internet.
+en-GB | Your receipts in order,\nright on your phone. | Save your receipts with a single photo.\nWorks without internet.
+en-US | Your receipts in order,\nright on your phone. | Save your receipts with a single photo.\nWorks without internet.
+es-ES | Tus tickets en orden,\nsin salir de tu móvil. | Guarda tus tickets con una simple foto.\nFunciona sin internet.
+fr-FR | Vos tickets bien rangés,\ndans votre téléphone. | Enregistrez vos tickets d'une simple photo.\nFonctionne sans internet.
+it-IT | I tuoi scontrini in ordine,\nsempre sul telefono. | Salva i tuoi scontrini con una semplice foto.\nFunziona senza internet.
+pt-BR | Os seus recibos em ordem,\ndireto no seu telefone. | Guarde os seus recibos com uma simples foto.\nFunciona sem internet.
+zh-CN | 小票井井有条，\n全都留在你的手机里。 | 所有数据只保存在手机上。\n无需联网。

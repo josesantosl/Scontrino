@@ -1,16 +1,16 @@
-Scontrino é um gerenciador pessoal de recibos de compra e cartões fidelidade. O OCR roda no próprio aparelho com Tesseract e OpenCV, a análise é baseada em regras e não há chamadas de API, contas nem assinatura. Seus dados ficam no seu celular.
+O Scontrino organiza seus recibos de compra e cartões de fidelidade. O reconhecimento de texto (OCR) funciona no próprio aparelho com Tesseract e OpenCV, a análise é feita por regras e não há chamadas de API, contas nem assinaturas. Seus dados não saem do aparelho.
 
-O app não pede acesso à internet: a única permissão solicitada é a câmera. Sem Google Play Services, sem análises de uso, sem bibliotecas proprietárias.
+O Scontrino nem sequer pede acesso à internet: a única permissão de que precisa é a câmera. Sem Google Play Services, sem rastreamento, sem bibliotecas proprietárias.
 
 <b>Recursos</b>
 <ul>
-<li>Escaneie recibos com a câmera e salve-os, com categorização automática dos produtos</li>
-<li>Revise cada escaneamento ao lado da foto: cada item mostra a linha do recibo de onde foi lido</li>
-<li>Veja rapidamente o que o app corrigiu, como um nome lido errado ou um preço ajustado para bater com o total</li>
-<li>Apelidos de produtos, para reconhecer o mesmo produto em supermercados diferentes mesmo quando o nome muda</li>
-<li>Comparação de preços entre lojas e estatísticas de gastos</li>
-<li>Todos os seus cartões fidelidade em um só lugar, com o código de barras pronto no caixa</li>
-<li>Acesso rápido ao seu app de pagamento pela carteira</li>
-<li>Os recibos ganham automaticamente a cor da loja quando você adiciona um cartão fidelidade</li>
+<li>Escaneie seus recibos com a câmera e guarde-os: os produtos são separados por categoria automaticamente</li>
+<li>Confira cada leitura com a foto ao lado: cada item mostra de que linha do recibo foi lido</li>
+<li>Veja de relance o que o Scontrino corrigiu, como um nome mal lido ou um preço ajustado para coincidir com o total</li>
+<li>Alias de produtos: o mesmo produto é reconhecido em supermercados diferentes, mesmo que o nome mude</li>
+<li>Compare preços entre lojas e acompanhe seus gastos</li>
+<li>Todos os seus cartões de fidelidade num só lugar, com o código de barras pronto na hora de pagar</li>
+<li>Acesso rápido ao seu app de pagamento a partir da carteira</li>
+<li>Adicione um cartão de fidelidade e os recibos dessa loja ficam automaticamente com a cor dela</li>
 <li>Funciona totalmente offline</li>
 </ul>

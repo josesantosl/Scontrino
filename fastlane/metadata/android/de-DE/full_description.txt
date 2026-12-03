@@ -1,16 +1,16 @@
-Scontrino ist eine persönliche Verwaltung für Kassenbons und Kundenkarten. Die Texterkennung (OCR) läuft direkt auf dem Gerät mit Tesseract und OpenCV, die Auswertung ist regelbasiert, und es gibt keine API-Aufrufe, keine Konten und kein Abo. Deine Daten bleiben auf deinem Handy.
+Scontrino sortiert deine Kassenbons und verwaltet deine Kundenkarten. Die Texterkennung (OCR) läuft lokal mit Tesseract und OpenCV, die Auswertung arbeitet mit festen Regeln – keine API-Aufrufe, kein Konto, kein Abo. Deine Daten bleiben auf deinem Handy.
 
-Die App verlangt keinen Internetzugriff: Die einzige Berechtigung ist die Kamera. Keine Google Play-Dienste, keine Analysen, keine proprietären Bibliotheken.
+Die App fragt nicht mal nach Internetzugriff: Die einzige Berechtigung ist die Kamera. Keine Google-Play-Dienste, kein Tracking, keine proprietären Bibliotheken.
 
 <b>Funktionen</b>
 <ul>
-<li>Kassenbons mit der Kamera scannen und speichern, mit automatischer Kategorisierung der Produkte</li>
-<li>Jeden Scan neben dem Foto prüfen: Jeder Artikel zeigt die Zeile des Bons, aus der er gelesen wurde</li>
-<li>Auf einen Blick sehen, was die App korrigiert hat, etwa einen falsch gelesenen Namen oder einen an die Summe angepassten Preis</li>
-<li>Produkt-Aliasse, damit dasselbe Produkt in verschiedenen Supermärkten erkannt wird, auch wenn der Name abweicht</li>
-<li>Preisvergleich zwischen Geschäften und Ausgabenstatistiken</li>
-<li>Alle Kundenkarten an einem Ort, mit Barcode bereit an der Kasse</li>
-<li>Schnellzugriff auf deine Bezahl-App aus der Brieftasche</li>
-<li>Bons übernehmen automatisch die Farbe des Geschäfts, sobald du eine Kundenkarte hinzufügst</li>
+<li>Kassenbons mit der Kamera scannen und speichern – die Produkte werden automatisch kategorisiert</li>
+<li>Jeden Scan direkt neben dem Foto prüfen: Bei jedem Artikel siehst du, aus welcher Zeile des Bons er stammt</li>
+<li>Auf einen Blick sehen, was die App korrigiert hat, z. B. einen falsch erkannten Namen oder einen Preis, der an die Summe angepasst wurde</li>
+<li>Produkt-Aliasse: Dasselbe Produkt wird in verschiedenen Supermärkten erkannt, auch wenn es dort anders heißt</li>
+<li>Preise zwischen Läden vergleichen und im Blick behalten, wofür das Geld draufgeht</li>
+<li>Alle Kundenkarten an einem Ort, der Barcode ist an der Kasse sofort griffbereit</li>
+<li>Deine Bezahl-App direkt aus der Brieftasche öffnen</li>
+<li>Kundenkarte hinzufügen – und die Bons des Ladens bekommen automatisch dessen Farbe</li>
 <li>Funktioniert komplett offline</li>
 </ul>

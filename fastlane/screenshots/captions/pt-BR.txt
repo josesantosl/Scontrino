@@ -3,9 +3,8 @@
 
 1.png | Todos os seus recibos num só lugar
 2.png | Tire uma foto do recibo
-3.png | Os itens se preenchem sozinhos
-4.png | Preço, peso e categoria de cada item
-5.png | Quanto você gasta em cada supermercado
+3.png | Os produtos são preenchidos automaticamente
+5.png | Quanto gasta em cada supermercado
 12.png | Descubra onde um produto custa menos
-7.png+8.png | Onde você mais gasta, por produto e categoria
-10.png | Seus cartões fidelidade sempre com você
+7.png+8.png | Onde gasta mais, por produto e categoria
+10.png | Seus cartões de fidelidade sempre à mão

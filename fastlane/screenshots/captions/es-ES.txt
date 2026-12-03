@@ -4,8 +4,7 @@
 1.png | Tus tickets de un vistazo
 2.png | Hazle una foto al ticket
 3.png | Los artículos se rellenan solos
-4.png | Precio, peso y categoría de cada artículo
 5.png | Cuánto gastas en cada supermercado
-12.png | Descubre dónde un producto cuesta menos
-7.png+8.png | En qué gastas más, por producto y categoría
-10.png | Tus tarjetas de fidelización siempre contigo
+12.png | Descubre dónde te sale más barato
+7.png+8.png | En qué se te va el dinero, por producto y categoría
+10.png | Tus tarjetas de cliente siempre contigo

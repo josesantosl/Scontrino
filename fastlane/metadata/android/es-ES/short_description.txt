@@ -1,1 +1,1 @@
-Escáner de tickets y tarjetas de fidelización offline. Sin cuentas ni nube.
+Escanea tickets y guarda tus tarjetas de cliente. Sin internet ni cuentas.

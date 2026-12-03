@@ -1,0 +1,1 @@
+Offline receipt scanner and loyalty card wallet. No accounts, no cloud.

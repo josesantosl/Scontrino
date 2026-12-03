@@ -3,9 +3,8 @@
 
 1.png | Tous vos tickets en un coup d'œil
 2.png | Prenez le ticket en photo
-3.png | Les articles se remplissent tout seuls
-4.png | Prix, poids et catégorie de chaque article
+3.png | Les articles s'ajoutent tout seuls
 5.png | Combien vous dépensez dans chaque supermarché
-12.png | Trouvez où un produit coûte moins cher
+12.png | Repérez où c'est le moins cher
 7.png+8.png | Vos plus grosses dépenses, par produit et par catégorie
 10.png | Vos cartes de fidélité toujours sur vous
