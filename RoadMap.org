@@ -7,6 +7,7 @@
 * Release
 ** DONE Store screenshots(fastlane)
 DEADLINE: <2026-12-01 Tue>
+CLOSED: [2026-12-03 Mon]
 Screenshots for F-Droid and Google Play, stored under fastlane/metadata so both
 stores use the same set. Dark theme for most shots plus one in light theme, taken
 one locale at a time for all seven languages.
@@ -24,7 +25,6 @@ one locale at a time for all seven languages.
 [[./scripts/demo_receipts/printed.jpeg]]
 **** DONE cut printed tickets
 **** DONE capture scanner and scanned stickers
- ~waiting~ for the paper to flatten out
 - [X] en-US
 - [X] en-GB
 - [X] de-DE
@@ -59,8 +59,9 @@ image + JSON). Tester tools hang on one flag, on in debug and beta and a
 constant off in release, so their code isn't even in the published app. Beta's
 version code is release's plus one, so on Play's closed testing track testers
 get the beta and keep their data when they go back to the normal app.
-** TODO Create the Google Play developer account
+** DONE Create the Google Play developer account
 DEADLINE: <2026-12-04 Fri>
+CLOSED: [2026-12-02 Mon]
 Personal account: one-time fee and identity verification. Needed before the
 closed test can start, and the 14 days of the closed test only count from then.
 ** TODO Closed test on Google Play
@@ -137,12 +138,13 @@ CLOSED: [2026-11-30 Mon]
 Categories (Finance Manager, Market & Price, Pass Wallet, Shopping List), repo
 links, license and tag-based update checks. Version 1.0 is version code 10
 (base * 10, beta * 10 + 1), so the store changelogs are named 10.txt.
-** HOLD Shopping list: category and store description
-Undecided. Filling a receipt before going shopping makes the app work as a
-shopping list, but that's more a consequence of how it works than a feature of
-its own. To choose: keep or drop the Shopping List category, and whether the
-store description (all seven languages) mentions that use. If the category
-stays, the description should say so, or reviewers may ask why it's there.
+** DONE Shopping list: category and store description
+CLOSED: [2026-11-30 Mon]
+Filling a receipt before going shopping makes the app work as a shopping list:
+prices paid before in that store are filled in, so the total shows what the
+shopping will cost. The Shopping List category stays, and the store description
+(all eight languages) now mentions that use so reviewers see why it's there. A
+screenshot of it is still an idea.
 ** TODO Release tag and public repository
 F-Droid builds from a git tag (v1.0) and checks tags for new versions. The
 GitHub repository has to be public when the merge request is opened.
@@ -375,14 +377,17 @@ automated tests: a preprocessing change can silently break receipts that read
 fine today. Instrumented tests should run the whole pipeline on stored photos
 (personal data blanked) and check the expected items and prices. Needed before
 the next real preprocessing change.
-** WAIT Line and crease eraser in regular scanning
+** TODO Line and crease eraser in regular scanning
 Works very well in the lab on folded receipts. Not the default yet; needs the
 regression tests first, so it can't quietly hurt receipts that already work.
 ** TODO French receipt column headers
 DÉSIGNATION / PRIX headers aren't handled yet. Waiting for a real French receipt
 rather than guessing the layout.
-** WAIT Portuguese receipts
+** WAIT Portuguese receipts: Waiting for testers
 Portuguese support was built from made-up rows. Real receipts will show what
+breaks.
+** WAIT German receipts: Waiting for testers
+German support was built from made-up rows. Real receipts will show what
 breaks.
 ** IDEA Column-based reading
 Some receipts print quantity, unit price and line total in separate columns. The
