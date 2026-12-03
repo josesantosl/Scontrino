@@ -9,6 +9,7 @@ Die App fragt nicht mal nach Internetzugriff: Die einzige Berechtigung ist die K
 <li>Auf einen Blick sehen, was die App korrigiert hat, z. B. einen falsch erkannten Namen oder einen Preis, der an die Summe angepasst wurde</li>
 <li>Produkt-Aliasse: Dasselbe Produkt wird in verschiedenen Supermärkten erkannt, auch wenn es dort anders heißt</li>
 <li>Preise zwischen Läden vergleichen und im Blick behalten, wofür das Geld draufgeht</li>
+<li>Als Einkaufsliste nutzen: Leg den Bon schon vor dem Einkauf an, die App trägt den zuletzt in diesem Laden bezahlten Preis ein – so weißt du vorher, was du ausgibst</li>
 <li>Alle Kundenkarten an einem Ort, der Barcode ist an der Kasse sofort griffbereit</li>
 <li>Deine Bezahl-App direkt aus der Brieftasche öffnen</li>
 <li>Kundenkarte hinzufügen – und die Bons des Ladens bekommen automatisch dessen Farbe</li>

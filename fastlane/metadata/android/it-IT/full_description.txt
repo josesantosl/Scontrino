@@ -9,6 +9,7 @@ L'app non chiede nemmeno l'accesso a internet: l'unico permesso è quello della 
 <li>Vedi subito cosa ha corretto l'app, per esempio un nome letto male o un prezzo sistemato per far quadrare il totale</li>
 <li>Alias dei prodotti: lo stesso prodotto viene riconosciuto in supermercati diversi, anche se ognuno lo chiama a modo suo</li>
 <li>Confronta i prezzi tra negozi e tieni d'occhio quanto spendi</li>
+<li>Usala come lista della spesa: crea lo scontrino prima di uscire e l'app inserisce l'ultimo prezzo pagato in quel negozio, così sai già quanto spenderai</li>
 <li>Tutte le tue carte fedeltà in un posto solo, con il codice a barre pronto alla cassa</li>
 <li>Apri al volo la tua app di pagamento dal portafoglio</li>
 <li>Aggiungi una carta fedeltà e gli scontrini di quel negozio prendono in automatico il suo colore</li>

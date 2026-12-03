@@ -9,6 +9,7 @@ L'application ne demande même pas l'accès à Internet : la seule autorisation 
 <li>Repérez en un coup d'œil ce que l'application a corrigé, comme un nom mal lu ou un prix rectifié pour tomber juste avec le total</li>
 <li>Alias de produits : le même produit est reconnu d'un supermarché à l'autre, même s'il n'y porte pas le même nom</li>
 <li>Comparez les prix entre magasins et suivez vos dépenses</li>
+<li>Utilisez-la comme liste de courses : créez le ticket avant de partir et l'application reprend le dernier prix payé dans ce magasin, pour savoir combien vous allez dépenser</li>
 <li>Toutes vos cartes de fidélité au même endroit, code-barres prêt à présenter en caisse</li>
 <li>Ouvrez votre appli de paiement en un geste depuis le portefeuille</li>
 <li>Ajoutez une carte de fidélité et les tickets de ce magasin prennent automatiquement sa couleur</li>

@@ -9,6 +9,7 @@ O Scontrino nem sequer pede acesso à internet: a única permissão de que preci
 <li>Veja de relance o que o Scontrino corrigiu, como um nome mal lido ou um preço ajustado para coincidir com o total</li>
 <li>Alias de produtos: o mesmo produto é reconhecido em supermercados diferentes, mesmo que o nome mude</li>
 <li>Compare preços entre lojas e acompanhe seus gastos</li>
+<li>Use como lista de compras: crie o recibo antes de ir às compras e o Scontrino preenche o último preço pago nessa loja, para saber quanto vai gastar</li>
 <li>Todos os seus cartões de fidelidade num só lugar, com o código de barras pronto na hora de pagar</li>
 <li>Acesso rápido ao seu app de pagamento a partir da carteira</li>
 <li>Adicione um cartão de fidelidade e os recibos dessa loja ficam automaticamente com a cor dela</li>

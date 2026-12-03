@@ -9,6 +9,7 @@ La app ni siquiera pide acceso a internet: el único permiso que necesita es el 
 <li>Comprueba de un vistazo qué ha corregido la app, como un nombre mal leído o un precio retocado para que cuadre con el total</li>
 <li>Alias de productos: reconoce el mismo producto en distintos supermercados aunque cada uno lo llame a su manera</li>
 <li>Compara precios entre tiendas y controla en qué se te va el dinero</li>
+<li>Úsala como lista de la compra: crea el ticket antes de ir a comprar y la app pone el último precio que pagaste en esa tienda, para que sepas cuánto vas a gastar</li>
 <li>Todas tus tarjetas de cliente en un mismo sitio, con el código de barras listo para pasar por caja</li>
 <li>Abre tu app de pago al momento desde la cartera</li>
 <li>Añade una tarjeta de cliente y los tickets de esa tienda se pintan con su color</li>
