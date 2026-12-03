@@ -51,6 +51,7 @@ import com.pepesantos.scontrino.data.model.ItemEntry
 import com.pepesantos.scontrino.data.model.Product
 import com.pepesantos.scontrino.data.model.ReceiptWithStoreName
 import com.pepesantos.scontrino.data.model.Store
+import com.pepesantos.scontrino.data.model.byIdOrOther
 import com.pepesantos.scontrino.ocr.ScannedReceiptImage
 import com.pepesantos.scontrino.ocr.draft.ReceiptDraft
 import com.pepesantos.scontrino.ui.components.ReceiptLines
@@ -810,7 +811,7 @@ fun ItemRow(
     val focusManager = LocalFocusManager.current
     val currentOnEditAlias by rememberUpdatedState(onEditAlias)
     var showCategoryDialog by remember { mutableStateOf(false) }
-    val currentCategory = categories.find { it.id == item.categoryId } ?: categories.firstOrNull()
+    val currentCategory = categories.byIdOrOther(item.categoryId)
 
     // Local state for price text to handle intermediate states like dots or commas
     var priceInput by remember(item.price) { 

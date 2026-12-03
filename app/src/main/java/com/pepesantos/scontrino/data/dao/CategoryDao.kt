@@ -15,7 +15,17 @@ interface CategoryDao {
     @Delete
     suspend fun delete(category: Category)
 
-    @Query("SELECT * FROM Category ORDER BY label ASC")
+    /**
+     * Most used first (number of items bought in each category), so that pickers start with
+     * what this user buys; categories never used keep alphabetical order at the end.
+     */
+    @Query("""
+    SELECT Category.* FROM Category
+    LEFT JOIN Product ON Product.categoryId = Category.id
+    LEFT JOIN Item ON Item.productId = Product.id
+    GROUP BY Category.id
+    ORDER BY COUNT(Item.id) DESC, Category.label ASC
+""")
     suspend fun getAll(): List<Category>
 
     @Query("SELECT * FROM Category WHERE id = :id")

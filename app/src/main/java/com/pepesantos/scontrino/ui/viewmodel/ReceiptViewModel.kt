@@ -66,26 +66,18 @@ class ReceiptViewModel(
 
     init {
         loadReceipts()
-        loadCategories()
         loadStoresAndProducts()
-    }
-    
-    /**
-     * Loads all available categories from the database.
-     */
-    private fun loadCategories() {
-        viewModelScope.launch {
-            _categories.value = categoryRepository.getAll()
-        }
     }
 
     /**
-     * Loads all available stores and products from the database for autocomplete suggestions.
+     * Loads stores and products for autocomplete suggestions, and the categories (most used
+     * first, so the order follows what has been saved since).
      */
     fun loadStoresAndProducts() {
         viewModelScope.launch {
             _stores.value = storeRepository.getAll()
             _products.value = productRepository.getAll()
+            _categories.value = categoryRepository.getAll()
         }
     }
 

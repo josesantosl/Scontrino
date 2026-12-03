@@ -3,6 +3,7 @@ package com.pepesantos.scontrino.data.model
 import androidx.annotation.StringRes
 import androidx.room.PrimaryKey
 import androidx.room.Entity
+import com.pepesantos.scontrino.data.repository.ProductRepository
 import com.pepesantos.scontrino.ui.viewmodel.CategoryMatcher
 
 @Entity
@@ -16,3 +17,10 @@ data class Category(
     @StringRes
     fun getStringRes(): Int? = CategoryMatcher.getCategoryStringRes(label)
 }
+
+/**
+ * The category with this [id], looked up by id (never by position: the list is ordered by
+ * use and that order changes). Falls back to "other" if it is missing, null if neither is there.
+ */
+fun List<Category>.byIdOrOther(id: Int): Category? =
+    find { it.id == id } ?: find { it.id == ProductRepository.OTHER_CATEGORY_ID }

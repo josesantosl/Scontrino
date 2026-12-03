@@ -95,7 +95,8 @@ class ProductRepository(
         return product
     }
 
-    private companion object {
+    companion object {
+        /** The "other" default category (three dots), first one inserted. */
         const val OTHER_CATEGORY_ID = 1
     }
 }

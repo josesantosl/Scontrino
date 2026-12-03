@@ -452,6 +452,11 @@ CLOSED: [2026-11-08 Sun]
 used, not what it's made of: soy milk with dairy, pesto with condiments,
 heat-and-eat dishes with ready meals. The matcher uses ordered rules, so pet food
 is checked before meat and "chicken for cats" lands in pets.
+** DONE Most used categories first in the picker
+CLOSED: [2026-12-03 Thu]
+The category list puts first what this user buys most (number of items), so
+nobody who never buys alcohol, meat or baby products sees them at the top.
+Categories never used stay at the end in alphabetical order.
 
 * Stats
 ** DONE Statistics screen
