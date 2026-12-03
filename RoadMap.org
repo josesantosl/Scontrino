@@ -376,6 +376,15 @@ CLOSED: [2026-12-03 Thu]
 With the device region set to the US, "03/05/2026" is read as March 5. Dates that
 can only be day first, and dates with dots (European), are still read day first.
 Other regions unchanged.
+** DONE Weights from pack sizes in the name and US pounds
+CLOSED: [2026-12-03 Thu]
+- A scanned item gets the scale's weight line first, then the pack size in its
+  name ("500G", "1 KG", "75CL", "6X1,5L", "16OZ"), then the purchase history.
+  Packs are multiplied. Grams only outside beverages, litres only in beverages:
+  if the unit doesn't fit the category the field is left empty.
+- Weight lines in pounds ("1.25 lb @ 2.99 /lb 3.74"), and weight lines matched
+  to the item above by weight × price per unit (also German "0,852 kg x 2,10
+  EUR/kg").
 ** TODO Regression tests on real receipt photos
 Unit tests cover everything after OCR, but preprocessing and Tesseract have no
 automated tests: a preprocessing change can silently break receipts that read
@@ -388,6 +397,20 @@ regression tests first, so it can't quietly hurt receipts that already work.
 ** TODO French receipt column headers
 DÉSIGNATION / PRIX headers aren't handled yet. Waiting for a real French receipt
 rather than guessing the layout.
+** TODO Weight column on the item row
+Some receipts print the weight in its own column on the same row as the name and
+price ("PLÁTANO  1,234  1,75  2,16", headers like PESO, KG, GEWICHT), instead of on
+a line of its own under the name. Today the price is read right (rightmost amount)
+but the weight is lost, and depending on how the OCR splits the segments it can end
+up glued to the name, which breaks the link to the product. To do:
+- Recognise the weight column header and its x position, like the VAT column in
+  ~Columns~.
+- Take the number under it as the item's weight, and leave it and the price per kg
+  out of the name.
+- Check how many decimals the printed weights really have: the parser only takes
+  three ("1,378 kg"), which may not hold everywhere.
+Build it from a real photo (the local market prints this column), exported as a
+fixture from the OCR lab.
 ** WAIT Portuguese receipts: Waiting for testers
 Portuguese support was built from made-up rows. Real receipts will show what
 breaks.

@@ -24,8 +24,9 @@ import kotlin.math.abs
  *   ("LEITE 2 UN X 4,99  9,98") it is taken out of the name;
  * - a column of units left of the names ("1 CANÓNIGOS  1,19", Spain) is recognised
  *   when most item rows start with a small number, and that number is the quantity;
- * - a weight line "1,378 kg  3,15 €/kg  4,34" prices the name printed above it
- *   (or gives its weight to the item above with that price);
+ * - a weight line "1,378 kg  3,15 €/kg  4,34" or "1.25 lb @ 2.99 /lb  3.74" (US)
+ *   prices the name printed above it, or gives its weight to the item above whose
+ *   price it prints or multiplies to ("2.18 lb @ 1 lb /0.58" under "BANANAS 1.26");
  * - a negative amount, or a "Sconto" line, is a discount on the previous item;
  * - the total is cross-checked with the payment lines and, where a VAT table with the
  *   taxable base is printed (Spain), with its TOTAL row (base + tax); if the items do
@@ -126,8 +127,14 @@ object ReceiptParser {
      */
     private val INLINE_QUANTITY =
         Regex("""\s(\d{1,3})(?:[.,]0{0,3})?\s*(?:(?:$UNITS)\.?\s*[X×*]?|[X×*])\s*(\S+)$""")
-    /** A weight in kilograms at the start of a line: "1,378 kg", "0.456KG". */
-    private val WEIGHT = Regex("""^(\d{1,3})[.,](\d{3})\s*KG\b""")
+    /**
+     * A weight at the start of a line: kilograms with three decimals ("1,378 kg",
+     * "0.456KG") or pounds with two or three ("1.25 lb", "0.84LB", "2.18 lbs"; "Ib"
+     * is how the OCR often reads a lowercase "lb").
+     */
+    private val WEIGHT = Regex("""^(\d{1,3})[.,](\d{3})\s*KG\b|^(\d{1,3})\.(\d{2,3})\s*[LI]BS?\b""")
+
+    private const val GRAMS_PER_POUND = 453.59237
 
     /** The units column printed before the name: "1 CANÓNIGOS", "2 LECHE ENTERA". */
     private val LEADING_COUNT = Regex("""^\d{1,2}$""")
@@ -223,7 +230,7 @@ object ReceiptParser {
                         pendingName = null
                         addItem(weight.toItem(name))
                     }
-                    previous != null && previous.weightGrams == null && previous.priceCents == weight.lineCents ->
+                    previous != null && previous.weightGrams == null && weight.prices(previous.priceCents) ->
                         items[items.lastIndex] = previous.copy(
                             weightGrams = weight.grams,
                             extraRows = previous.extraRows + index,
@@ -433,8 +440,26 @@ object ReceiptParser {
         return count to ReceiptRow(segments.flatten(), segments)
     }
 
-    /** "1,378 kg  3,15 €/kg  4,34": [grams] sold for [lineCents], the last amount. */
-    private class Weight(val grams: Double, val lineCents: Long, val confidence: Float, val rowIndex: Int) {
+    /**
+     * "1,378 kg  3,15 €/kg  4,34": [grams] sold for [lineCents]. [units] is the weight
+     * as printed (kilograms or pounds), [amounts] every amount after it.
+     */
+    private class Weight(
+        val grams: Double,
+        val units: Double,
+        val amounts: List<Long>,
+        val lineCents: Long,
+        val confidence: Float,
+        val rowIndex: Int,
+    ) {
+        /**
+         * Whether this line belongs to an item priced [cents]: it prints that price, or
+         * one of its amounts is the price per kg or lb that makes it ("2.18 lb @ 1 lb
+         * /0.58" under 1.26; "0,852 kg x 2,10 EUR/kg" under 1,79), to the cent.
+         */
+        fun prices(cents: Long): Boolean =
+            cents == lineCents || amounts.any { abs(Math.round(units * it) - cents) <= 1 }
+
         fun toItem(name: Name) = ParsedItem(
             name = name.text,
             code = name.code,
@@ -450,12 +475,26 @@ object ReceiptParser {
     /** Reads a weight line, or null if it has no positive line total. */
     private fun readWeight(row: ReceiptRow, index: Int): Weight? {
         val match = WEIGHT.find(row.text.uppercase(Locale.ROOT).trim()) ?: return null
-        val (kilos, thousandths) = match.destructured
-        val grams = kilos.toInt() * 1000.0 + thousandths.toInt()
+        val (kilos, thousandths, pounds, poundDecimals) = match.destructured
+        val (units, grams) = if (kilos.isNotEmpty()) {
+            "$kilos.$thousandths".toDouble().let { it to it * 1000.0 }
+        } else {
+            "$pounds.$poundDecimals".toDouble().let { it to it * GRAMS_PER_POUND }
+        }
         if (grams <= 0.0) return null
-        val lineWord = row.words.lastOrNull { Amounts.parseCents(it.text) != null } ?: return null
-        val lineCents = Amounts.parseCents(lineWord.text)?.takeIf { it > 0 } ?: return null
-        return Weight(grams, lineCents, lineWord.confidence, index)
+        // The first word is the weight itself ("1.25" also reads as an amount). A price
+        // per unit may have the unit glued on: "$3.49/lb", "/0.58".
+        fun amount(word: OcrWord) = word.text.split('/').firstNotNullOfOrNull(Amounts::parseCents)?.takeIf { it > 0 }
+        val amountWords = row.words.drop(1).filter { amount(it) != null }
+        val amounts = amountWords.map { amount(it)!! }
+        // The line total is the amount that the weight times another one makes
+        // ("1.25 lb @ 2.99 /lb  3.74"), otherwise the last one.
+        val lineIndex = amounts.indices.lastOrNull { i ->
+            amounts.indices.any { j -> j != i && abs(Math.round(units * amounts[j]) - amounts[i]) <= 1 }
+        } ?: amounts.lastIndex
+        if (lineIndex < 0) return null
+        val lineWord = amountWords[lineIndex]
+        return Weight(grams, units, amounts, amounts[lineIndex], lineWord.confidence, index)
     }
 
     /**

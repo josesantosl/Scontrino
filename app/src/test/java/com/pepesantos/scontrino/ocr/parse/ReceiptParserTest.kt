@@ -12,12 +12,13 @@ import org.junit.Test
 /** Parser rules on hand-written rows; each argument of [row] is a column. */
 class ReceiptParserTest {
 
-    /** "word@80" sets the OCR confidence of that word (default 95). */
+    /** "word@80" sets the OCR confidence of that word (default 95); a lone "@" is text. */
     private fun row(vararg segments: String): ReceiptRow {
         val segmentWords = segments.map { segment ->
             segment.split(" ").filter { it.isNotBlank() }.map { token ->
-                val (text, confidence) = token.split("@").let { it[0] to (it.getOrNull(1)?.toFloat() ?: 95f) }
-                OcrWord(text, BoundingBox(0, 0, 10, 10), confidence)
+                val confidence = token.substringAfterLast('@', "").toFloatOrNull()
+                val text = if (confidence != null) token.substringBeforeLast('@') else token
+                OcrWord(text, BoundingBox(0, 0, 10, 10), confidence ?: 95f)
             }
         }
         return ReceiptRow(words = segmentWords.flatten(), segmentWords = segmentWords)
@@ -148,6 +149,39 @@ class ReceiptParserTest {
         assertEquals(listOf(listOf(1), listOf(2), listOf(3, 4), listOf(5, 6)), parsed.items.map { it.rows })
         assertTrue(parsed.unparsedRows.isEmpty())
         assertTrue(parsed.isConsistent)
+    }
+
+    @Test
+    fun `US - weights in pounds, under a name or under the item they multiply to`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("BANANAS", "1.26"),
+                row("2.18 lb @ 1 lb /0.58"),
+                row("GALA APPLES"),
+                row("1.25 lb @ 2.99 /lb", "3.74"),
+                row("GRAPES"),
+                row("0.84 Ib @ $3.49/lb", "2.93"),
+                row("TOTAL", "7.93"),
+            )
+        )
+        assertEquals(listOf("BANANAS", "GALA APPLES", "GRAPES"), parsed.items.map { it.name })
+        assertEquals(listOf(126L, 374L, 293L), parsed.items.map { it.priceCents })
+        assertEquals(listOf(988.8, 567.0, 381.0), parsed.items.map { Math.round(it.weightGrams!! * 10) / 10.0 })
+        assertTrue(parsed.unparsedRows.isEmpty())
+        assertTrue(parsed.isConsistent)
+    }
+
+    @Test
+    fun `German - weight and price per kg under the item it multiplies to`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("BANANE", "1,79 A"),
+                row("0,852 kg x", "2,10 EUR/kg"),
+                row("SUMME", "1,79"),
+            )
+        )
+        assertEquals(listOf(852.0), parsed.items.map { it.weightGrams })
+        assertTrue(parsed.unparsedRows.isEmpty())
     }
 
     @Test

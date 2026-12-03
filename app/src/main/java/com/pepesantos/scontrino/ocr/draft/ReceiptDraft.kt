@@ -53,6 +53,9 @@ object ReceiptDraftBuilder {
 
     private const val OTHER_CATEGORY_ID = 1
 
+    /** The category whose weight field holds litres (see PriceComparisonViewModel). */
+    private const val BEVERAGES_LABEL = "beverages"
+
     fun build(
         parsed: ParsedReceipt,
         stores: List<Store>,
@@ -85,7 +88,8 @@ object ReceiptDraftBuilder {
      * same product bought twice) become one entry with quantity 2. A name that is the
      * user's product, or one or two misread letters away from it, takes that product's
      * name and category. Each entry comes with the rows it was read from and what was
-     * read before any correction.
+     * read before any correction. The weight is the one the scale printed, otherwise
+     * the pack size in the name, if its unit fits the category (see [PackSize]).
      */
     private fun items(
         parsed: ParsedReceipt,
@@ -94,6 +98,7 @@ object ReceiptDraftBuilder {
     ): Items {
         val matcher = ProductNameMatcher.Index(products)
         val categoryIdByLabel = categories.associate { it.label to it.id }
+        val beverages = categoryIdByLabel[BEVERAGES_LABEL]
 
         // Keyed by the product's name when matched, so two readings of the same
         // product (one misread) still group together.
@@ -125,14 +130,15 @@ object ReceiptDraftBuilder {
         val entries = grouped.map { (key, quantity) ->
             val (name, netCents, weightGrams) = key
             val existing = existingByName[name]
+            val categoryId = existing?.categoryId
+                ?: CategoryMatcher.detectCategoryLabel(name)?.let { categoryIdByLabel[it] }
+                ?: OTHER_CATEGORY_ID
             ItemEntry(
                 name = name,
                 price = netCents / 100.0,
                 quantity = quantity,
-                weight = weightGrams,
-                categoryId = existing?.categoryId
-                    ?: CategoryMatcher.detectCategoryLabel(name)?.let { categoryIdByLabel[it] }
-                    ?: OTHER_CATEGORY_ID,
+                weight = weightGrams ?: PackSize.weightField(name, isBeverage = categoryId == beverages),
+                categoryId = categoryId,
             )
         }
         return Items(
