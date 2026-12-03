@@ -66,7 +66,7 @@ val cardColors = listOf(
     0xFFD32F2F, // Bright red
     0xFF7B1E2B, // Burgundy
     0xFFEF6C00, // Orange
-    0xFFFBC02D, // Yellow
+    0xFFFBC02D, // Yellow (gets dark text, see onCardColor)
     0xFF2E7D32, // Green
     0xFF7CB342, // Lime
 
@@ -78,11 +78,15 @@ val cardColors = listOf(
     0xFFFFFFFF, // White (Google Pay, Apple Pay...)
 )
 
-/** Text and icons on a card of [color]: dark on very light colours (white), white otherwise. */
+/**
+ * Text and icons on a card of [color]: dark on light colours (yellow, white...), white otherwise.
+ * 0.5 keeps white text on the vivid orange/lime/light blue (luminance ~0.3-0.37) while bright
+ * yellows (~0.58 for the palette one) switch to dark text.
+ */
 fun onCardColor(color: Color): Color =
-    if (color.luminance() > 0.6f) Color.Black.copy(alpha = 0.87f) else Color.White
+    if (color.luminance() > 0.5f) Color.Black.copy(alpha = 0.87f) else Color.White
 
-/** Light colours (white) need an outline to be seen against a light background. */
+/** Very light colours (white) need an outline to be seen against a light background. */
 fun isLightCardColor(color: Color): Boolean = color.luminance() > 0.6f
 
 fun generateBarcode(content: String, width: Int = 600, height: Int = 300): Bitmap? {
