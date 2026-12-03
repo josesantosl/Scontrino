@@ -813,9 +813,13 @@ fun ItemRow(
     var showCategoryDialog by remember { mutableStateOf(false) }
     val currentCategory = categories.byIdOrOther(item.categoryId)
 
-    // Local state for price text to handle intermediate states like dots or commas
-    var priceInput by remember(item.price) { 
-        mutableStateOf(if (item.price == 0.0) "" else item.price.toString()) 
+    // Local state for price text to handle intermediate states like dots or commas.
+    // Reformat only when the price changes from outside (scan, total fix), not while typing.
+    var priceInput by remember { mutableStateOf(priceText(item.price)) }
+    LaunchedEffect(item.price) {
+        if ((priceInput.replace(',', '.').toDoubleOrNull() ?: 0.0) != item.price) {
+            priceInput = priceText(item.price)
+        }
     }
     var weightInput by remember(item.weight) {
         mutableStateOf(
@@ -1035,4 +1039,11 @@ fun ItemRow(
             }
         }
     }
+}
+
+/** Price for the edit field: at least two decimals (5.70, not 5.7), more only if stored. */
+private fun priceText(price: Double): String {
+    if (price == 0.0) return ""
+    val value = price.toBigDecimal().stripTrailingZeros()
+    return (if (value.scale() < 2) value.setScale(2) else value).toPlainString()
 }
