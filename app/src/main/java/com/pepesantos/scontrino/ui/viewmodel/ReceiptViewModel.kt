@@ -204,7 +204,8 @@ class ReceiptViewModel(
      */
     private suspend fun toRoomItems(items: List<ItemEntry>, receiptId: Int): List<Item> =
         items
-            .filter { it.name.isNotBlank() }
+            // Rows set to 0 were taken for products by mistake: no item, and no product.
+            .filter { it.name.isNotBlank() && it.quantity > 0 }
             .map { entry ->
                 // A null alias means "not touched here": never wipe an alias set elsewhere.
                 val product = productRepository.getOrCreate(entry.name, entry.categoryId, entry.alias)

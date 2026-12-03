@@ -41,6 +41,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -455,7 +457,8 @@ fun AddReceiptScreen(
                             storeName,
                             datePickerState.selectedDateMillis ?: System.currentTimeMillis(),
                             note.ifBlank { null },
-                            items.filter { it.name.isNotBlank() },
+                            // Rows set to 0 are left out (see ItemRow).
+                            items.filter { it.name.isNotBlank() && it.quantity > 0 },
                             tax,
                         )
                     },
@@ -785,6 +788,10 @@ private fun CorrectionNote(text: String, modifier: Modifier = Modifier) {
 /**
  * Individual row for a product entry.
  * Includes category selector, product name with autocomplete, price input, and quantity counter.
+ *
+ * A named row can go down to quantity 0: it stays on screen, dimmed and struck through,
+ * out of the total, and is not saved. For lines the scan took for products by mistake,
+ * undone with "+".
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -812,6 +819,9 @@ fun ItemRow(
     val currentOnEditAlias by rememberUpdatedState(onEditAlias)
     var showCategoryDialog by remember { mutableStateOf(false) }
     val currentCategory = categories.byIdOrOther(item.categoryId)
+    val disabled = item.quantity == 0
+    // A row without a name is not saved anyway (and the last one adds new rows).
+    val minQuantity = if (item.name.isNotBlank()) 0 else 1
 
     // Local state for price text to handle intermediate states like dots or commas.
     // Reformat only when the price changes from outside (scan, total fix), not while typing.
@@ -850,6 +860,7 @@ fun ItemRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (disabled) 0.5f else 1f)
             .pointerInput(Unit) {
                 detectTapGestures(onLongPress = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -913,6 +924,11 @@ fun ItemRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true),
+                        textStyle = if (disabled) {
+                            LocalTextStyle.current.copy(textDecoration = TextDecoration.LineThrough)
+                        } else {
+                            LocalTextStyle.current
+                        },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = {
@@ -1012,8 +1028,8 @@ fun ItemRow(
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
                     IconButton(
-                        onClick = { if (item.quantity > 1) onQuantityChange(item.quantity - 1) },
-                        enabled = item.quantity > 1,
+                        onClick = { if (item.quantity > minQuantity) onQuantityChange(item.quantity - 1) },
+                        enabled = item.quantity > minQuantity,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(Icons.Default.Remove, contentDescription = "Decrease")

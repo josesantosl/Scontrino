@@ -22,7 +22,6 @@ one locale at a time for all seven languages.
 *** DONE Generate fake tickets
 **** DONE scripted
 **** DONE printed
-[[./scripts/demo_receipts/printed.jpeg]]
 **** DONE cut printed tickets
 **** DONE capture scanner and scanned stickers
 - [X] en-US
@@ -152,7 +151,7 @@ GitHub repository has to be public when the merge request is opened.
 The OpenCV build is byte-identical only with NDK 29.0.14206865. If the server
 doesn't offer it, use the closest one (the libraries still work, just with
 different bytes).
-** TODO Test the recipe with fdroidserver
+** TODO Test the recipe with F-Droid server
 Run fdroid lint and fdroid build locally (Docker image) on a fork of
 fdroiddata, to catch scanner complaints before the reviewers do.
 ** TODO Reproducible build with our own signature
@@ -424,6 +423,10 @@ x positions of the header words could assign each number to its column.
 The app is translated into Simplified Chinese, but Chinese receipt OCR needs its
 own OCR data, number and date formats and header words. On hold until there are
 real receipts to build from.
+** IDEA Start at 0 the lines the user always turns off
+In review, a row set to 0 is not saved (OCR noise, a line taken for a product).
+If the same text keeps being set to 0 in the same store (footer, loyalty points),
+scans could start that row at 0. Needs remembering what was turned off, per store.
 ** IDEA Fine-tune Tesseract for slashed zeros
 Many receipt fonts print a slashed zero that Tesseract reads as 9 or @. The
 parser already fixes dates, tax IDs and one price per receipt. Training a model
@@ -484,6 +487,12 @@ again with the scan's own options (copy and share are there); in an empty
 receipt the lab opens empty, to pick a photo from the gallery. It opens on top
 of the receipt, so nothing typed is lost. Tried first inside the photo viewer:
 that left no way to open the lab without a scan.
+** DONE Turn off a row with quantity 0
+CLOSED: [2026-12-03 Thu]
+A named row can go down to 0: it stays on screen dimmed and struck through, out
+of the total, and "+" brings it back as it was. Rows at 0 are not saved and
+create no product. Easier than clearing the name for OCR noise or a line taken
+for a product.
 
 * Products
 ** DONE Category translations
