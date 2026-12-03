@@ -16,12 +16,12 @@ import java.util.Calendar
 
 /**
  * A scan's preprocessed image (full OCR resolution) and its OCR JSON, written to a temp
- * folder so testers can send both as a fixture. Tester tools only (BuildConfig.TESTER_TOOLS):
- * the FileProvider is declared in src/testerTools. Nothing else is kept: each folder ([LAB], [SCAN]) is
+ * folder so testers can send both as a fixture. Tester tools only (BuildConfig.TESTER_TOOLS),
+ * through the app's FileProvider (main manifest). Nothing else is kept: each folder ([LAB], [SCAN]) is
  * overwritten on every write and deleted when its screen is left.
  */
 object OcrShareFiles {
-    /** Must match src/testerTools/res/xml/tester_share_paths.xml. */
+    /** Must match res/xml/share_paths.xml. */
     private const val DIR = "tester-share"
 
     /** One folder per screen, so the lab and the scan review don't delete each other's. */
@@ -50,7 +50,7 @@ object OcrShareFiles {
 
     /** Opens the share sheet with [files]. */
     fun share(context: Context, files: List<File>) {
-        val authority = "${context.packageName}.testershare"
+        val authority = "${context.packageName}.fileprovider"
         val uris = files.map { FileProvider.getUriForFile(context, authority, it) }
         val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             type = "*/*"

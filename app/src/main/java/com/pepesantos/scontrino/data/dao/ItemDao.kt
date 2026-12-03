@@ -28,6 +28,9 @@ interface ItemDao {
     @Query("SELECT * FROM Item WHERE receiptId = :receiptId")
     suspend fun getByReceipt(receiptId: Int): List<Item>
 
+    @Query("SELECT * FROM Item ORDER BY receiptId, id")
+    suspend fun getAll(): List<Item>
+
     @Query("""
     SELECT Product.name, Item.price, Item.quantity, Product.categoryId, Item.weight, Product.alias
     FROM Item

@@ -2,6 +2,7 @@ package com.pepesantos.scontrino.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.pepesantos.scontrino.data.backup.BackupManager
 import com.pepesantos.scontrino.data.repository.CategoryRepository
 import com.pepesantos.scontrino.data.repository.ItemRepository
 import com.pepesantos.scontrino.data.repository.LoyaltyCardRepository
@@ -18,6 +19,7 @@ class ViewModelFactory(
     private val itemRepository: ItemRepository,
     private val categoryRepository: CategoryRepository,
     private val settingsRepository: SettingsRepository,
+    private val backupManager: BackupManager,
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -35,6 +37,8 @@ class ViewModelFactory(
                 PriceComparisonViewModel(itemRepository)
             modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
                 SettingsViewModel(settingsRepository, productRepository, receiptRepository, categoryRepository)
+            modelClass.isAssignableFrom(BackupViewModel::class.java) ->
+                BackupViewModel(backupManager)
             else -> throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
         }
         return modelClass.cast(viewModel)!!

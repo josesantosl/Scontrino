@@ -4,12 +4,13 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Embedded
 import androidx.room.Index
+import java.util.UUID
 
 @Entity(
     foreignKeys = [
         ForeignKey(entity = Store::class, parentColumns = ["id"], childColumns = ["storeId"], onDelete = ForeignKey.RESTRICT)
     ],
-    indices = [Index("storeId")],
+    indices = [Index("storeId"), Index(value = ["uid"], unique = true)],
 )
 data class Receipt(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -26,6 +27,12 @@ data class Receipt(
      * product, category and price comparisons use shelf prices.
      */
     val tax: Double = 0.0,
+    /**
+     * Identifies the receipt on every phone it is copied to (unlike [id], which is local), so
+     * importing a backup never adds a receipt that is already there. Set once at creation;
+     * edits keep it.
+     */
+    val uid: String = UUID.randomUUID().toString(),
 )
 data class ReceiptWithStoreName(
     @Embedded val receipt: Receipt,

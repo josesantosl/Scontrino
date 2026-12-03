@@ -24,7 +24,7 @@ import com.pepesantos.scontrino.ui.theme.CategoryIcons
         LoyaltyCard::class,
         ProductAlias::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -117,6 +117,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Receipt.uid, so backups imported on another phone never add a receipt twice.
+                // Existing receipts get a random one (new ones a UUID: any unique text works).
+                db.execSQL("ALTER TABLE Receipt ADD COLUMN uid TEXT NOT NULL DEFAULT ''")
+                db.execSQL("UPDATE Receipt SET uid = lower(hex(randomblob(16)))")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_Receipt_uid` ON `Receipt` (`uid`)")
+            }
+        }
+
         /**
          * Returns the singleton instance of [AppDatabase].
          * Uses fallbackToDestructiveMigration for simplified schema updates during development.
@@ -132,7 +142,7 @@ abstract class AppDatabase : RoomDatabase() {
                     // Every version bump needs a migration here: the destructive
                     // fallback below would otherwise wipe the user's receipts.
                     .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10,
-                        MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                        MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance

@@ -65,15 +65,6 @@ android {
             matchingFallbacks += "release"
         }
     }
-    sourceSets {
-        // What the tester tools need outside the code (the FileProvider for sharing).
-        for (buildType in listOf("debug", "beta")) {
-            getByName(buildType) {
-                manifest.srcFile("src/testerTools/AndroidManifest.xml")
-                res.directories += "src/testerTools/res"
-            }
-        }
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

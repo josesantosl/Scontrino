@@ -535,6 +535,18 @@ weight is known. Same-store weight history is preferred over other stores.
 CLOSED: [2026-11-09 Mon]
 ** DONE Horizontal scroll in charts
 CLOSED: [2026-11-16 Mon]
+** IDEA Swipe the total spending card to see earlier months
+Swiping the "Total spending" card left or right moves to the previous or next
+period, so past months can be checked without leaving the screen.
+- Only the card moves, but the rest of the screen (categories, stores,
+  products, charts) follows the period it shows.
+- Steps by the selected chip: month to month, three months to three months,
+  year to year.
+- The card shows the period's name ("November 2026") with small ‹ › arrows on
+  the sides, so the gesture can be found; swiping is the shortcut. › is off on
+  the current period, ‹ on the period of the first receipt.
+- The charts keep their own horizontal scroll, limited to the period shown, so
+  the two gestures don't clash.
 
 * Wallet
 ** DONE Loyalty cards linked to stores, store colours in the UI
@@ -639,21 +651,48 @@ CLOSED: [2026-11-28 Sat]
 With system backup on, Android uploads the app database to the phone vendor's
 cloud. That contradicts "your data stays on your phone", so it's off until there
 is a real backup design. Phone-to-phone transfer still works.
-** TODO User-controlled backups
-Being studied before 1.0. The app never sends your data anywhere; you choose where
-copies go. Losing everything when a phone breaks is a real problem, so some form
-of backup is needed. Must be decided before release: changing the rules after
-users already have cloud copies is messier.
-*** IDEA Export and import a backup file, optionally password-protected
-Through the system file picker, like many privacy-focused apps do.
+** DONE User-controlled backups
+CLOSED: [2026-12-03 Thu]
+The app never sends your data anywhere; you choose where copies go. The goal for
+1.0 is a file to move your receipts to a new phone, or for two people to keep
+their shopping in sync by passing it back and forth. Cloud backups are not planned
+for now.
+*** DONE Save, share and import a backup file, optionally password-protected
+CLOSED: [2026-12-03 Thu]
+Settings → Backups, a screen of its own with two actions: export and import.
+The file holds the stores, the loyalty cards and the receipts with their items
+(products by name, categories by key); not the settings nor the aliases. Export
+asks whether to save it through the system file picker or share it with any app.
+The file is always JSON (scontrino-yyyy-mm-dd.json), so tapping it in another app
+(messaging, file manager) offers "Open with Scontrino", which goes straight to the
+import; the app is offered for JSON files only. Anything that isn't a backup, or a
+file over 50 MB, gets a "not a Scontrino backup" message and nothing is touched.
+
+Importing only adds what the phone lacks and never deletes or changes anything:
+- Every receipt has an id that travels with it, so a receipt already on the phone
+  is skipped, even after going back and forth between two phones. Edits made on
+  the other phone to a receipt already here are not carried over.
+- Stores are matched by name (case and accents ignored) or VAT number; cards by
+  store and number. Products already on the phone keep their category and alias.
+- Before importing, a summary: new receipts, receipts already here, new stores,
+  new cards.
+
+The password is optional and off by default: a quiet checkbox in the export
+dialog, not a step everyone goes through. With it the content is encrypted
+(AES-256-GCM, key from PBKDF2-SHA256) inside a small JSON wrapper, framework crypto
+only. Android 8 or newer, so it's hidden on older phones.
+*** IDEA Aliases in the backup
+Left out for now: the other phone may already have its own aliases for the same
+products, and merging them can conflict.
 *** IDEA Automatic copies to a folder you choose
 Periodic copies to a folder picked once, keeping the last few. If that folder is
 synced (Nextcloud, Syncthing or anything else), that's the user's choice.
-*** IDEA Opt-in system cloud backup, off by default
-For those who want it. Possible with framework APIs only: a custom backup agent
-can check the setting at backup time and skip the database, and can tell cloud
-backups from phone-to-phone transfers and whether they are end-to-end encrypted.
-Phones without Google services don't benefit anyway.
+*** HOLD Opt-in system cloud backup, off by default
+Not for now. If it ever comes: a custom backup agent can check a setting at backup
+time and skip the database, and can tell cloud backups from phone-to-phone
+transfers and whether they are end-to-end encrypted. Not only Google: Seedvault
+(GrapheneOS, CalyxOS, LineageOS) uses the same system backup, and it's off for
+it too while system backup is off.
 
 * Layout
 ** DONE Portrait only, for now

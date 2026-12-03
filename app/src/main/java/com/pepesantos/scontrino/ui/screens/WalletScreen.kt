@@ -202,6 +202,8 @@ fun WalletScreen(viewModel: WalletViewModel) {
         if (showAddDialog || editingCard != null) {
             viewModel.loadStores()
         }
+        // A new card is checked against the existing ones: catch up on any added meanwhile.
+        if (showAddDialog) viewModel.loadCards()
     }
 
     selectedCard?.let { cardWithStore ->

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temporary files handed to other apps through the share sheet; nothing else is exposed. -->
+<paths>
+    <!-- Backups: BackupManager.shareIntent. -->
+    <cache-path name="backup" path="backup-share/" />
+    <!-- Scan image + JSON, tester tools only: OcrShareFiles. -->
+    <cache-path name="tester_share" path="tester-share/" />
+</paths>

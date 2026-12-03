@@ -35,9 +35,37 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Scontrino.Starting"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <!--
+                "Open with" for backup files, always JSON, encrypted or not (BackupArchive).
+                Content URIs carry no reliable file extension, so this is by type only: the app is
+                offered for other JSON files too, and says so if one isn't a backup.
+                singleTask, so the file opens in the running app instead of a second copy of it.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            Files shared with other apps: backups (BackupManager.shareIntent) and, in tester
+            builds, a scan's image + JSON (OcrShareFiles).
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
 
         <!--
             Launcher entries, one per app icon: only one is enabled at a time (see AppIcon).

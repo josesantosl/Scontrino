@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Contactless
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,28 +41,51 @@ import com.pepesantos.scontrino.ui.components.PaymentAppDialog
 import com.pepesantos.scontrino.ui.components.PaymentApps
 import com.pepesantos.scontrino.ui.components.ReceiptLanguagesDialog
 import com.pepesantos.scontrino.ui.components.displayName
+import com.pepesantos.scontrino.ui.viewmodel.BackupViewModel
 import com.pepesantos.scontrino.ui.viewmodel.SettingsViewModel
 import kotlinx.coroutines.launch
 
 /**
- * App settings: language, currency, taxes, receipt languages, theme, the product aliases screen
- * and the open source licenses.
+ * App settings: language, currency, taxes, receipt languages, theme, the product aliases screen,
+ * backups and the open source licenses.
  * [onLanguageChanged] must recreate the activity so that the new language is applied.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    backupViewModel: BackupViewModel,
     onLanguageChanged: () -> Unit,
+    onBackupImported: () -> Unit,
+    openBackups: Boolean = false,
+    onBackupsOpened: () -> Unit = {},
 ) {
     var showAliases by rememberSaveable { mutableStateOf(false) }
+    var showLicenses by rememberSaveable { mutableStateOf(false) }
+    var showBackups by rememberSaveable { mutableStateOf(false) }
+    // A backup file opened from another app: straight to the backups screen.
+    LaunchedEffect(openBackups) {
+        if (openBackups) {
+            showAliases = false
+            showLicenses = false
+            showBackups = true
+            onBackupsOpened()
+        }
+    }
     if (showAliases) {
         AliasesScreen(viewModel = viewModel, onNavigateBack = { showAliases = false })
         return
     }
-    var showLicenses by rememberSaveable { mutableStateOf(false) }
     if (showLicenses) {
         LicensesScreen(onNavigateBack = { showLicenses = false })
+        return
+    }
+    if (showBackups) {
+        BackupScreen(
+            viewModel = backupViewModel,
+            onImported = onBackupImported,
+            onNavigateBack = { showBackups = false },
+        )
         return
     }
 
@@ -188,6 +212,13 @@ fun SettingsScreen(
                         viewModel.loadAliases()
                         showAliases = true
                     }
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_backups)) },
+                    supportingContent = { Text(stringResource(R.string.settings_backups_subtitle)) },
+                    leadingContent = { Icon(Icons.Filled.SettingsBackupRestore, contentDescription = null) },
+                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                    modifier = Modifier.clickable { showBackups = true }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_licenses)) },

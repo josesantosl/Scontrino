@@ -24,6 +24,10 @@ interface LoyaltyCardDao {
     """)
     suspend fun getAllWithStore(): List<LoyaltyCardWithStore>
 
+    /** In wallet order. */
+    @Query("SELECT * FROM LoyaltyCard ORDER BY position ASC, id ASC")
+    suspend fun getAll(): List<LoyaltyCard>
+
     @Query("SELECT * FROM LoyaltyCard WHERE id = :id")
     suspend fun getById(id: Int): LoyaltyCard?
 

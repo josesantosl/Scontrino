@@ -23,6 +23,10 @@ interface ReceiptDao {
     @Query("SELECT COUNT(*) FROM Receipt")
     suspend fun count(): Int
 
+    /** See Receipt.uid: what an imported backup is checked against. */
+    @Query("SELECT uid FROM Receipt")
+    suspend fun getAllUids(): List<String>
+
     /** Changes the currency of every receipt (amounts are kept as they are). */
     @Query("UPDATE Receipt SET currency = :currency")
     suspend fun setCurrencyForAll(currency: String)

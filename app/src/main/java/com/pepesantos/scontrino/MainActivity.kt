@@ -1,6 +1,8 @@
 package com.pepesantos.scontrino
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
@@ -23,12 +25,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pepesantos.scontrino.data.AppDatabase
+import com.pepesantos.scontrino.data.backup.BackupManager
 import com.pepesantos.scontrino.data.repository.CategoryRepository
 import com.pepesantos.scontrino.data.repository.ItemRepository
 import com.pepesantos.scontrino.data.repository.LoyaltyCardRepository
@@ -51,6 +55,7 @@ import com.pepesantos.scontrino.ui.viewmodel.WalletViewModel
 import com.pepesantos.scontrino.ui.viewmodel.StatsViewModel
 import com.pepesantos.scontrino.ui.viewmodel.PriceComparisonViewModel
 import com.pepesantos.scontrino.ui.viewmodel.SettingsViewModel
+import com.pepesantos.scontrino.ui.viewmodel.BackupViewModel
 
 private const val SPLASH_MIN_MILLIS = 500L
 
@@ -59,6 +64,9 @@ private const val NAV_BAR_LIGHT_SCRIM = 0xE6FFFFFF.toInt()
 private const val NAV_BAR_DARK_SCRIM = 0x801B1B1B.toInt()
 
 class MainActivity : ComponentActivity() {
+
+    /** A backup file opened from another app ("Open with"), until the backups screen takes it. */
+    private val openedBackup = mutableStateOf<Uri?>(null)
 
     // The language chosen in the settings, applied before any resource is read.
     override fun attachBaseContext(newBase: Context) {
@@ -72,6 +80,8 @@ class MainActivity : ComponentActivity() {
             SystemClock.uptimeMillis() - splashShownAt < SPLASH_MIN_MILLIS
         }
         super.onCreate(savedInstanceState)
+        // Only a fresh start: a recreated activity (language change) has handled it already.
+        if (savedInstanceState == null) handleIntent(intent)
         enableEdgeToEdge()
         val database = AppDatabase.getDatabase(applicationContext)
         val settingsRepository = SettingsRepository.getInstance(applicationContext)
@@ -83,6 +93,7 @@ class MainActivity : ComponentActivity() {
             itemRepository = ItemRepository(database.itemDao()),
             categoryRepository = CategoryRepository(database.categoryDao()),
             settingsRepository = settingsRepository,
+            backupManager = BackupManager(applicationContext),
         )
         // Read once: changing the setting doesn't move away from the screen on show.
         val startScreen = AppDestinations.startScreen(settingsRepository.startScreen.value)
@@ -113,10 +124,22 @@ class MainActivity : ComponentActivity() {
                         factory = factory,
                         startScreen = startScreen,
                         onLanguageChanged = { recreate() },
+                        openedBackup = openedBackup.value,
+                        onOpenedBackupHandled = { openedBackup.value = null },
                     )
                 }
             }
         }
+    }
+
+    // singleTask: a file opened while the app is running arrives here.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_VIEW) intent.data?.let { openedBackup.value = it }
     }
 }
 
@@ -125,16 +148,30 @@ fun ScontrinoApp(
     factory: ViewModelFactory,
     startScreen: AppDestinations = AppDestinations.SCONTRINI,
     onLanguageChanged: () -> Unit = {},
+    openedBackup: Uri? = null,
+    onOpenedBackupHandled: () -> Unit = {},
 ) {
     val receiptViewModel: ReceiptViewModel = viewModel(factory = factory)
     val walletViewModel: WalletViewModel = viewModel(factory = factory)
     val statsViewModel: StatsViewModel = viewModel(factory = factory)
     val priceComparisonViewModel: PriceComparisonViewModel = viewModel(factory = factory)
     val settingsViewModel: SettingsViewModel = viewModel(factory = factory)
+    val backupViewModel: BackupViewModel = viewModel(factory = factory)
 
     // Only the first screen: changing the setting doesn't move away from the current one, and
     // after a language change (activity recreated) the saved screen wins.
     var currentDestination by rememberSaveable { mutableStateOf(startScreen) }
+    // A backup opened from another app: read it at once (the read grant comes with the
+    // intent) and show the backups screen, which asks for its password or the import.
+    var backupsRequested by remember { mutableStateOf(false) }
+    LaunchedEffect(openedBackup) {
+        openedBackup?.let { uri ->
+            backupViewModel.open(uri)
+            currentDestination = AppDestinations.SETTINGS
+            backupsRequested = true
+            onOpenedBackupHandled()
+        }
+    }
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             AppDestinations.entries.forEach {
@@ -169,7 +206,12 @@ fun ScontrinoApp(
             AppDestinations.WALLET -> WalletScreen(viewModel = walletViewModel)
             AppDestinations.SETTINGS -> SettingsScreen(
                 viewModel = settingsViewModel,
-                onLanguageChanged = onLanguageChanged
+                backupViewModel = backupViewModel,
+                onLanguageChanged = onLanguageChanged,
+                // The wallet loads its cards once; the receipts list reloads when shown.
+                onBackupImported = walletViewModel::loadCards,
+                openBackups = backupsRequested,
+                onBackupsOpened = { backupsRequested = false },
             )
         }
     }
