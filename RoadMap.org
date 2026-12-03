@@ -5,33 +5,35 @@
 [[./RoadMap.svg]]
 
 * Release
-** STRT Store screenshots
+** DONE Store screenshots(fastlane)
 DEADLINE: <2026-12-01 Tue>
 Screenshots for F-Droid and Google Play, stored under fastlane/metadata so both
 stores use the same set. Dark theme for most shots plus one in light theme, taken
 one locale at a time for all seven languages.
-- [ ] de-DE
-- [ ] en-US
-- [ ] es-ES
-- [ ] fr-FR
-- [-] it-IT
-- [ ] pt-BR
-- [ ] zh-CN
-*** WAIT Generate fake tickets
+- [X] en-US
+- [X] en-GB
+- [X] de-DE
+- [X] es-ES
+- [X] fr-FR
+- [X] it-IT
+- [X] pt-BR
+- [X] zh-CN
+*** DONE Generate fake tickets
 **** DONE scripted
 **** DONE printed
 [[./scripts/demo_receipts/printed.jpeg]]
 **** DONE cut printed tickets
-**** WAIT capture scanner and scanned stickers
+**** DONE capture scanner and scanned stickers
  ~waiting~ for the paper to flatten out
-- [ ] de-DE
-- [ ] en-US
-- [ ] es-ES
-- [ ] fr-FR
-- [-] it-IT
-- [ ] pt-BR
-- [ ] zh-CN
-
+- [X] en-US
+- [X] en-GB
+- [X] de-DE
+- [X] es-ES
+- [X] fr-FR
+- [X] it-IT
+- [X] pt-BR
+- [X] zh-CN
+*** DONE FeatureGraphic
 Taken from a release build on an emulator with demo data filled in by hand, with
 the system bar in demo mode (fixed clock, full battery, no notifications).
 Backgrounds and captions are added afterwards.
@@ -221,6 +223,27 @@ price. A setting switches it on; then a receipt has a tax field and a total.
 Tax is stored once per receipt, not per item, so product prices, categories and
 price comparisons stay pre-tax while totals and spending stats include it. The
 scanner finds the tax line by checking that items plus tax equal the total.
+** TODO Default sales tax rates
+Today the tax is typed by hand on every receipt. Instead, set your rates once
+and let the app fill the tax in.
+- The "Prices include taxes" row is split in two: the switch on the right
+  toggles it, and while it's off the text opens a dedicated Taxes screen. The
+  subtitle sums up the rates ("Sales tax 8.875% · Food 1%"). A thin divider
+  shows they are two targets, like Wi-Fi in the system settings.
+- The first time the switch is turned off, the Taxes screen opens by itself;
+  otherwise nobody finds out the row can be tapped.
+- Taxes screen: a general rate, a reduced rate for food (0% where groceries are
+  exempt), and the list of categories with a "reduced rate" switch each, food
+  categories on by default. Custom categories can be marked too.
+- In a receipt the tax field is filled with each item times its rate, still
+  editable. A tax line read by the scanner wins; the computed value is only a
+  check.
+- Rates are typed by the user, not downloaded: the app stays offline, and the
+  real rate depends on the city or even the ZIP code. A built-in list of US
+  states (and Canadian provinces: GST/HST + PST, basic groceries exempt) could
+  come later as a starting point, at the cost of keeping it up to date.
+- The receipt still stores a single tax amount, so no database change is needed.
+  Tax per item would only matter to show what each product paid.
 ** DONE Scan straight from the receipts list
 CLOSED: [2026-11-26 Thu]
 A large camera button opens the scanner directly; a small one below opens an
