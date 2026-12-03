@@ -217,7 +217,7 @@
     <string name="backups_title">Backups</string>
     <string name="backups_intro">A copy of your receipts, stores and loyalty cards, to import on another phone: only what\'s missing there is added, nothing is deleted. The app never sends it anywhere by itself.</string>
     <string name="backups_export">Export a backup</string>
-    <string name="backups_export_subtitle">Your receipts, stores and cards in one file</string>
+    <string name="backups_export_subtitle">Your receipts, stores, cards and aliases in one file</string>
     <string name="backups_save">Save to a file</string>
     <string name="backups_save_subtitle">Choose where to keep the copy</string>
     <string name="backups_share">Share</string>
@@ -239,6 +239,8 @@
     <string name="backups_import_existing_receipts">Receipts already on this phone: %1$d</string>
     <string name="backups_import_new_stores">New stores: %1$d</string>
     <string name="backups_import_new_cards">New cards: %1$d</string>
+    <string name="backups_import_aliases">Import aliases too (%1$d)</string>
+    <string name="backups_import_aliases_hint">Only for products without an alias on this phone; they take the alias\'s category.</string>
     <string name="backups_import_message">Nothing on this phone is deleted or changed.</string>
     <string name="backups_import_confirm">Import</string>
     <string name="backups_import_nothing">This phone already has everything in this backup.</string>

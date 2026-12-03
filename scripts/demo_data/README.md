@@ -17,12 +17,12 @@ and a sixth store, a northern chain, which takes receipt 5 (no milk in it).
 
 ```sh
 cp base.db /tmp/demo.db && sqlite3 /tmp/demo.db < fr-FR.sql
-adb uninstall com.pepesantos.scontrino
+adb uninstall dev.josesantosl.scontrino
 adb install app/build/outputs/apk/debug/app-debug.apk   # run-as needs a debuggable build
 adb push /tmp/demo.db /data/local/tmp/demo.db
-adb shell "run-as com.pepesantos.scontrino sh -c 'mkdir -p databases; rm -f databases/scontrino_database*; cp /data/local/tmp/demo.db databases/scontrino_database'"
+adb shell "run-as dev.josesantosl.scontrino sh -c 'mkdir -p databases; rm -f databases/scontrino_database*; cp /data/local/tmp/demo.db databases/scontrino_database'"
 adb install -r app/build/outputs/apk/release/app-release.apk   # same key, data is kept
-adb shell cmd locale set-app-locales com.pepesantos.scontrino --locales fr-FR
+adb shell cmd locale set-app-locales dev.josesantosl.scontrino --locales fr-FR
 ```
 
 Then set the currency in the app settings if it is not euro, and set the

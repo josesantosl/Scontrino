@@ -209,7 +209,7 @@
     <string name="backups_title">Sauvegardes</string>
     <string name="backups_intro">Une copie de vos reçus, magasins et cartes de fidélité, à importer sur un autre téléphone : seul ce qui y manque est ajouté, rien n\'est supprimé. L\'application ne l\'envoie nulle part d\'elle-même.</string>
     <string name="backups_export">Exporter une sauvegarde</string>
-    <string name="backups_export_subtitle">Vos reçus, magasins et cartes dans un fichier</string>
+    <string name="backups_export_subtitle">Vos reçus, magasins, cartes et alias dans un fichier</string>
     <string name="backups_save">Enregistrer dans un fichier</string>
     <string name="backups_save_subtitle">Choisissez où garder la copie</string>
     <string name="backups_share">Partager</string>
@@ -231,6 +231,8 @@
     <string name="backups_import_existing_receipts">Reçus déjà sur ce téléphone : %1$d</string>
     <string name="backups_import_new_stores">Nouveaux magasins : %1$d</string>
     <string name="backups_import_new_cards">Nouvelles cartes : %1$d</string>
+    <string name="backups_import_aliases">Importer aussi les alias (%1$d)</string>
+    <string name="backups_import_aliases_hint">Seulement pour les produits sans alias sur ce téléphone ; ils prennent la catégorie de l\'alias.</string>
     <string name="backups_import_message">Rien n\'est supprimé ni modifié sur ce téléphone.</string>
     <string name="backups_import_confirm">Importer</string>
     <string name="backups_import_nothing">Ce téléphone a déjà tout ce que contient cette sauvegarde.</string>

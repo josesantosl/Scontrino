@@ -160,6 +160,7 @@ Binaries / AllowedAPKSigningKeys to the recipe, so F-Droid ships our signature
 and users can switch between F-Droid and Play without reinstalling. The whole
 APK must come out byte-identical, not just OpenCV.
 ** TODO First release on F-Droid
+DEADLINE: <2027-02-15 Mon>
 Everything builds from source:
 - Tesseract4Android comes from JitPack, which F-Droid accepts.
 - OpenCV is built by our own script, which can clone its sources itself and
@@ -661,7 +662,7 @@ for now.
 CLOSED: [2026-12-03 Thu]
 Settings → Backups, a screen of its own with two actions: export and import.
 The file holds the stores, the loyalty cards and the receipts with their items
-(products by name, categories by key); not the settings nor the aliases. Export
+(products by name, categories by key) and the product aliases; not the settings. Export
 asks whether to save it through the system file picker or share it with any app.
 The file is always JSON (scontrino-yyyy-mm-dd.json), so tapping it in another app
 (messaging, file manager) offers "Open with Scontrino", which goes straight to the
@@ -681,9 +682,13 @@ The password is optional and off by default: a quiet checkbox in the export
 dialog, not a step everyone goes through. With it the content is encrypted
 (AES-256-GCM, key from PBKDF2-SHA256) inside a small JSON wrapper, framework crypto
 only. Android 8 or newer, so it's hidden on older phones.
-*** IDEA Aliases in the backup
-Left out for now: the other phone may already have its own aliases for the same
-products, and merging them can conflict.
+*** DONE Aliases in the backup, imported only if wanted
+CLOSED: [2026-12-03 Thu]
+The backup always carries the aliases; the import summary has a checkbox to apply
+them, ticked by default only on a phone without aliases of its own (a new phone),
+since the other phone may have its own aliases for the same products. They only go
+to products without an alias on this phone, which then take the alias's category;
+an alias already here with the same name keeps its spelling and category.
 *** IDEA Automatic copies to a folder you choose
 Periodic copies to a folder picked once, keeping the last few. If that folder is
 synced (Nextcloud, Syncthing or anything else), that's the user's choice.

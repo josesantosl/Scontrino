@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
+}
+
+// Signing key: keystore.properties (not in git) has storeFile, storePassword, keyAlias and
+// keyPassword. Without it (F-Droid's build server) release builds unsigned.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 // Bump this for each version. Release gets baseVersionCode * 10 and beta * 10 + 1, so on the
@@ -9,7 +18,7 @@ plugins {
 val baseVersionCode = 1
 
 android {
-    namespace = "com.pepesantos.scontrino"
+    namespace = "dev.josesantosl.scontrino"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -17,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pepesantos.scontrino"
+        applicationId = "dev.josesantosl.scontrino"
         minSdk = 24
         targetSdk = 36
         versionCode = baseVersionCode * 10
@@ -35,6 +44,17 @@ android {
         buildConfigField("boolean", "TESTER_TOOLS", "false")
     }
 
+    signingConfigs {
+        if (keystoreProperties.isNotEmpty()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("boolean", "TESTER_TOOLS", "true")
@@ -44,9 +64,7 @@ android {
             }
         }
         release {
-            // Local testing only: the debug key lets release install over debug, keeping the data.
-            // Replace with a real keystore before publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

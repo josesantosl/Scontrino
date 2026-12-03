@@ -17,3 +17,4 @@ local.properties
 
 # Raw captures for the store screenshots; only the framed images are kept
 /fastlane/screenshots/raw/
+/keystore.properties

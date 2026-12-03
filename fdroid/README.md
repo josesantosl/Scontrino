@@ -1,6 +1,6 @@
 # F-Droid build notes
 
-Draft for the fdroiddata merge request (metadata/com.pepesantos.scontrino.yml). Not used by
+Draft for the fdroiddata merge request (metadata/dev.josesantosl.scontrino.yml). Not used by
 the app build itself.
 
 ## Dependencies
