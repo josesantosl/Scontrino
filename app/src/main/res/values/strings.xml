@@ -41,6 +41,17 @@
     <string name="add_receipt_note">Notes</string>
     <string name="add_receipt_tax">Tax</string>
     <string name="add_receipt_total_with_tax">Total: %1$s</string>
+    <string name="add_receipt_tax_expected">With your rates: %1$s</string>
+
+    <!-- TaxesScreen -->
+    <string name="taxes_title">Taxes</string>
+    <string name="taxes_intro">Sales tax added at the till. New receipts get their tax filled in from these rates, and you can still change it. Check the rates where you shop: they often depend on the city.</string>
+    <string name="taxes_general">General rate</string>
+    <string name="taxes_reduced">Food rate</string>
+    <string name="taxes_reduced_categories">Categories at the food rate</string>
+    <string name="settings_taxes_included">Included in prices</string>
+    <string name="settings_tax_rates_unset">Added at the till · no rates set</string>
+    <string name="settings_tax_rates">Added at the till · %1$s%% · Food %2$s%%</string>
     <string name="add_receipt_save">Save receipt</string>
     <string name="add_receipt_select_date">Select date</string>
     <string name="add_receipt_ok">OK</string>

@@ -10,6 +10,7 @@ import dev.josesantosl.scontrino.data.repository.CategoryRepository
 import dev.josesantosl.scontrino.data.repository.ProductRepository
 import dev.josesantosl.scontrino.data.repository.ReceiptRepository
 import dev.josesantosl.scontrino.data.settings.SettingsRepository
+import dev.josesantosl.scontrino.data.settings.TaxRates
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +31,15 @@ class SettingsViewModel(
     val taxIncluded: StateFlow<Boolean> = settingsRepository.taxIncluded
 
     fun setTaxIncluded(included: Boolean) = settingsRepository.setTaxIncluded(included)
+
+    val taxRates: StateFlow<TaxRates> = settingsRepository.taxRates
+
+    fun setTaxRates(rates: TaxRates) = settingsRepository.setTaxRates(rates)
+
+    /** Categories for the taxes screen (the reduced rate is chosen per category). */
+    fun loadCategories() {
+        viewModelScope.launch { _categories.value = categoryRepository.getAll() }
+    }
 
     val darkMode: StateFlow<Boolean> = settingsRepository.darkMode
 

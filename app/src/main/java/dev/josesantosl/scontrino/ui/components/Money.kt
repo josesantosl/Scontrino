@@ -1,6 +1,7 @@
 package dev.josesantosl.scontrino.ui.components
 
 import androidx.compose.runtime.compositionLocalOf
+import dev.josesantosl.scontrino.data.settings.TaxRates
 import java.util.Currency
 import java.util.Locale
 
@@ -9,6 +10,9 @@ val LocalCurrency = compositionLocalOf { "EUR" }
 
 /** Whether prices include taxes (settings): if not, receipts show a tax field. */
 val LocalTaxIncluded = compositionLocalOf { true }
+
+/** Tax rates (settings) that fill in a receipt's tax while [LocalTaxIncluded] is off. */
+val LocalTaxRates = compositionLocalOf { TaxRates() }
 
 /**
  * Formats amounts with a currency that is either an ISO 4217 code or a custom symbol

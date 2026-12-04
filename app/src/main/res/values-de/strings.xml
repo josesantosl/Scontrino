@@ -36,6 +36,17 @@
     <string name="add_receipt_note">Notizen</string>
     <string name="add_receipt_tax">Steuern</string>
     <string name="add_receipt_total_with_tax">Gesamt: %1$s</string>
+    <string name="add_receipt_tax_expected">Mit deinen Sätzen: %1$s</string>
+
+    <!-- TaxesScreen -->
+    <string name="taxes_title">Steuern</string>
+    <string name="taxes_intro">Umsatzsteuer, die an der Kasse aufgeschlagen wird. Neue Kassenbons füllen die Steuer mit diesen Sätzen aus, du kannst sie trotzdem ändern. Prüfe die Sätze dort, wo du einkaufst: Sie hängen oft von der Stadt ab.</string>
+    <string name="taxes_general">Regelsatz</string>
+    <string name="taxes_reduced">Satz für Lebensmittel</string>
+    <string name="taxes_reduced_categories">Kategorien mit dem Lebensmittelsatz</string>
+    <string name="settings_taxes_included">In den Preisen enthalten</string>
+    <string name="settings_tax_rates_unset">An der Kasse aufgeschlagen · keine Sätze</string>
+    <string name="settings_tax_rates">An der Kasse aufgeschlagen · %1$s %% · Lebensmittel %2$s %%</string>
     <string name="add_receipt_save">Beleg speichern</string>
     <string name="add_receipt_select_date">Datum auswählen</string>
     <string name="add_receipt_ok">OK</string>

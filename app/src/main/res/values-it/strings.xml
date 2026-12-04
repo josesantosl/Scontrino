@@ -36,6 +36,17 @@
     <string name="add_receipt_note">Note</string>
     <string name="add_receipt_tax">Imposte</string>
     <string name="add_receipt_total_with_tax">Totale: %1$s</string>
+    <string name="add_receipt_tax_expected">Con le tue aliquote: %1$s</string>
+
+    <!-- TaxesScreen -->
+    <string name="taxes_title">Imposte</string>
+    <string name="taxes_intro">Imposta sulle vendite aggiunta alla cassa. Gli scontrini nuovi compilano l\'imposta con queste aliquote, e puoi comunque modificarla. Controlla le aliquote dove fai la spesa: spesso dipendono dalla città.</string>
+    <string name="taxes_general">Aliquota generale</string>
+    <string name="taxes_reduced">Aliquota alimenti</string>
+    <string name="taxes_reduced_categories">Categorie con l\'aliquota alimenti</string>
+    <string name="settings_taxes_included">Incluse nei prezzi</string>
+    <string name="settings_tax_rates_unset">Aggiunte alla cassa · nessuna aliquota</string>
+    <string name="settings_tax_rates">Aggiunte alla cassa · %1$s%% · Alimenti %2$s%%</string>
     <string name="add_receipt_save">Salva scontrino</string>
     <string name="add_receipt_select_date">Seleziona data</string>
     <string name="add_receipt_ok">OK</string>

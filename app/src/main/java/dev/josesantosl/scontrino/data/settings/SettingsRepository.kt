@@ -2,13 +2,15 @@ package dev.josesantosl.scontrino.data.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Resources
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
 
 /**
- * App preferences: language, currency, theme, whether prices include taxes and the languages
+ * App preferences: language, currency, theme, taxes and the languages
  * receipts are printed in. Kept in SharedPreferences because the language
  * has to be read synchronously before the activity is created (see [AppLocale]).
  */
@@ -24,16 +26,32 @@ class SettingsRepository private constructor(context: Context) {
     /** Currency of new receipts and of the statistics. */
     val currency: StateFlow<String> = _currency.asStateFlow()
 
-    private val _taxIncluded = MutableStateFlow(prefs.getBoolean(KEY_TAX_INCLUDED, true))
+    private val _taxIncluded = MutableStateFlow(storedTaxIncluded(prefs))
     /**
      * Whether shelf prices already include taxes (VAT in Europe). When false (US sales
-     * tax), receipts get a tax field added on top of the items.
+     * tax), receipts get a tax field added on top of the items. Its first value comes from
+     * the device's region (see [regionAddsTaxAtTill]) and is stored at once.
      */
     val taxIncluded: StateFlow<Boolean> = _taxIncluded.asStateFlow()
 
     fun setTaxIncluded(included: Boolean) {
         prefs.edit { putBoolean(KEY_TAX_INCLUDED, included) }
         _taxIncluded.value = included
+    }
+
+    private val _taxRates = MutableStateFlow(storedTaxRates(prefs))
+    /** Rates that fill in the tax of a receipt while [taxIncluded] is off. */
+    val taxRates: StateFlow<TaxRates> = _taxRates.asStateFlow()
+
+    fun setTaxRates(rates: TaxRates) {
+        prefs.edit {
+            putString(KEY_TAX_GENERAL, rates.general.toString())
+            putString(KEY_TAX_REDUCED, rates.reduced.toString())
+            val ids = rates.reducedCategoryIds
+            if (ids == null) remove(KEY_TAX_REDUCED_CATEGORIES)
+            else putStringSet(KEY_TAX_REDUCED_CATEGORIES, ids.map(Int::toString).toSet())
+        }
+        _taxRates.value = rates
     }
 
     private val _darkMode = MutableStateFlow(prefs.getBoolean(KEY_DARK_MODE, true))
@@ -145,6 +163,9 @@ class SettingsRepository private constructor(context: Context) {
         private const val KEY_LANGUAGE = "language"
         private const val KEY_CURRENCY = "currency"
         private const val KEY_TAX_INCLUDED = "tax_included"
+        private const val KEY_TAX_GENERAL = "tax_general"
+        private const val KEY_TAX_REDUCED = "tax_reduced"
+        private const val KEY_TAX_REDUCED_CATEGORIES = "tax_reduced_categories"
         private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_START_SCREEN = "start_screen"
         private const val KEY_COLLAPSED_STATS_CARDS = "collapsed_stats_cards"
@@ -176,6 +197,34 @@ class SettingsRepository private constructor(context: Context) {
 
         /** Receipt languages stored (see [receiptLanguages]), read fresh at each scan. */
         fun storedReceiptLanguages(context: Context): List<String> = storedReceiptLanguages(preferences(context))
+
+        /**
+         * Regions where shelf prices exclude taxes and the till adds them: the United States,
+         * Canada and Puerto Rico. Only used for the first value of [taxIncluded].
+         */
+        private val TAX_AT_TILL_REGIONS = setOf("US", "CA", "PR")
+
+        /** Whether the device's region (not the app language's) adds taxes at the till. */
+        fun regionAddsTaxAtTill(region: String): Boolean = region.uppercase(Locale.ROOT) in TAX_AT_TILL_REGIONS
+
+        /**
+         * The stored setting or, the first time, a guess from the system region, stored so that
+         * changing the region later doesn't change it behind the user's back.
+         */
+        private fun storedTaxIncluded(prefs: SharedPreferences): Boolean {
+            if (prefs.contains(KEY_TAX_INCLUDED)) return prefs.getBoolean(KEY_TAX_INCLUDED, true)
+            val region = Resources.getSystem().configuration.locales[0]?.country.orEmpty()
+            val included = !regionAddsTaxAtTill(region)
+            prefs.edit { putBoolean(KEY_TAX_INCLUDED, included) }
+            return included
+        }
+
+        private fun storedTaxRates(prefs: SharedPreferences) = TaxRates(
+            general = prefs.getString(KEY_TAX_GENERAL, null)?.toDoubleOrNull() ?: 0.0,
+            reduced = prefs.getString(KEY_TAX_REDUCED, null)?.toDoubleOrNull() ?: 0.0,
+            reducedCategoryIds = prefs.getStringSet(KEY_TAX_REDUCED_CATEGORIES, null)
+                ?.mapNotNull(String::toIntOrNull)?.toSet(),
+        )
 
         private fun storedReceiptLanguages(prefs: SharedPreferences): List<String> =
             prefs.getString(KEY_RECEIPT_LANGUAGES, null).orEmpty().split(',').filter { it.isNotBlank() }

@@ -36,6 +36,17 @@
     <string name="add_receipt_note">Notes</string>
     <string name="add_receipt_tax">Taxes</string>
     <string name="add_receipt_total_with_tax">Total : %1$s</string>
+    <string name="add_receipt_tax_expected">Avec vos taux : %1$s</string>
+
+    <!-- TaxesScreen -->
+    <string name="taxes_title">Taxes</string>
+    <string name="taxes_intro">Taxe de vente ajoutée en caisse. Les nouveaux tickets remplissent la taxe avec ces taux, et vous pouvez toujours la modifier. Vérifiez les taux là où vous faites vos courses : ils dépendent souvent de la ville.</string>
+    <string name="taxes_general">Taux général</string>
+    <string name="taxes_reduced">Taux alimentaire</string>
+    <string name="taxes_reduced_categories">Catégories au taux alimentaire</string>
+    <string name="settings_taxes_included">Comprises dans les prix</string>
+    <string name="settings_tax_rates_unset">Ajoutées en caisse · aucun taux</string>
+    <string name="settings_tax_rates">Ajoutées en caisse · %1$s %% · Alimentation %2$s %%</string>
     <string name="add_receipt_save">Enregistrer le reçu</string>
     <string name="add_receipt_select_date">Sélectionner la date</string>
     <string name="add_receipt_ok">OK</string>

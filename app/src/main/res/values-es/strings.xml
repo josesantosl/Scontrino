@@ -36,6 +36,17 @@
     <string name="add_receipt_note">Notas</string>
     <string name="add_receipt_tax">Impuestos</string>
     <string name="add_receipt_total_with_tax">Total: %1$s</string>
+    <string name="add_receipt_tax_expected">Con tus tipos: %1$s</string>
+
+    <!-- TaxesScreen -->
+    <string name="taxes_title">Impuestos</string>
+    <string name="taxes_intro">Impuesto sobre las ventas que se suma en caja. Los tickets nuevos rellenan el impuesto con estos tipos, y puedes cambiarlo igualmente. Comprueba los tipos donde compras: a menudo dependen de la ciudad.</string>
+    <string name="taxes_general">Tipo general</string>
+    <string name="taxes_reduced">Tipo alimentos</string>
+    <string name="taxes_reduced_categories">Categorías con el tipo de alimentos</string>
+    <string name="settings_taxes_included">Incluidos en los precios</string>
+    <string name="settings_tax_rates_unset">Se suman en caja · sin tipos</string>
+    <string name="settings_tax_rates">Se suman en caja · %1$s%% · Alimentos %2$s%%</string>
     <string name="add_receipt_save">Guardar ticket</string>
     <string name="add_receipt_select_date">Seleccionar fecha</string>
     <string name="add_receipt_ok">OK</string>

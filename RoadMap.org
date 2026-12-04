@@ -225,16 +225,19 @@ price. A setting switches it on; then a receipt has a tax field and a total.
 Tax is stored once per receipt, not per item, so product prices, categories and
 price comparisons stay pre-tax while totals and spending stats include it. The
 scanner finds the tax line by checking that items plus tax equal the total.
-** TODO Default sales tax rates
+** DONE Default sales tax rates
+CLOSED: [2026-12-04 Fri]
 Today the tax is typed by hand on every receipt. Instead, set your rates once
 and let the app fill the tax in.
-- The "Prices include taxes" row is split in two: the switch on the right
-  toggles it, and while it's off the text opens a dedicated Taxes screen. The
-  subtitle sums up the rates ("Sales tax 8.875% · Food 1%"). A thin divider
-  shows they are two targets, like Wi-Fi in the system settings.
-- The first time the switch is turned off, the Taxes screen opens by itself;
-  otherwise nobody finds out the row can be tapped.
-- Taxes screen: a general rate, a reduced rate for food (0% where groceries are
+- Settings has a plain "Taxes" row that opens a dedicated screen; its subtitle
+  says "Included in prices" or sums up the rates ("Added at the till · 8.875%
+  · Food 1%"). The "Prices include taxes" switch moved inside, as the screen's
+  main switch: it's set once and rarely touched, so one clear target beats a
+  quick toggle. (A row split in two, like Wi-Fi, was tried first.)
+- On first launch the switch starts off when the device's region is the US,
+  Canada or Puerto Rico, where the till adds the tax; on elsewhere. Stored at
+  once, so a later region change doesn't flip it.
+- Taxes screen, below the switch and only while it's off: a general rate, a reduced rate for food (0% where groceries are
   exempt), and the list of categories with a "reduced rate" switch each, food
   categories on by default. Custom categories can be marked too.
 - In a receipt the tax field is filled with each item times its rate, still

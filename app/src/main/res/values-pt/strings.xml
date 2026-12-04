@@ -41,6 +41,17 @@
     <string name="add_receipt_note">Notas</string>
     <string name="add_receipt_tax">Imposto</string>
     <string name="add_receipt_total_with_tax">Total: %1$s</string>
+    <string name="add_receipt_tax_expected">Com suas taxas: %1$s</string>
+
+    <!-- TaxesScreen -->
+    <string name="taxes_title">Impostos</string>
+    <string name="taxes_intro">Imposto sobre vendas somado no caixa. Os recibos novos preenchem o imposto com estas taxas, e você ainda pode alterá-lo. Confira as taxas onde você faz compras: muitas vezes dependem da cidade.</string>
+    <string name="taxes_general">Taxa geral</string>
+    <string name="taxes_reduced">Taxa de alimentos</string>
+    <string name="taxes_reduced_categories">Categorias com a taxa de alimentos</string>
+    <string name="settings_taxes_included">Incluídos nos preços</string>
+    <string name="settings_tax_rates_unset">Somados no caixa · sem taxas</string>
+    <string name="settings_tax_rates">Somados no caixa · %1$s%% · Alimentos %2$s%%</string>
     <string name="add_receipt_save">Salvar recibo</string>
     <string name="add_receipt_select_date">Selecionar data</string>
     <string name="add_receipt_ok">OK</string>

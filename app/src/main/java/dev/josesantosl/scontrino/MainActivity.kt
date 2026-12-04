@@ -43,6 +43,7 @@ import dev.josesantosl.scontrino.data.settings.AppLocale
 import dev.josesantosl.scontrino.data.settings.SettingsRepository
 import dev.josesantosl.scontrino.ui.components.LocalCurrency
 import dev.josesantosl.scontrino.ui.components.LocalTaxIncluded
+import dev.josesantosl.scontrino.ui.components.LocalTaxRates
 import dev.josesantosl.scontrino.ui.screens.ReceiptsScreen
 import dev.josesantosl.scontrino.ui.screens.SettingsScreen
 import dev.josesantosl.scontrino.ui.screens.StatsScreen
@@ -100,6 +101,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val currency by settingsRepository.currency.collectAsState()
             val taxIncluded by settingsRepository.taxIncluded.collectAsState()
+            val taxRates by settingsRepository.taxRates.collectAsState()
             val darkMode by settingsRepository.darkMode.collectAsState()
             // System bar icons follow the app theme, not the system one.
             LaunchedEffect(darkMode) {
@@ -119,6 +121,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalCurrency provides currency,
                     LocalTaxIncluded provides taxIncluded,
+                    LocalTaxRates provides taxRates,
                 ) {
                     ScontrinoApp(
                         factory = factory,

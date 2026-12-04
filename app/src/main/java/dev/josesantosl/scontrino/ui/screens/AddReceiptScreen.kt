@@ -60,6 +60,7 @@ import dev.josesantosl.scontrino.ui.components.ReceiptLines
 import dev.josesantosl.scontrino.ui.components.ReceiptPhotoViewer
 import dev.josesantosl.scontrino.ui.components.LocalCurrency
 import dev.josesantosl.scontrino.ui.components.LocalTaxIncluded
+import dev.josesantosl.scontrino.ui.components.LocalTaxRates
 import dev.josesantosl.scontrino.ui.components.Money
 import dev.josesantosl.scontrino.ui.components.Dates
 import dev.josesantosl.scontrino.ui.components.AliasDialog
@@ -132,10 +133,22 @@ fun AddReceiptScreen(
         mutableStateOf(if (start == 0.0) "" else start.toString())
     }
     val tax = taxInput.replace(',', '.').toDoubleOrNull() ?: 0.0
-    val showTax = !LocalTaxIncluded.current || initialTax > 0.0 || (draft?.tax ?: 0.0) > 0.0
+    val taxIncluded = LocalTaxIncluded.current
+    val showTax = !taxIncluded || initialTax > 0.0 || (draft?.tax ?: 0.0) > 0.0
     val currency = existingReceipt?.receipt?.currency ?: LocalCurrency.current
     
     val items = remember(receiptId) { mutableStateListOf<ItemEntry>() }
+
+    // Tax from the rates in the settings. It fills the field of a new receipt until the user
+    // types one; a saved receipt or a tax line read from the photo wins, and then it's only a check.
+    val taxRates = LocalTaxRates.current
+    val computedTax = if (taxIncluded || !taxRates.isSet) null else taxRates.taxOn(items, categories)
+    var taxTyped by remember(receiptId) { mutableStateOf(isEditMode || (draft?.tax ?: 0.0) > 0.0) }
+    LaunchedEffect(computedTax, taxTyped) {
+        if (!taxTyped && computedTax != null) {
+            taxInput = if (computedTax == 0.0) "" else String.format(java.util.Locale.ROOT, "%.2f", computedTax)
+        }
+    }
 
     // Alias already given to each product, so that a known name shows its alias at once.
     val aliasByName = remember(availableProducts) {
@@ -672,9 +685,14 @@ fun AddReceiptScreen(
                 item {
                     TaxField(
                         taxInput = taxInput,
-                        onTaxInputChange = { taxInput = it },
+                        onTaxInputChange = {
+                            taxInput = it
+                            taxTyped = true
+                        },
                         total = items.sumOf { it.price * it.quantity } + tax,
                         currency = currency,
+                        // Rates applied to the items, when the field says something else.
+                        expectedTax = computedTax?.takeIf { taxTyped && kotlin.math.abs(it - tax) >= 0.005 },
                     )
                 }
             }
@@ -701,7 +719,8 @@ fun AddReceiptScreen(
 
 /**
  * Tax added on top of the items (US sales tax), as printed on the receipt, and the
- * resulting amount paid.
+ * resulting amount paid. [expectedTax] is what the rates in the settings give, shown
+ * under the field when it differs.
  */
 @Composable
 private fun TaxField(
@@ -709,6 +728,7 @@ private fun TaxField(
     onTaxInputChange: (String) -> Unit,
     total: Double,
     currency: String,
+    expectedTax: Double? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -723,6 +743,9 @@ private fun TaxField(
                 }
             },
             label = { Text(stringResource(R.string.add_receipt_tax)) },
+            supportingText = expectedTax?.let {
+                { Text(stringResource(R.string.add_receipt_tax_expected, Money.format(it, currency))) }
+            },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
             modifier = Modifier.weight(1f),

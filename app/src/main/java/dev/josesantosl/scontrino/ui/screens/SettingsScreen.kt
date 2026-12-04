@@ -34,6 +34,7 @@ import dev.josesantosl.scontrino.AppDestinations
 import dev.josesantosl.scontrino.R
 import dev.josesantosl.scontrino.data.settings.AppIcon
 import dev.josesantosl.scontrino.data.settings.AppLocale
+import dev.josesantosl.scontrino.data.settings.TaxRates
 import dev.josesantosl.scontrino.ocr.OcrLanguage
 import dev.josesantosl.scontrino.ocr.ReceiptScanner
 import dev.josesantosl.scontrino.ui.components.Money
@@ -63,11 +64,13 @@ fun SettingsScreen(
     var showAliases by rememberSaveable { mutableStateOf(false) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
     var showBackups by rememberSaveable { mutableStateOf(false) }
+    var showTaxes by rememberSaveable { mutableStateOf(false) }
     // A backup file opened from another app: straight to the backups screen.
     LaunchedEffect(openBackups) {
         if (openBackups) {
             showAliases = false
             showLicenses = false
+            showTaxes = false
             showBackups = true
             onBackupsOpened()
         }
@@ -78,6 +81,10 @@ fun SettingsScreen(
     }
     if (showLicenses) {
         LicensesScreen(onNavigateBack = { showLicenses = false })
+        return
+    }
+    if (showTaxes) {
+        TaxesScreen(viewModel = viewModel, onNavigateBack = { showTaxes = false })
         return
     }
     if (showBackups) {
@@ -92,6 +99,7 @@ fun SettingsScreen(
     val language by viewModel.language.collectAsState()
     val currency by viewModel.currency.collectAsState()
     val taxIncluded by viewModel.taxIncluded.collectAsState()
+    val taxRates by viewModel.taxRates.collectAsState()
     val darkMode by viewModel.darkMode.collectAsState()
     val startScreenName by viewModel.startScreen.collectAsState()
     val startScreen = AppDestinations.startScreen(startScreenName)
@@ -150,15 +158,11 @@ fun SettingsScreen(
                     modifier = Modifier.clickable { showCurrencyDialog = true }
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_tax_included)) },
-                    supportingContent = { Text(stringResource(R.string.settings_tax_included_subtitle)) },
+                    headlineContent = { Text(stringResource(R.string.taxes_title)) },
+                    supportingContent = { Text(taxSummary(taxIncluded, taxRates)) },
                     leadingContent = { Icon(Icons.Filled.Percent, contentDescription = null) },
-                    trailingContent = { Switch(checked = taxIncluded, onCheckedChange = null) },
-                    modifier = Modifier.toggleable(
-                        value = taxIncluded,
-                        role = Role.Switch,
-                        onValueChange = viewModel::setTaxIncluded,
-                    )
+                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                    modifier = Modifier.clickable { showTaxes = true }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_receipt_languages)) },
@@ -379,6 +383,14 @@ fun SettingsScreen(
             },
         )
     }
+}
+
+/** Subtitle of the taxes row: included in prices, or added at the till with the rates. */
+@Composable
+private fun taxSummary(taxIncluded: Boolean, rates: TaxRates): String = when {
+    taxIncluded -> stringResource(R.string.settings_taxes_included)
+    !rates.isSet -> stringResource(R.string.settings_tax_rates_unset)
+    else -> stringResource(R.string.settings_tax_rates, formatRate(rates.general), formatRate(rates.reduced))
 }
 
 /** Single choice list in a dialog, applied on tap. */

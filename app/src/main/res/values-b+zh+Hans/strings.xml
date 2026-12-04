@@ -41,6 +41,17 @@
     <string name="add_receipt_note">备注</string>
     <string name="add_receipt_tax">税费</string>
     <string name="add_receipt_total_with_tax">合计：%1$s</string>
+    <string name="add_receipt_tax_expected">按你的税率：%1$s</string>
+
+    <!-- TaxesScreen -->
+    <string name="taxes_title">税费</string>
+    <string name="taxes_intro">结账时加收的销售税。新小票会按这些税率自动填写税费，你仍然可以修改。请核对你购物所在地的税率：它们常常因城市而异。</string>
+    <string name="taxes_general">一般税率</string>
+    <string name="taxes_reduced">食品税率</string>
+    <string name="taxes_reduced_categories">适用食品税率的类别</string>
+    <string name="settings_taxes_included">已含在价格中</string>
+    <string name="settings_tax_rates_unset">结账时加收 · 未设置税率</string>
+    <string name="settings_tax_rates">结账时加收 · %1$s%% · 食品 %2$s%%</string>
     <string name="add_receipt_save">保存小票</string>
     <string name="add_receipt_select_date">选择日期</string>
     <string name="add_receipt_ok">确定</string>
