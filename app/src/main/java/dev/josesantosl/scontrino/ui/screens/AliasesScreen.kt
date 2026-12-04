@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.josesantosl.scontrino.R
+import dev.josesantosl.scontrino.data.alias.AliasRules
 import dev.josesantosl.scontrino.data.model.Category
 import dev.josesantosl.scontrino.data.model.ProductUsage
 import dev.josesantosl.scontrino.ui.components.AliasDialog
@@ -46,6 +47,8 @@ fun AliasesScreen(
     var editing by remember { mutableStateOf<ProductUsage?>(null) }
     // Alias whose category is being changed.
     var categoryOf by remember { mutableStateOf<String?>(null) }
+    // Alias being renamed.
+    var renaming by remember { mutableStateOf<String?>(null) }
 
     BackHandler(onBack = onNavigateBack)
 
@@ -139,7 +142,8 @@ fun AliasesScreen(
                             AliasHeader(
                                 alias = alias,
                                 category = categoryByAlias[alias],
-                                onClick = { categoryOf = alias }
+                                onCategoryClick = { categoryOf = alias },
+                                onNameClick = { renaming = alias }
                             )
                         }
                         items(products, key = { it.product.id }) { row ->
@@ -164,6 +168,18 @@ fun AliasesScreen(
         )
     }
 
+    renaming?.let { alias ->
+        RenameAliasDialog(
+            alias = alias,
+            otherAliases = aliases.map { it.name }.filter { it != alias },
+            onConfirm = { newName ->
+                viewModel.renameAlias(alias, newName)
+                renaming = null
+            },
+            onDismiss = { renaming = null },
+        )
+    }
+
     categoryOf?.let { alias ->
         CategoryPickerDialog(
             categories = categories,
@@ -177,6 +193,55 @@ fun AliasesScreen(
     }
 }
 
+/** New name for [alias]; warns when it matches another alias, as both groups merge. */
+@Composable
+private fun RenameAliasDialog(
+    alias: String,
+    otherAliases: List<String>,
+    onConfirm: (String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember { mutableStateOf(alias) }
+    val mergeInto = remember(text, otherAliases) {
+        AliasRules.normalize(text)?.let { typed -> otherAliases.firstOrNull { it.equals(typed, ignoreCase = true) } }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.alias_rename_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = { Text(stringResource(R.string.alias_field)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                mergeInto?.let {
+                    Text(
+                        text = stringResource(R.string.alias_rename_merge, it),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(AliasRules.normalize(text)) },
+                enabled = AliasRules.normalize(text) != null,
+            ) {
+                Text(stringResource(R.string.alias_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.delete_cancel))
+            }
+        },
+    )
+}
+
 @Composable
 private fun SectionHeader(text: String) {
     Text(
@@ -187,23 +252,32 @@ private fun SectionHeader(text: String) {
     )
 }
 
-/** Alias with its category icon and name; tap to change the category of the group. */
+/**
+ * Alias with its category icon and name: tap the icon to change the category of the
+ * group, the name to rename it.
+ */
 @Composable
-private fun AliasHeader(alias: String, category: Category?, onClick: () -> Unit) {
+private fun AliasHeader(alias: String, category: Category?, onCategoryClick: () -> Unit, onNameClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.category_select_title), onClick = onClick)
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            .padding(start = 4.dp, top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = category?.icon() ?: CategoryIcons.getIcon("Help"),
-            contentDescription = category?.displayName() ?: stringResource(R.string.category_label),
-            tint = category?.displayColor() ?: MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Column(modifier = Modifier.weight(1f)) {
+        IconButton(onClick = onCategoryClick) {
+            Icon(
+                imageVector = category?.icon() ?: CategoryIcons.getIcon("Help"),
+                contentDescription = stringResource(R.string.category_select_title),
+                tint = category?.displayColor() ?: MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clickable(onClickLabel = stringResource(R.string.alias_rename_title), onClick = onNameClick)
+                // Lines the name up with the products of the group (52.dp).
+                .padding(end = 16.dp, top = 8.dp, bottom = 4.dp)
+        ) {
             Text(
                 text = alias,
                 style = MaterialTheme.typography.titleMedium,

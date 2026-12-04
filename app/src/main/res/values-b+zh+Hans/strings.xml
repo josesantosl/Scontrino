@@ -294,4 +294,6 @@
     <string name="alias_save">保存</string>
     <string name="alias_remove">移除</string>
     <string name="alias_edit">编辑别名</string>
+    <string name="alias_rename_title">重命名别名</string>
+    <string name="alias_rename_merge">其商品将并入别名“%1$s”。</string>
 </resources>

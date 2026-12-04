@@ -286,4 +286,6 @@
     <string name="alias_save">Speichern</string>
     <string name="alias_remove">Entfernen</string>
     <string name="alias_edit">Alias bearbeiten</string>
+    <string name="alias_rename_title">Alias umbenennen</string>
+    <string name="alias_rename_merge">Seine Produkte kommen zum Alias „%1$s“.</string>
 </resources>

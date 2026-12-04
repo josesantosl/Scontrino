@@ -58,6 +58,27 @@ class ProductRepository(
         aliasDao.deleteUnused()
     }
 
+    /**
+     * Renames alias [old] to what the user typed, following [AliasRules]: typing another
+     * alias (or the name of a product that has one) merges both groups, keeping the
+     * category of the target unless it is "other"; typing the name of a product without
+     * alias brings that product into the group. Blank input leaves everything as it is.
+     */
+    suspend fun renameAlias(old: String, input: String?) {
+        val oldAlias = aliasDao.get(old) ?: return
+        // The group's own products don't count, so only the case of the name may change.
+        val others = productDao.getAll().filter { it.alias != old }
+        val resolution = AliasRules.resolve(input, others, selfId = null)
+        val name = resolution.alias ?: return
+        if (name == old) return
+        val promoted = resolution.promotedProductId?.let { id -> others.find { it.id == id } }
+        val categoryId = aliasDao.get(name)?.categoryId?.takeIf { it != OTHER_CATEGORY_ID }
+            ?: oldAlias.categoryId.takeIf { it != OTHER_CATEGORY_ID }
+            ?: promoted?.categoryId
+            ?: OTHER_CATEGORY_ID
+        aliasDao.rename(old, name, categoryId, promoted?.id)
+    }
+
     /** Changes the category of an alias, and so of every product grouped under it. */
     suspend fun setAliasCategory(alias: String, categoryId: Int) {
         aliasDao.setCategory(alias, categoryId)

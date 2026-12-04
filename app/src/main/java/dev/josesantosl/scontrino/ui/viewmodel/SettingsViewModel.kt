@@ -90,6 +90,14 @@ class SettingsViewModel(
         }
     }
 
+    /** Renames an alias for every product grouped under it (or merges it into another). */
+    fun renameAlias(alias: String, newName: String?) {
+        viewModelScope.launch {
+            productRepository.renameAlias(alias, newName)
+            reloadAliases()
+        }
+    }
+
     /** Category of the alias, and so of every product grouped under it. */
     fun setAliasCategory(alias: String, categoryId: Int) {
         viewModelScope.launch {
