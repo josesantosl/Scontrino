@@ -21,6 +21,7 @@ import dev.josesantosl.scontrino.data.repository.CategoryRepository
 import dev.josesantosl.scontrino.ocr.draft.ReceiptDraft
 import dev.josesantosl.scontrino.ocr.draft.ReceiptDraftBuilder
 import dev.josesantosl.scontrino.ocr.parse.ParsedReceipt
+import dev.josesantosl.scontrino.ocr.ScannedReceiptImage
 
 /**
  * ViewModel responsible for managing receipts, their items, and related store/category data.
@@ -63,6 +64,17 @@ class ReceiptViewModel(
     /** Past purchases in the store of the receipt being edited, see [loadPurchaseHistory]. */
     val purchaseHistory: StateFlow<PurchaseHistory> = _purchaseHistory
     private var purchaseHistoryJob: Job? = null
+
+    /**
+     * Photo of the scan being reviewed (never saved). Kept here, not in the screen, so the
+     * review finds it again after leaving the receipts tab: a bitmap can't go in saved state.
+     */
+    private val _scanImage = MutableStateFlow<ScannedReceiptImage?>(null)
+    val scanImage: StateFlow<ScannedReceiptImage?> = _scanImage
+
+    fun setScanImage(image: ScannedReceiptImage?) {
+        _scanImage.value = image
+    }
 
     init {
         loadReceipts()

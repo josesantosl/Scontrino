@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -127,8 +128,9 @@ fun AddReceiptScreen(
     // Rows read from the photo keep the receipt's own prices: only rows added by hand are prefilled.
     val scannedRowCount = if (isEditMode) 0 else draft?.items?.size ?: 0
     
-    // State reset logic: when receiptId changes, reset storeName, note, and items
-    var storeName by remember(receiptId) {
+    // State reset logic: when receiptId changes, reset storeName, note, and items.
+    // Saveable, so what is typed survives leaving the receipts tab (and rotating).
+    var storeName by rememberSaveable(receiptId) {
         mutableStateOf(
             existingReceipt?.storeName
                 ?: draft?.storeName?.ifBlank { null }
@@ -136,12 +138,12 @@ fun AddReceiptScreen(
                 ?: ""
         )
     }
-    var note by remember(receiptId) { mutableStateOf(existingReceipt?.receipt?.note ?: typed?.note ?: "") }
+    var note by rememberSaveable(receiptId) { mutableStateOf(existingReceipt?.receipt?.note ?: typed?.note ?: "") }
 
     // Tax on top of the items. Shown when the settings say prices exclude it, and always
     // for a receipt that already has one (saved, or read from the photo).
     val initialTax = existingReceipt?.receipt?.tax ?: 0.0
-    var taxInput by remember(receiptId) {
+    var taxInput by rememberSaveable(receiptId) {
         val start = if (isEditMode) initialTax else draft?.tax ?: 0.0
         mutableStateOf(if (start == 0.0) "" else start.toString())
     }
@@ -150,13 +152,13 @@ fun AddReceiptScreen(
     val showTax = !taxIncluded || initialTax > 0.0 || (draft?.tax ?: 0.0) > 0.0
     val currency = existingReceipt?.receipt?.currency ?: LocalCurrency.current
     
-    val items = remember(receiptId) { mutableStateListOf<ItemEntry>() }
+    val items = rememberSaveable(receiptId, saver = ReceiptSavers.ItemRows) { mutableStateListOf<ItemEntry>() }
 
     // Tax from the rates in the settings. It fills the field of a new receipt until the user
     // types one; a saved receipt or a tax line read from the photo wins, and then it's only a check.
     val taxRates = LocalTaxRates.current
     val computedTax = if (taxIncluded || !taxRates.isSet) null else taxRates.taxOn(items, categories)
-    var taxTyped by remember(receiptId) { mutableStateOf(isEditMode || (draft?.tax ?: 0.0) > 0.0) }
+    var taxTyped by rememberSaveable(receiptId) { mutableStateOf(isEditMode || (draft?.tax ?: 0.0) > 0.0) }
     LaunchedEffect(computedTax, taxTyped) {
         if (!taxTyped && computedTax != null) {
             taxInput = if (computedTax == 0.0) "" else String.format(java.util.Locale.ROOT, "%.2f", computedTax)
@@ -183,14 +185,22 @@ fun AddReceiptScreen(
             ?: alias?.takeIf { it.isNotBlank() }?.let { detectedCategoryId(it) }
             ?: current
     // Row whose alias is being edited (long press on its card).
-    var aliasRowIndex by remember { mutableStateOf<Int?>(null) }
-    
+    var aliasRowIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    // The saved items last copied into [items]: coming back to this screen (from another tab)
+    // keeps the edits instead of copying them again.
+    var loadedItems by rememberSaveable(receiptId, stateSaver = ReceiptSavers.Items) {
+        mutableStateOf(emptyList<ItemEntry>())
+    }
     // Effect to populate items when loading from database (handles async loading)
     LaunchedEffect(receiptId, existingItems) {
         if (existingItems.isNotEmpty()) {
-            items.clear()
-            items.addAll(existingItems)
-            items.add(ItemEntry(categoryId = 1)) // Add empty row for new additions
+            if (existingItems != loadedItems) {
+                items.clear()
+                items.addAll(existingItems)
+                items.add(ItemEntry(categoryId = 1)) // Add empty row for new additions
+                loadedItems = existingItems
+            }
         } else if (receiptId == -1 && items.isEmpty()) {
             draft?.let { d ->
                 items.addAll(d.items.map { entry ->
@@ -208,10 +218,10 @@ fun AddReceiptScreen(
         }
     }
 
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showDiscardDialog by remember { mutableStateOf(false) }
-    var showScanReplaceDialog by remember { mutableStateOf(false) }
-    var showPhoto by remember { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    var showScanReplaceDialog by rememberSaveable { mutableStateOf(false) }
+    var showPhoto by rememberSaveable { mutableStateOf(false) }
     val receiptBitmap = remember(scanImage) { scanImage?.bitmap?.asImageBitmap() }
 
     val datePickerState = key(receiptId) {
@@ -237,7 +247,7 @@ fun AddReceiptScreen(
     }
 
     // Per row: which values came from the last purchase (and may be replaced or cleared).
-    val autoFilled = remember(receiptId) { mutableStateMapOf<Int, AutoFilled>() }
+    val autoFilled = rememberSaveable(receiptId, saver = ReceiptSavers.AutoFilledRows) { mutableStateMapOf<Int, AutoFilled>() }
     fun prefill(index: Int, entry: ItemEntry): ItemEntry {
         if (index < scannedRowCount) return entry
         val last = purchaseHistory.lastPurchase(entry.name, selectedDateMillis)

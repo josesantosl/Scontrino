@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -164,6 +165,7 @@ fun ScontrinoApp(
     // Only the first screen: changing the setting doesn't move away from the current one, and
     // after a language change (activity recreated) the saved screen wins.
     var currentDestination by rememberSaveable { mutableStateOf(startScreen) }
+    val saveableStateHolder = rememberSaveableStateHolder()
     // A backup opened from another app: read it at once (the read grant comes with the
     // intent) and show the backups screen, which asks for its password or the import.
     var backupsRequested by remember { mutableStateOf(false) }
@@ -200,22 +202,26 @@ fun ScontrinoApp(
             }
         }
     ) {
-        when (currentDestination) {
-            AppDestinations.SCONTRINI -> ReceiptsScreen(viewModel = receiptViewModel)
-            AppDestinations.STATS -> StatsScreen(
-                viewModel = statsViewModel,
-                priceComparisonViewModel = priceComparisonViewModel
-            )
-            AppDestinations.WALLET -> WalletScreen(viewModel = walletViewModel)
-            AppDestinations.SETTINGS -> SettingsScreen(
-                viewModel = settingsViewModel,
-                backupViewModel = backupViewModel,
-                onLanguageChanged = onLanguageChanged,
-                // The wallet loads its cards once; the receipts list reloads when shown.
-                onBackupImported = walletViewModel::loadCards,
-                openBackups = backupsRequested,
-                onBackupsOpened = { backupsRequested = false },
-            )
+        // Each tab keeps its saved state while another one is shown: a receipt half typed is
+        // still there when coming back to the receipts tab.
+        saveableStateHolder.SaveableStateProvider(currentDestination) {
+            when (currentDestination) {
+                AppDestinations.SCONTRINI -> ReceiptsScreen(viewModel = receiptViewModel)
+                AppDestinations.STATS -> StatsScreen(
+                    viewModel = statsViewModel,
+                    priceComparisonViewModel = priceComparisonViewModel
+                )
+                AppDestinations.WALLET -> WalletScreen(viewModel = walletViewModel)
+                AppDestinations.SETTINGS -> SettingsScreen(
+                    viewModel = settingsViewModel,
+                    backupViewModel = backupViewModel,
+                    onLanguageChanged = onLanguageChanged,
+                    // The wallet loads its cards once; the receipts list reloads when shown.
+                    onBackupImported = walletViewModel::loadCards,
+                    openBackups = backupsRequested,
+                    onBackupsOpened = { backupsRequested = false },
+                )
+            }
         }
     }
 }

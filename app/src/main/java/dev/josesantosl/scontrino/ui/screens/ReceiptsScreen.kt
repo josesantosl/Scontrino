@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -26,7 +27,6 @@ import dev.josesantosl.scontrino.BuildConfig
 import dev.josesantosl.scontrino.R
 import dev.josesantosl.scontrino.data.model.ReceiptWithStoreName
 import dev.josesantosl.scontrino.ocr.OcrShareFiles
-import dev.josesantosl.scontrino.ocr.ScannedReceiptImage
 import dev.josesantosl.scontrino.ocr.draft.ReceiptDraft
 import dev.josesantosl.scontrino.ui.components.Money
 import dev.josesantosl.scontrino.ui.components.Dates
@@ -36,32 +36,35 @@ import kotlin.coroutines.cancellation.CancellationException
 
 @Composable
 fun ReceiptsScreen(viewModel: ReceiptViewModel) {
-    var showAddReceipt by remember { mutableStateOf(false) }
-    var editingReceipt by remember { mutableStateOf<ReceiptWithStoreName?>(null) }
+    // Saveable: a receipt being typed is still open when coming back from another tab.
+    var showAddReceipt by rememberSaveable { mutableStateOf(false) }
+    var editingReceipt by rememberSaveable(stateSaver = ReceiptSavers.EditingReceipt) {
+        mutableStateOf<ReceiptWithStoreName?>(null)
+    }
     var receiptToDelete by remember { mutableStateOf<ReceiptWithStoreName?>(null) }
     // Opened from the list (main button) or from the new receipt screen (top bar button);
     // leaving it goes back to where it was opened from.
-    var showScan by remember { mutableStateOf(false) }
-    var scanFromAddReceipt by remember { mutableStateOf(false) }
+    var showScan by rememberSaveable { mutableStateOf(false) }
+    var scanFromAddReceipt by rememberSaveable { mutableStateOf(false) }
     // A receipt read from a photo, being reviewed in the new receipt screen.
-    var scanDraft by remember { mutableStateOf<ReceiptDraft?>(null) }
+    var scanDraft by rememberSaveable(stateSaver = ReceiptSavers.Draft) { mutableStateOf<ReceiptDraft?>(null) }
     // The photo it was read from, only while reviewing (never saved).
-    var scanImage by remember { mutableStateOf<ScannedReceiptImage?>(null) }
+    val scanImage by viewModel.scanImage.collectAsState()
     // Store, date and note typed in the new receipt screen before scanning: back to it if the
     // scan is cancelled, into the review where the scan didn't find them.
-    var scanTyped by remember { mutableStateOf<TypedHeader?>(null) }
+    var scanTyped by rememberSaveable(stateSaver = ReceiptSavers.Typed) { mutableStateOf<TypedHeader?>(null) }
     val context = LocalContext.current
     fun closeScanReview() {
         scanDraft = null
-        scanImage = null
+        viewModel.setScanImage(null)
         scanTyped = null
         // Tester tools: the image + JSON written for sharing go with the review.
         if (BuildConfig.TESTER_TOOLS) OcrShareFiles.clear(context, OcrShareFiles.SCAN)
     }
     // The OCR lab (every knob and intermediate step), tester tools only: opened from the
     // new receipt screen, on top of it, with the reviewed scan's photo if there is one.
-    var showLab by remember { mutableStateOf(false) }
-    var labPhoto by remember { mutableStateOf<Uri?>(null) }
+    var showLab by rememberSaveable { mutableStateOf(false) }
+    var labPhoto by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     val receipts by viewModel.receipts.collectAsState()
     val selectedItems by viewModel.selectedItems.collectAsState()
@@ -94,7 +97,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                     // Short database read (the store's past weights), then the review screen.
                     scope.launch {
                         scanDraft = viewModel.createDraft(parsed)
-                        scanImage = image
+                        viewModel.setScanImage(image)
                         showAddReceipt = false
                         showLab = false
                     }
@@ -119,7 +122,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                     // Short database read (the store's past weights), then the review screen.
                     scope.launch {
                         scanDraft = viewModel.createDraft(parsed)
-                        scanImage = image
+                        viewModel.setScanImage(image)
                         showScan = false
                         showAddReceipt = false
                     }
