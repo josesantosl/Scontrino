@@ -43,7 +43,8 @@ GPL-3.0-only, so forks have to stay free software and their improvements can
 come back. Two additional terms under section 7 (in NOTICE): the name
 "Scontrino" and the icon are not licensed (7e), and modified versions must use
 another name and icon and not pass as the original (7c).
-** TODO Release signing key
+** DONE Release signing key
+CLOSED: [2026-12-03 Thu]
 The release build is currently signed with the debug key for local testing. A
 real keystore has to be created and kept safe before anything is published:
 losing it means users can't update the app. Plan: one key for everything, our
@@ -63,7 +64,7 @@ DEADLINE: <2026-12-04 Fri>
 CLOSED: [2026-12-02 Mon]
 Personal account: one-time fee and identity verification. Needed before the
 closed test can start, and the 14 days of the closed test only count from then.
-** TODO Closed test on Google Play
+** STRT Closed test on Google Play
 New personal developer accounts need a closed test with at least 12 testers
 opted in for 14 days in a row before publishing to production. The beta build
 goes on that track; the clean release build goes to production.
@@ -145,16 +146,20 @@ shopping will cost. The Shopping List category stays, and the store description
 (all eight languages) now mentions that use so reviewers see why it's there. A
 screenshot of it is still an idea.
 ** TODO Release tag and public repository
+DEADLINE: <2027-02-15 Mon>
 F-Droid builds from a git tag (v1.0) and checks tags for new versions. The
 GitHub repository has to be public when the merge request is opened.
 ** TODO Check the NDK on the F-Droid build server
+DEADLINE: <2027-02-15 Mon>
 The OpenCV build is byte-identical only with NDK 29.0.14206865. If the server
 doesn't offer it, use the closest one (the libraries still work, just with
 different bytes).
 ** TODO Test the recipe with F-Droid server
+DEADLINE: <2027-02-15 Mon>
 Run fdroid lint and fdroid build locally (Docker image) on a fork of
 fdroiddata, to catch scanner complaints before the reviewers do.
 ** TODO Reproducible build with our own signature
+DEADLINE: <2027-02-15 Mon>
 Once the release key exists: publish our signed APK on GitHub Releases and add
 Binaries / AllowedAPKSigningKeys to the recipe, so F-Droid ships our signature
 and users can switch between F-Droid and Play without reinstalling. The whole
@@ -617,15 +622,26 @@ CLOSED: [2026-11-26 Thu]
 Long-press shortcuts on the app icon (scan, wallet). Not needed for now.
 
 * Tutorial
-** TODO tutorial First launch: adding a receipt
+** STRT tutorial First launch: adding a receipt
 Coach marks over the real screens, not a slideshow, drawn by the app itself (no
 showcase library). Not shown if the app already has receipts.
-1. Point at the add button.
-2. Store and date: moves on once a store is typed; the date is just pointed out
-   (it defaults to today).
-3. The scan button. Continues whether you scan or skip.
+One straight path, always starting by hand:
+1. Point at the manual entry button (pencil). Only that button responds; the
+   camera button waits until the tutorial is over.
+2. Store and date: moves on once a store is typed and the field is left; the date
+   is just pointed out (it defaults to today).
+3. Offer the choice: go on by hand or scan the receipt (scan button in the top
+   bar). The typed store and date survive the scan.
 4. Item cards: fix mistakes, add or remove products, change category, price or
-   name. Skippable.
+   name. After a scan, also point at the photo button. Skippable.
+** DONE Keep the typed store and date when scanning
+CLOSED: [2026-12-04 Fri]
+A scan started from a new receipt keeps the store, date and note already typed:
+the store and date read from the photo win when found. The scan can't recognise a
+store it has never seen, so the first receipt of a store now gets its name from
+what was typed, and its VAT number is learnt for the next one. Cancelling the scan
+brings them back too, and the warning before scanning only shows when there are
+products to lose.
 ** TODO explain First item edit: aliases and product size
 Shown the first time a card is filled or edited, which may be days later:
 1. Long-press a card to add an alias, so products match across supermarkets.

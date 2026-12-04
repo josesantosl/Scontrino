@@ -139,7 +139,7 @@
     <string name="scan_retake">Take another photo</string>
     <string name="scan_languages">Reading in: %1$s</string>
     <string name="scan_languages_change">Change</string>
-    <string name="scan_replace_message">Scanning a receipt replaces what you have entered here.</string>
+    <string name="scan_replace_message">Scanning a receipt replaces the products you have entered here.</string>
     <string name="ocr_debug_title">Receipt OCR (beta)</string>
     <string name="ocr_pick_image">Choose photo</string>
     <string name="ocr_take_photo">Take photo</string>

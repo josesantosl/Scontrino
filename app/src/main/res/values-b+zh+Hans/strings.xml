@@ -138,7 +138,7 @@
     <string name="scan_retake">重新拍照</string>
     <string name="scan_languages">识别语言：%1$s</string>
     <string name="scan_languages_change">更改</string>
-    <string name="scan_replace_message">扫描小票将替换你在此处输入的内容。</string>
+    <string name="scan_replace_message">扫描小票将替换你在此处输入的商品。</string>
     <string name="ocr_debug_title">小票识别（测试版）</string>
     <string name="ocr_pick_image">选择照片</string>
     <string name="ocr_take_photo">拍照</string>

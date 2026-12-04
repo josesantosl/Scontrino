@@ -101,10 +101,16 @@ fun AddReceiptScreen(
     purchaseHistory: PurchaseHistory = PurchaseHistory.EMPTY,
     onStoreNameChange: (String) -> Unit = {},
     /**
-     * Fill this new receipt from a photo instead (top bar button); null hides it. What was
-     * already typed is replaced, so it asks first if there is anything.
+     * Fill this new receipt from a photo instead (top bar button); null hides it. Gets what
+     * is typed above the items, to hand back through [typed]. The items are replaced, so it
+     * asks first if there are any.
      */
-    onScan: (() -> Unit)? = null,
+    onScan: ((TypedHeader) -> Unit)? = null,
+    /**
+     * Store, date and note typed before scanning (or before cancelling the scan). The scan's
+     * own store and date win when it finds them.
+     */
+    typed: TypedHeader? = null,
     /**
      * Opens the OCR lab (top bar button, tester tools only), with [scanImage]'s photo when
      * reviewing a scan; null hides it. This screen stays as it is underneath.
@@ -122,8 +128,15 @@ fun AddReceiptScreen(
     val scannedRowCount = if (isEditMode) 0 else draft?.items?.size ?: 0
     
     // State reset logic: when receiptId changes, reset storeName, note, and items
-    var storeName by remember(receiptId) { mutableStateOf(existingReceipt?.storeName ?: draft?.storeName ?: "") }
-    var note by remember(receiptId) { mutableStateOf(existingReceipt?.receipt?.note ?: "") }
+    var storeName by remember(receiptId) {
+        mutableStateOf(
+            existingReceipt?.storeName
+                ?: draft?.storeName?.ifBlank { null }
+                ?: typed?.storeName
+                ?: ""
+        )
+    }
+    var note by remember(receiptId) { mutableStateOf(existingReceipt?.receipt?.note ?: typed?.note ?: "") }
 
     // Tax on top of the items. Shown when the settings say prices exclude it, and always
     // for a receipt that already has one (saved, or read from the photo).
@@ -205,6 +218,7 @@ fun AddReceiptScreen(
         rememberDatePickerState(
             initialSelectedDateMillis = existingReceipt?.receipt?.date
                 ?: draft?.dateMillis
+                ?: typed?.dateMillis
                 ?: System.currentTimeMillis()
         )
     }
@@ -270,6 +284,9 @@ fun AddReceiptScreen(
         }
     }
 
+    // What a scan would throw away: the store, date and note go along with it.
+    val scanReplacesItems = items.any { it.name.isNotBlank() || it.price > 0.0 || it.weight != null }
+
     val handleBack = remember(hasChanges, onNavigateBack) {
         {
             if (hasChanges) {
@@ -298,7 +315,7 @@ fun AddReceiptScreen(
         {
             focusManager.clearFocus()
             keyboard?.hide()
-            scan()
+            scan(TypedHeader(storeName.trim(), selectedDateMillis, note))
         }
     }
 
@@ -350,7 +367,7 @@ fun AddReceiptScreen(
             onRescan = startScan?.let { scan ->
                 {
                     showPhoto = false
-                    if (hasChanges) showScanReplaceDialog = true else scan()
+                    if (scanReplacesItems) showScanReplaceDialog = true else scan()
                 }
             },
         )
@@ -448,7 +465,7 @@ fun AddReceiptScreen(
                             )
                         }
                     } else if (onScan != null) {
-                        IconButton(onClick = { if (hasChanges) showScanReplaceDialog = true else startScan?.invoke() }) {
+                        IconButton(onClick = { if (scanReplacesItems) showScanReplaceDialog = true else startScan?.invoke() }) {
                             Icon(
                                 imageVector = Icons.Filled.DocumentScanner,
                                 contentDescription = stringResource(R.string.receipt_scan)
@@ -1079,6 +1096,13 @@ fun ItemRow(
         }
     }
 }
+
+/**
+ * What was typed above the items of a new receipt when a scan was started from it. It
+ * survives the trip through the camera: a store the scan doesn't recognise (always the case
+ * for the first receipt of a store) keeps the typed one, which then learns its VAT number.
+ */
+data class TypedHeader(val storeName: String, val dateMillis: Long?, val note: String)
 
 /** Price for the edit field: at least two decimals (5.70, not 5.7), more only if stored. */
 private fun priceText(price: Double): String {

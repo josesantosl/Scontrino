@@ -130,7 +130,7 @@
     <string name="scan_retake">Neues Foto aufnehmen</string>
     <string name="scan_languages">Lesen in: %1$s</string>
     <string name="scan_languages_change">Ändern</string>
-    <string name="scan_replace_message">Das Scannen eines Kassenbons ersetzt, was du hier eingegeben hast.</string>
+    <string name="scan_replace_message">Das Scannen eines Kassenbons ersetzt die Produkte, die du hier eingegeben hast.</string>
     <string name="ocr_debug_title">Kassenbon-OCR (Beta)</string>
     <string name="ocr_pick_image">Foto auswählen</string>
     <string name="ocr_take_photo">Foto aufnehmen</string>

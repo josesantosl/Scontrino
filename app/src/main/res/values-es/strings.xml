@@ -131,7 +131,7 @@
     <string name="scan_retake">Hacer otra foto</string>
     <string name="scan_languages">Leyendo en: %1$s</string>
     <string name="scan_languages_change">Cambiar</string>
-    <string name="scan_replace_message">Al escanear un ticket se sustituye lo que has introducido aquí.</string>
+    <string name="scan_replace_message">Al escanear un ticket se sustituyen los productos que has introducido aquí.</string>
     <string name="ocr_debug_title">OCR de tickets (beta)</string>
     <string name="ocr_pick_image">Elegir foto</string>
     <string name="ocr_take_photo">Hacer foto</string>

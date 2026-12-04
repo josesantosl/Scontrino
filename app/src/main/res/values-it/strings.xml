@@ -131,7 +131,7 @@
     <string name="scan_retake">Scatta un\'altra foto</string>
     <string name="scan_languages">Lettura in: %1$s</string>
     <string name="scan_languages_change">Cambia</string>
-    <string name="scan_replace_message">Scansionando uno scontrino si sostituisce quello che hai inserito qui.</string>
+    <string name="scan_replace_message">Scansionando uno scontrino si sostituiscono i prodotti che hai inserito qui.</string>
     <string name="ocr_debug_title">OCR scontrini (beta)</string>
     <string name="ocr_pick_image">Scegli foto</string>
     <string name="ocr_take_photo">Scatta foto</string>

@@ -47,10 +47,14 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
     var scanDraft by remember { mutableStateOf<ReceiptDraft?>(null) }
     // The photo it was read from, only while reviewing (never saved).
     var scanImage by remember { mutableStateOf<ScannedReceiptImage?>(null) }
+    // Store, date and note typed in the new receipt screen before scanning: back to it if the
+    // scan is cancelled, into the review where the scan didn't find them.
+    var scanTyped by remember { mutableStateOf<TypedHeader?>(null) }
     val context = LocalContext.current
     fun closeScanReview() {
         scanDraft = null
         scanImage = null
+        scanTyped = null
         // Tester tools: the image + JSON written for sharing go with the review.
         if (BuildConfig.TESTER_TOOLS) OcrShareFiles.clear(context, OcrShareFiles.SCAN)
     }
@@ -143,9 +147,11 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                     scanImage = scanImage,
                     purchaseHistory = purchaseHistory,
                     onStoreNameChange = { viewModel.loadPurchaseHistory(it, excludeReceiptId = -1) },
+                    typed = scanTyped,
                     // Another photo replaces this reading.
-                    onScan = {
+                    onScan = { typed ->
                         closeScanReview()
+                        scanTyped = typed
                         scanFromAddReceipt = true
                         showScan = true
                     },
@@ -172,17 +178,23 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
         }
         showAddReceipt -> {
             AddReceiptScreen(
-                onNavigateBack = { showAddReceipt = false },
+                onNavigateBack = {
+                    showAddReceipt = false
+                    scanTyped = null
+                },
                 onSave = { storeName, date, note, items, tax ->
                     viewModel.saveReceipt(storeName, date, note, items, tax)
                     showAddReceipt = false
+                    scanTyped = null
                 },
                 categories = categories,
                 availableStores = stores,
                 availableProducts = products,
                 purchaseHistory = purchaseHistory,
                 onStoreNameChange = { viewModel.loadPurchaseHistory(it, excludeReceiptId = -1) },
-                onScan = {
+                typed = scanTyped,
+                onScan = { typed ->
+                    scanTyped = typed
                     showAddReceipt = false
                     scanFromAddReceipt = true
                     showScan = true
@@ -243,7 +255,10 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                         // competing with the store colours of the cards. The manual one is a
                         // shade towards the background, so the camera stays the main action.
                         SmallFloatingActionButton(
-                            onClick = { showAddReceipt = true },
+                            onClick = {
+                                scanTyped = null
+                                showAddReceipt = true
+                            },
                             containerColor = lerp(
                                 MaterialTheme.colorScheme.inverseSurface,
                                 MaterialTheme.colorScheme.surface,
@@ -258,6 +273,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                         }
                         FloatingActionButton(
                             onClick = {
+                                scanTyped = null
                                 scanFromAddReceipt = false
                                 showScan = true
                             },
