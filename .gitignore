@@ -18,3 +18,7 @@ local.properties
 # Raw captures for the store screenshots; only the framed images are kept
 /fastlane/screenshots/raw/
 /keystore.properties
+
+# Receipts for the regression test (photos and their expected values): personal, local only
+/app/src/androidTest/assets/receipts/*
+!/app/src/androidTest/assets/receipts/.gitkeep

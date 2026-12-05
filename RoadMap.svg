@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="686" height="3000" viewBox="0 0 686 3000" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="686" height="3024" viewBox="0 0 686 3024" font-family="sans-serif" font-size="13">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<line x1="30" y1="15" x2="30" y2="2970" stroke="#424242" stroke-width="2"/>
-<polygon points="23,2968 37,2968 30,2982" fill="#424242"/>
+<line x1="30" y1="15" x2="30" y2="2994" stroke="#424242" stroke-width="2"/>
+<polygon points="23,2992 37,2992 30,3006" fill="#424242"/>
 <circle cx="30" cy="30" r="5" fill="#2e7d32"/>
 <text x="50" y="34.5" fill="#212121"><tspan>Project structure and tab navigation</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-05-05</tspan></text>
 <circle cx="30" cy="54" r="5" fill="#2e7d32"/>
@@ -197,51 +197,53 @@
 <circle cx="30" cy="2334" r="5" fill="#2e7d32"/>
 <text x="50" y="2338.5" fill="#212121"><tspan>explain After the first receipt: add a loyalty card</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-04</tspan></text>
 <circle cx="30" cy="2358" r="5" fill="#2e7d32"/>
-<text x="50" y="2362.5" fill="#212121"><tspan>Price comparison hint</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-05</tspan></text>
+<text x="50" y="2362.5" fill="#212121"><tspan>Swipe the total spending card to see earlier months</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-05</tspan></text>
 <circle cx="30" cy="2382" r="5" fill="#2e7d32"/>
-<text x="50" y="2386.5" fill="#212121"><tspan>Replay the tutorial from settings</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-05</tspan></text>
-<circle cx="30" cy="2416" r="8" fill="#ffffff" stroke="#424242" stroke-width="2"/>
-<text x="50" y="2420.5" fill="#212121" font-weight="bold"><tspan>Closed test on Google Play</tspan></text>
-<circle cx="30" cy="2450" r="5" fill="#ef6c00"/>
-<text x="50" y="2454.5" fill="#212121"><tspan>Portuguese receipts: Waiting for testers</tspan></text>
-<circle cx="30" cy="2474" r="5" fill="#ef6c00"/>
-<text x="50" y="2478.5" fill="#212121"><tspan>German receipts: Waiting for testers</tspan></text>
-<circle cx="30" cy="2498" r="5" fill="#ef6c00"/>
-<text x="50" y="2502.5" fill="#212121"><tspan>Personal tip: use a receipt as a shopping list: Waiting for the third day of use</tspan></text>
-<circle cx="30" cy="2532" r="5" fill="#1565c0"/>
-<text x="50" y="2536.5" fill="#212121"><tspan>First release on Google Play</tspan></text>
-<circle cx="30" cy="2556" r="5" fill="#1565c0"/>
-<text x="50" y="2560.5" fill="#212121"><tspan>Release tag and public repository</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
-<circle cx="30" cy="2580" r="5" fill="#1565c0"/>
-<text x="50" y="2584.5" fill="#212121"><tspan>Check the NDK on the F-Droid build server</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
-<circle cx="30" cy="2604" r="5" fill="#1565c0"/>
-<text x="50" y="2608.5" fill="#212121"><tspan>Test the recipe with F-Droid server</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
-<circle cx="30" cy="2628" r="5" fill="#1565c0"/>
-<text x="50" y="2632.5" fill="#212121"><tspan>Reproducible build with our own signature</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
+<text x="50" y="2386.5" fill="#212121"><tspan>Change against the previous period as a percentage or money</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-05</tspan></text>
+<circle cx="30" cy="2406" r="5" fill="#2e7d32"/>
+<text x="50" y="2410.5" fill="#212121"><tspan>explain First item edit: aliases and product size</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-05</tspan></text>
+<circle cx="30" cy="2430" r="5" fill="#2e7d32"/>
+<text x="50" y="2434.5" fill="#212121"><tspan>Price comparison hint</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-05</tspan></text>
+<circle cx="30" cy="2454" r="5" fill="#2e7d32"/>
+<text x="50" y="2458.5" fill="#212121"><tspan>Replay the tutorial from settings</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2026-12-05</tspan></text>
+<circle cx="30" cy="2488" r="8" fill="#ffffff" stroke="#424242" stroke-width="2"/>
+<text x="50" y="2492.5" fill="#212121" font-weight="bold"><tspan>Closed test on Google Play</tspan></text>
+<circle cx="30" cy="2512" r="8" fill="#ffffff" stroke="#424242" stroke-width="2"/>
+<text x="50" y="2516.5" fill="#212121" font-weight="bold"><tspan>Regression tests on real receipt photos</tspan></text>
+<circle cx="30" cy="2546" r="5" fill="#ef6c00"/>
+<text x="50" y="2550.5" fill="#212121"><tspan>Line and crease eraser in regular scanning: compare in regressive regression</tspan></text>
+<circle cx="30" cy="2570" r="5" fill="#ef6c00"/>
+<text x="50" y="2574.5" fill="#212121"><tspan>Portuguese receipts: Waiting for testers</tspan></text>
+<circle cx="30" cy="2594" r="5" fill="#ef6c00"/>
+<text x="50" y="2598.5" fill="#212121"><tspan>German receipts: Waiting for testers</tspan></text>
+<circle cx="30" cy="2618" r="5" fill="#ef6c00"/>
+<text x="50" y="2622.5" fill="#212121"><tspan>Personal tip: use a receipt as a shopping list: Waiting for the third day of use</tspan></text>
 <circle cx="30" cy="2652" r="5" fill="#1565c0"/>
-<text x="50" y="2656.5" fill="#212121"><tspan>First release on F-Droid</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
+<text x="50" y="2656.5" fill="#212121"><tspan>First release on Google Play</tspan></text>
 <circle cx="30" cy="2676" r="5" fill="#1565c0"/>
-<text x="50" y="2680.5" fill="#212121"><tspan>Regression tests on real receipt photos</tspan></text>
+<text x="50" y="2680.5" fill="#212121"><tspan>Release tag and public repository</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
 <circle cx="30" cy="2700" r="5" fill="#1565c0"/>
-<text x="50" y="2704.5" fill="#212121"><tspan>Line and crease eraser in regular scanning</tspan></text>
+<text x="50" y="2704.5" fill="#212121"><tspan>Check the NDK on the F-Droid build server</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
 <circle cx="30" cy="2724" r="5" fill="#1565c0"/>
-<text x="50" y="2728.5" fill="#212121"><tspan>French receipt column headers</tspan></text>
+<text x="50" y="2728.5" fill="#212121"><tspan>Test the recipe with F-Droid server</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
 <circle cx="30" cy="2748" r="5" fill="#1565c0"/>
-<text x="50" y="2752.5" fill="#212121"><tspan>Weight column on the item row</tspan></text>
+<text x="50" y="2752.5" fill="#212121"><tspan>Reproducible build with our own signature</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
 <circle cx="30" cy="2772" r="5" fill="#1565c0"/>
-<text x="50" y="2776.5" fill="#212121"><tspan>explain First item edit: aliases and product size</tspan></text>
-<circle cx="30" cy="2806" r="5" fill="#8e24aa"/>
-<text x="50" y="2810.5" fill="#555555"><tspan>Column-based reading</tspan></text>
-<circle cx="30" cy="2830" r="5" fill="#8e24aa"/>
-<text x="50" y="2834.5" fill="#555555"><tspan>Simplified Chinese receipts</tspan></text>
+<text x="50" y="2776.5" fill="#212121"><tspan>First release on F-Droid</tspan><tspan fill="#9e9e9e" font-weight="normal">: 2027-02-15</tspan></text>
+<circle cx="30" cy="2796" r="5" fill="#1565c0"/>
+<text x="50" y="2800.5" fill="#212121"><tspan>French receipt column headers: searching french tester with french receipt</tspan></text>
+<circle cx="30" cy="2820" r="5" fill="#1565c0"/>
+<text x="50" y="2824.5" fill="#212121"><tspan>Weight column on the item row</tspan></text>
 <circle cx="30" cy="2854" r="5" fill="#8e24aa"/>
-<text x="50" y="2858.5" fill="#555555"><tspan>Start at 0 the lines the user always turns off</tspan></text>
+<text x="50" y="2858.5" fill="#555555"><tspan>Column-based reading</tspan></text>
 <circle cx="30" cy="2878" r="5" fill="#8e24aa"/>
-<text x="50" y="2882.5" fill="#555555"><tspan>Fine-tune Tesseract for slashed zeros</tspan></text>
+<text x="50" y="2882.5" fill="#555555"><tspan>Simplified Chinese receipts</tspan></text>
 <circle cx="30" cy="2902" r="5" fill="#8e24aa"/>
-<text x="50" y="2906.5" fill="#555555"><tspan>Swipe the total spending card to see earlier months</tspan></text>
+<text x="50" y="2906.5" fill="#555555"><tspan>Start at 0 the lines the user always turns off</tspan></text>
 <circle cx="30" cy="2926" r="5" fill="#8e24aa"/>
-<text x="50" y="2930.5" fill="#555555"><tspan>Store video: shows how the app works while selling it.</tspan></text>
+<text x="50" y="2930.5" fill="#555555"><tspan>Fine-tune Tesseract for slashed zeros</tspan></text>
 <circle cx="30" cy="2950" r="5" fill="#8e24aa"/>
-<text x="50" y="2954.5" fill="#555555"><tspan>Tablet and landscape layout</tspan></text>
+<text x="50" y="2954.5" fill="#555555"><tspan>Store video: shows how the app works while selling it.</tspan></text>
+<circle cx="30" cy="2974" r="5" fill="#8e24aa"/>
+<text x="50" y="2978.5" fill="#555555"><tspan>Tablet and landscape layout</tspan></text>
 </svg>

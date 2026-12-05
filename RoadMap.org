@@ -400,16 +400,21 @@ CLOSED: [2026-12-03 Thu]
 - Weight lines in pounds ("1.25 lb @ 2.99 /lb 3.74"), and weight lines matched
   to the item above by weight × price per unit (also German "0,852 kg x 2,10
   EUR/kg").
-** TODO Regression tests on real receipt photos
-Unit tests cover everything after OCR, but preprocessing and Tesseract have no
-automated tests: a preprocessing change can silently break receipts that read
-fine today. Instrumented tests should run the whole pipeline on stored photos
-(personal data blanked) and check the expected items and prices. Needed before
-the next real preprocessing change.
-** TODO Line and crease eraser in regular scanning
+** STRT Regression tests on real receipt photos
+Unit tests cover everything after OCR, but preprocessing and Tesseract had no
+automated tests: a preprocessing change could silently break receipts that read
+fine today. An instrumented test now runs the whole pipeline on stored photos
+(personal data blanked) and compares with what is printed on each receipt: items,
+names, prices, total, date and tax number.
+- Each receipt has a baseline of how well it reads today; the test fails when one
+  reads worse, and reports when one reads better so the baseline can be raised.
+- Nine receipts to start with: Italy, Spain and Germany, good and bad photos.
+- The photos and their expected values stay out of the repository.
+- Runs on an emulator, about two minutes for the ten.
+** WAIT Line and crease eraser in regular scanning: compare in regressive regression
 Works very well in the lab on folded receipts. Not the default yet; needs the
 regression tests first, so it can't quietly hurt receipts that already work.
-** TODO French receipt column headers
+** TODO French receipt column headers: searching french tester with french receipt
 DÉSIGNATION / PRIX headers aren't handled yet. Waiting for a real French receipt
 rather than guessing the layout.
 ** TODO Weight column on the item row
@@ -551,18 +556,26 @@ weight is known. Same-store weight history is preferred over other stores.
 CLOSED: [2026-11-09 Mon]
 ** DONE Horizontal scroll in charts
 CLOSED: [2026-11-16 Mon]
-** STRT Swipe the total spending card to see earlier months
+** DONE Swipe the total spending card to see earlier months
+CLOSED: [2026-12-05 Sat]
 Swiping the "Total spending" card left or right moves to the previous or next
 period, so past months can be checked without leaving the screen.
 - Only the card moves, but the rest of the screen (categories, stores,
   products, charts) follows the period it shows.
 - Steps by the selected chip: month to month, three months to three months,
   year to year.
-- The card shows the period's name ("November 2026") with small ‹ › arrows on
-  the sides, so the gesture can be found; swiping is the shortcut. › is off on
-  the current period, ‹ on the period of the first receipt.
+- Next to the card's title, the period's name ("December", "Oct – Dec",
+  "2026"; with the year when it isn't the current one) with small ‹ › arrows,
+  so the gesture can be found; swiping is the shortcut. › is off on the current
+  period, ‹ on the period of the first receipt.
+- Changing chip goes back to the current period. Past periods are compared with
+  the whole period before them.
 - The charts keep their own horizontal scroll, limited to the period shown, so
   the two gestures don't clash.
+** DONE Change against the previous period as a percentage or money
+CLOSED: [2026-12-05 Sat]
+Tapping the badge under the total switches between "14,5%" and "8,30 €";
+the choice is remembered.
 
 * Wallet
 ** DONE Loyalty cards linked to stores, store colours in the UI
