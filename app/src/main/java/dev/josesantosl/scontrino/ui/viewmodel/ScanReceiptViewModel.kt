@@ -86,7 +86,7 @@ class ScanReceiptViewModel @JvmOverloads constructor(
                 _state.value = if (result.parsed.items.isEmpty()) {
                     ScanState.NothingFound
                 } else {
-                    val share = if (BuildConfig.TESTER_TOOLS) writeShareFiles(result) else null
+                    val share = if (BuildConfig.TESTER_TOOLS) writeShareFiles(result, uri) else null
                     ScanState.Done(
                         result.parsed,
                         withContext(Dispatchers.Default) {
@@ -122,14 +122,14 @@ class ScanReceiptViewModel @JvmOverloads constructor(
     }
 
     /**
-     * Written right away, in the background: once written, the full-resolution image no
-     * longer has to stay in memory while the scan is reviewed.
+     * Written right away, in the background, while the original photo can still be read:
+     * the next camera photo replaces it.
      */
-    private fun writeShareFiles(result: ReceiptScanner.Result): Deferred<List<File>> {
+    private fun writeShareFiles(result: ReceiptScanner.Result, photo: Uri): Deferred<List<File>> {
         shareFiles?.cancel()
         val json = OcrJson.toJson(result.best.result, result.best.rows)
         return viewModelScope.async {
-            OcrShareFiles.write(getApplication(), OcrShareFiles.SCAN, result.processed.bitmap, json, result.parsed)
+            OcrShareFiles.write(getApplication(), OcrShareFiles.SCAN, photo, json, result.parsed)
         }.also { shareFiles = it }
     }
 

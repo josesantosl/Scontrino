@@ -3,7 +3,8 @@ package dev.josesantosl.scontrino.ocr
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
+import android.net.Uri
+import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import dev.josesantosl.scontrino.data.AppDatabase
 import dev.josesantosl.scontrino.ocr.draft.StoreMatcher
@@ -15,8 +16,9 @@ import java.io.File
 import java.util.Calendar
 
 /**
- * A scan's preprocessed image (full OCR resolution) and its OCR JSON, written to a temp
- * folder so testers can send both as a fixture. Tester tools only (BuildConfig.TESTER_TOOLS),
+ * A scan's original photo, byte for byte (EXIF orientation included), and its OCR JSON,
+ * written to a temp folder so testers can send both: the photo feeds the photo regression
+ * test (which runs the whole pipeline, preprocessing included), the JSON the parser fixtures. Tester tools only (BuildConfig.TESTER_TOOLS),
  * through the app's FileProvider (main manifest). Nothing else is kept: each folder ([LAB], [SCAN]) is
  * overwritten on every write and deleted when its screen is left.
  */
@@ -28,20 +30,32 @@ object OcrShareFiles {
     const val LAB = "lab"
     const val SCAN = "scan"
 
-    /** Named after the store and date, see [OcrShareName]. */
+    /**
+     * Named after the store and date, see [OcrShareName]. Call it right after the scan: a
+     * camera photo is replaced by the next one, and a gallery photo's read grant may not last.
+     */
     suspend fun write(
         context: Context,
         folder: String,
-        image: Bitmap,
+        photo: Uri,
         json: String,
         parsed: ParsedReceipt?,
     ): List<File> = withContext(Dispatchers.IO) {
         val baseName = OcrShareName.of(storeName(context, parsed), parsed?.date, today())
         val dir = dir(context, folder).apply { deleteRecursively(); mkdirs() }
-        val png = File(dir, "$baseName.png")
-        png.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val image = File(dir, "$baseName.${extension(context, photo)}")
+        val input = context.contentResolver.openInputStream(photo)
+            ?: throw IllegalStateException("Can't open $photo")
+        input.use { source -> image.outputStream().use { source.copyTo(it) } }
         val text = File(dir, "$baseName.json").apply { writeText(json) }
-        listOf(png, text)
+        listOf(image, text)
+    }
+
+    /** "png" for PNG photos (screenshots), else "jpg": what cameras and galleries give. */
+    private fun extension(context: Context, photo: Uri): String {
+        val type = context.contentResolver.getType(photo)
+            ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(MimeTypeMap.getFileExtensionFromUrl(photo.toString()))
+        return if (type == "image/png") "png" else "jpg"
     }
 
     fun clear(context: Context, folder: String) {

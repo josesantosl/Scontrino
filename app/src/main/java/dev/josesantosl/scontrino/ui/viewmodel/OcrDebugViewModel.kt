@@ -177,12 +177,12 @@ class OcrDebugViewModel @JvmOverloads constructor(
         return OcrJson.toJson(result, state.rows)
     }
 
-    /** The preprocessed image and [exportJson] of the last run, see [OcrShareFiles]. */
+    /** The original photo and [exportJson] of the last run, see [OcrShareFiles]. */
     suspend fun shareFiles(): List<File>? {
         val state = _uiState.value
-        val bitmap = state.processedImage ?: return null
+        val photo = state.sourceUri ?: return null
         val json = exportJson() ?: return null
-        return OcrShareFiles.write(getApplication(), OcrShareFiles.LAB, bitmap, json, state.parsed)
+        return OcrShareFiles.write(getApplication(), OcrShareFiles.LAB, photo, json, state.parsed)
     }
 
     override fun onCleared() {

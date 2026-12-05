@@ -18,7 +18,7 @@ class ScannedReceiptImage(
     /** The photo it was read from, to open it again in the OCR lab (tester tools). */
     val source: Uri? = null,
     /**
-     * Tester tools only: the scan's full-resolution image and OCR JSON as files to share
+     * Tester tools only: the scan's original photo and OCR JSON as files to share
      * (see [OcrShareFiles]); null in release builds.
      */
     val testerShare: (suspend () -> List<File>?)? = null,
