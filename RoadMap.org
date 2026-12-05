@@ -263,6 +263,13 @@ list when done.
 CLOSED: [2026-11-26 Thu]
 Sometimes the receipt screen opened with the save button raised as if a keyboard
 were showing. It may not have been the only cause.
+** DONE Keep a receipt being typed when switching tabs
+CLOSED: [2026-12-04 Fri]
+Leaving a receipt through the navigation bar used to throw it away without
+asking. Now each tab keeps its state: coming back to Receipts shows the receipt
+as it was left (new, being edited or a scan under review). No warning is needed,
+since nothing is lost. The same saved state also survives the app being closed
+in the background, except the scan's photo.
 
 * Scanning
 ** DONE Offline OCR pipeline with a debug lab
@@ -622,9 +629,12 @@ CLOSED: [2026-11-26 Thu]
 Long-press shortcuts on the app icon (scan, wallet). Not needed for now.
 
 * Tutorial
-** STRT tutorial First launch: adding a receipt
+** DONE tutorial First launch: adding a receipt
+CLOSED: [2026-12-04 Fri]
 Coach marks over the real screens, not a slideshow, drawn by the app itself (no
-showcase library). Not shown if the app already has receipts.
+showcase library). Not shown if the app already has receipts (also after
+importing a backup). Every coach mark has a "Skip" that ends only the current
+phase; the later ones still come at their moment.
 One straight path, always starting by hand:
 1. Point at the manual entry button (pencil). Only that button responds; the
    camera button waits until the tutorial is over.
@@ -642,24 +652,42 @@ store it has never seen, so the first receipt of a store now gets its name from
 what was typed, and its VAT number is learnt for the next one. Cancelling the scan
 brings them back too, and the warning before scanning only shows when there are
 products to lose.
-** TODO explain First item edit: aliases and product size
-Shown the first time a card is filled or edited, which may be days later:
+** DONE explain First item edit: aliases and product size
+CLOSED: [2026-12-05 Sat]
+Shown once the user has changed two fields of item cards (name, price, weight or
+category; not necessarily on the same card), which may be days later. Waiting for
+the second change means it doesn't interrupt the very first touch. Values filled
+by a scan don't count. The count goes on across receipts, but it only shows in a
+receipt where a card was just changed, once done with that card: the keyboard
+closed, or another card started (then the app closes the keyboard itself). Moving
+between fields of the same card doesn't show it.
 1. Long-press a card to add an alias, so products match across supermarkets.
 2. Fill in the size (grams or litres) for better comparisons.
-** TODO explain After the first receipt: add a loyalty card
-On leaving the first receipt, saved or not, take the user to the wallet.
-If user drop receipt tutorial and go directly to the wallet screen, also execute this tutorial.
-
-** TODO Price comparison hint
+** DONE explain After the first receipt: add a loyalty card
+CLOSED: [2026-12-04 Fri]
+On leaving the first receipt, saved or not: a coach mark on the Wallet tab of the
+navigation bar (the app doesn't switch tabs by itself), then on the add card
+button. Opening the wallet before the first phase is over ends that phase and
+starts this one at the add card button.
+** DONE Price comparison hint
+CLOSED: [2026-12-05 Sat]
 A one-time hint in Stats, shown once at least one product has been bought in two
-different stores. Opening Stats before that doesn't use it up.
-** IDEA Personal tip: use a receipt as a shopping list
+different stores. Opening Stats before that doesn't use it up. It names the product
+(alias or name, the one in most stores), scrolls to the comparison card and points
+at it; tapping the card opens the comparison with that product already chosen.
+** WAIT Personal tip: use a receipt as a shopping list: Waiting for the third day of use
 A tip in the developer's own words: create the receipt before going shopping with
 what you plan to buy, then fill in prices and weights while shopping or back home.
-Dismissable card, not a coach mark. Proposed trigger: the first manual receipt
-once there are at least three saved. Not convinced it's the right moment yet.
-** TODO Replay the tutorial from settings
-Debug and beta builds for now; whether it stays in release is undecided.
+Dismissable card at the top of the receipts list, not a coach mark. Trigger: the
+third day the app is used. Days rather than launches: Android decides when the app
+really restarts, and opening it three times while shopping shouldn't count as
+three. Stored as the last day of use plus a count of days.
+Implemented on [2026-12-05 Sat]; days are counted only from that version on, so it
+can't be seen before the third day. Texts are a draft, to be rewritten in my words.
+** DONE Replay the tutorial from settings
+CLOSED: [2026-12-05 Sat]
+In every build, release included: "Skip" has no way back otherwise. Called "tutorial",
+the word people look for in settings.
 
 ** IDEA Store video: shows how the app works while selling it.
 It works as both a tutorial and an ad. It shows the most common workflow of the app.

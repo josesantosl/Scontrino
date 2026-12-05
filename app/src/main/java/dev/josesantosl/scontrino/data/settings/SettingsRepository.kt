@@ -157,6 +157,36 @@ class SettingsRepository private constructor(context: Context) {
         _paymentAppColor.value = color
     }
 
+    private val _tutorialSeen = MutableStateFlow(prefs.getStringSet(KEY_TUTORIAL_SEEN, null)?.toSet())
+    /**
+     * Names of the tutorial phases already shown (see TutorialPhase), or null until the first
+     * launch decides whether the app is new (an app that already has receipts skips them all).
+     */
+    val tutorialSeen: StateFlow<Set<String>?> = _tutorialSeen.asStateFlow()
+
+    fun setTutorialSeen(phases: Set<String>) {
+        prefs.edit { putStringSet(KEY_TUTORIAL_SEEN, phases) }
+        _tutorialSeen.value = phases
+    }
+
+    private val _useDays = MutableStateFlow(prefs.getInt(KEY_USE_DAYS, 0))
+    /**
+     * Distinct days the app was opened on. Days rather than launches: Android decides when
+     * the app really restarts, and opening it three times while shopping counts once.
+     */
+    val useDays: StateFlow<Int> = _useDays.asStateFlow()
+
+    /** Counts [epochDay] (local days since 1970) as a day of use, once. */
+    fun registerUseDay(epochDay: Long) {
+        if (prefs.getLong(KEY_LAST_USE_DAY, -1L) == epochDay) return
+        val days = _useDays.value + 1
+        prefs.edit {
+            putLong(KEY_LAST_USE_DAY, epochDay)
+            putInt(KEY_USE_DAYS, days)
+        }
+        _useDays.value = days
+    }
+
     companion object {
         const val DEFAULT_CURRENCY = "EUR"
         private const val FILE = "settings"
@@ -174,6 +204,9 @@ class SettingsRepository private constructor(context: Context) {
         private const val KEY_PAYMENT_APP_NAME = "payment_app_name"
         private const val KEY_PAYMENT_APP_COLOR = "payment_app_color"
         private const val KEY_PAYMENT_APP_POSITION = "payment_app_position"
+        private const val KEY_TUTORIAL_SEEN = "tutorial_seen"
+        private const val KEY_USE_DAYS = "use_days"
+        private const val KEY_LAST_USE_DAY = "last_use_day"
         private const val NO_COLOR = 0L
 
         @Volatile

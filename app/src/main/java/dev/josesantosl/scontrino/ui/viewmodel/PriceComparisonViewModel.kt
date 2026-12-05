@@ -66,6 +66,10 @@ class PriceComparisonViewModel(
 
     private var comparisonJob: Job? = null
 
+    /** The product group bought in most stores, if that's two or more (none: null). */
+    suspend fun productInSeveralStores(): String? =
+        itemRepository.getComparableProducts().firstOrNull { it.storeCount >= 2 }?.name
+
     /**
      * Reloads the searchable products and, if a product group (alias or product name) is
      * given, opens its comparison.

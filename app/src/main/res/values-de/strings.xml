@@ -299,4 +299,24 @@
     <string name="alias_edit">Alias bearbeiten</string>
     <string name="alias_rename_title">Alias umbenennen</string>
     <string name="alias_rename_merge">Seine Produkte kommen zum Alias „%1$s“.</string>
+
+    <!-- Tutorial (coach marks) -->
+    <string name="tutorial_skip">Überspringen</string>
+    <string name="tutorial_got_it">Verstanden</string>
+    <string name="tutorial_new_receipt">Fangen wir mit deinem ersten Kassenbon an. Tippe hier, um einen neuen Kassenbon zu erstellen.</string>
+    <string name="tutorial_store_date">Gib den Namen des Geschäfts ein.</string>
+    <string name="tutorial_next">Weiter</string>
+    <string name="tutorial_scan">Hast du den Kassenbon auf Papier? Scanne ihn und die App liest die Produkte für dich.</string>
+    <string name="tutorial_continue_by_hand">Von Hand weiter</string>
+    <string name="tutorial_items">Jede Karte ist ein Produkt: korrigiere sie, füge Karten hinzu oder entferne sie, wie du willst.</string>
+    <string name="tutorial_photo">Hier ist das Foto des Kassenbons, zum Vergleichen, falls etwas nicht stimmt.</string>
+    <string name="tutorial_alias">Halte die Karte gedrückt: Ein Alias verbindet das Produkt über Supermärkte hinweg.</string>
+    <string name="tutorial_size">Gib Gewicht oder Volumen an, um Preise besser zu vergleichen.</string>
+    <string name="tutorial_wallet_tab">Bewahre hier die Kundenkarten deiner Supermärkte auf.</string>
+    <string name="tutorial_add_card">Tippe hier, um deine erste Karte hinzuzufügen.</string>
+    <string name="tutorial_price_comparison">Du hast %1$s schon in zwei Geschäften gekauft. Tippe hier, um zu sehen, wo es günstiger ist.</string>
+    <string name="settings_replay_tutorial">Tutorial erneut ansehen</string>
+    <string name="shopping_tip_title">Ein Trick, den ich nutze</string>
+    <string name="shopping_tip_text">Leg den Kassenbon schon vor dem Einkaufen an, mit dem, was du kaufen willst. Trag Preise und Gewichte dann im Laden oder zu Hause ein.</string>
+    <string name="shopping_tip_dismiss">Tipp schließen</string>
 </resources>

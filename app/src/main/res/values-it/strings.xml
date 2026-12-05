@@ -300,4 +300,24 @@
     <string name="alias_edit">Modifica alias</string>
     <string name="alias_rename_title">Rinomina alias</string>
     <string name="alias_rename_merge">I suoi prodotti si uniranno all\'alias «%1$s».</string>
+
+    <!-- Tutorial (coach marks) -->
+    <string name="tutorial_skip">Salta</string>
+    <string name="tutorial_got_it">Ho capito</string>
+    <string name="tutorial_new_receipt">Iniziamo con il tuo primo scontrino. Tocca qui per creare un nuovo scontrino.</string>
+    <string name="tutorial_store_date">Scrivi il nome del negozio.</string>
+    <string name="tutorial_next">Avanti</string>
+    <string name="tutorial_scan">Hai lo scontrino di carta? Scansionalo e l\'app leggerà i prodotti per te.</string>
+    <string name="tutorial_continue_by_hand">Continua a mano</string>
+    <string name="tutorial_items">Ogni scheda è un prodotto: correggila, aggiungi o togli quelle che vuoi.</string>
+    <string name="tutorial_photo">Ecco la foto dello scontrino, per confrontare se qualcosa non torna.</string>
+    <string name="tutorial_alias">Tieni premuta la scheda: un alias unisce il prodotto tra supermercati.</string>
+    <string name="tutorial_size">Inserisci il peso o il volume per confrontare meglio i prezzi.</string>
+    <string name="tutorial_wallet_tab">Tieni qui le carte fedeltà dei tuoi supermercati.</string>
+    <string name="tutorial_add_card">Tocca qui per aggiungere la tua prima carta.</string>
+    <string name="tutorial_price_comparison">Hai già comprato %1$s in due negozi. Tocca qui per vedere dove costa meno.</string>
+    <string name="settings_replay_tutorial">Rivedi il tutorial</string>
+    <string name="shopping_tip_title">Un trucco che uso io</string>
+    <string name="shopping_tip_text">Crea lo scontrino prima di andare a fare la spesa, con quello che pensi di comprare. Poi inserisci prezzi e pesi al supermercato o a casa.</string>
+    <string name="shopping_tip_dismiss">Chiudi suggerimento</string>
 </resources>

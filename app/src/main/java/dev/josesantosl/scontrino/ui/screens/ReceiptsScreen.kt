@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,6 +32,10 @@ import dev.josesantosl.scontrino.ocr.OcrShareFiles
 import dev.josesantosl.scontrino.ocr.draft.ReceiptDraft
 import dev.josesantosl.scontrino.ui.components.Money
 import dev.josesantosl.scontrino.ui.components.Dates
+import dev.josesantosl.scontrino.ui.tutorial.LocalTutorial
+import dev.josesantosl.scontrino.ui.tutorial.TutorialPhase
+import dev.josesantosl.scontrino.ui.tutorial.TutorialTarget
+import dev.josesantosl.scontrino.ui.tutorial.tutorialTarget
 import dev.josesantosl.scontrino.ui.viewmodel.ReceiptViewModel
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -54,12 +60,18 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
     // scan is cancelled, into the review where the scan didn't find them.
     var scanTyped by rememberSaveable(stateSaver = ReceiptSavers.Typed) { mutableStateOf<TypedHeader?>(null) }
     val context = LocalContext.current
-    fun closeScanReview() {
+    val tutorial = LocalTutorial.current
+    fun clearScanReview() {
         scanDraft = null
         viewModel.setScanImage(null)
         scanTyped = null
         // Tester tools: the image + JSON written for sharing go with the review.
         if (BuildConfig.TESTER_TOOLS) OcrShareFiles.clear(context, OcrShareFiles.SCAN)
+    }
+    // Saved or left: the receipt is over (scanning again isn't leaving it).
+    fun closeScanReview() {
+        tutorial?.onReceiptLeft()
+        clearScanReview()
     }
     // The OCR lab (every knob and intermediate step), tester tools only: opened from the
     // new receipt screen, on top of it, with the reviewed scan's photo if there is one.
@@ -153,7 +165,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                     typed = scanTyped,
                     // Another photo replaces this reading.
                     onScan = { typed ->
-                        closeScanReview()
+                        clearScanReview()
                         scanTyped = typed
                         scanFromAddReceipt = true
                         showScan = true
@@ -182,10 +194,12 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
         showAddReceipt -> {
             AddReceiptScreen(
                 onNavigateBack = {
+                    tutorial?.onReceiptLeft()
                     showAddReceipt = false
                     scanTyped = null
                 },
                 onSave = { storeName, date, note, items, tax ->
+                    tutorial?.onReceiptLeft()
                     viewModel.saveReceipt(storeName, date, note, items, tax)
                     showAddReceipt = false
                     scanTyped = null
@@ -262,6 +276,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                                 scanTyped = null
                                 showAddReceipt = true
                             },
+                            modifier = Modifier.tutorialTarget(TutorialTarget.NEW_RECEIPT_BUTTON),
                             containerColor = lerp(
                                 MaterialTheme.colorScheme.inverseSurface,
                                 MaterialTheme.colorScheme.surface,
@@ -299,6 +314,11 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(vertical = 16.dp)
                 ) {
+                    if (tutorial?.showShoppingTip == true) {
+                        item(key = "shopping_tip") {
+                            ShoppingTipCard(onDismiss = { tutorial.skip(TutorialPhase.SHOPPING_TIP) })
+                        }
+                    }
                     items(receipts) { receiptWithStore ->
                         ReceiptCard(
                             storeName = receiptWithStore.storeName,
@@ -316,6 +336,52 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The developer's own tip: a receipt typed before shopping works as the shopping list. */
+@Composable
+private fun ShoppingTipCard(onDismiss: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Lightbulb,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.shopping_tip_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Text(
+                    text = stringResource(R.string.shopping_tip_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.shopping_tip_dismiss),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
         }
     }

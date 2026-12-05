@@ -12,6 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
@@ -48,6 +50,10 @@ import dev.josesantosl.scontrino.ui.components.LocalCurrency
 import dev.josesantosl.scontrino.ui.components.Money
 import dev.josesantosl.scontrino.ui.theme.CategoryIcons
 import dev.josesantosl.scontrino.ui.theme.getCategoryDisplayName
+import dev.josesantosl.scontrino.ui.tutorial.LocalTutorial
+import dev.josesantosl.scontrino.ui.tutorial.TutorialPhase
+import dev.josesantosl.scontrino.ui.tutorial.TutorialTarget
+import dev.josesantosl.scontrino.ui.tutorial.tutorialTarget
 import dev.josesantosl.scontrino.ui.viewmodel.DailySpendingPoint
 import dev.josesantosl.scontrino.ui.viewmodel.PriceComparisonViewModel
 import dev.josesantosl.scontrino.ui.viewmodel.StatsCard
@@ -71,6 +77,7 @@ fun StatsScreen(
     } else {
         StatsContent(
             viewModel = viewModel,
+            findComparableProduct = priceComparisonViewModel::productInSeveralStores,
             onOpenComparison = { productName ->
                 priceComparisonViewModel.open(productName)
                 showComparison = true
@@ -83,11 +90,26 @@ fun StatsScreen(
 @Composable
 private fun StatsContent(
     viewModel: StatsViewModel,
+    findComparableProduct: suspend () -> String?,
     onOpenComparison: (productName: String?) -> Unit,
 ) {
     val state by viewModel.stats.collectAsState()
     val collapsed by viewModel.collapsedCards.collectAsState()
     fun isCollapsed(card: StatsCard) = card.name in collapsed
+
+    // Tutorial: once a product was bought in two stores, point at the comparison card.
+    val tutorial = LocalTutorial.current
+    val compareCard = remember { BringIntoViewRequester() }
+    LaunchedEffect(state.isLoading) {
+        if (tutorial == null || state.isLoading) return@LaunchedEffect
+        if (!tutorial.isPending(TutorialPhase.PRICE_COMPARISON) || tutorial.isPending(TutorialPhase.RECEIPT)) {
+            return@LaunchedEffect
+        }
+        val product = findComparableProduct() ?: return@LaunchedEffect
+        compareCard.bringIntoView()
+        tutorial.onComparableProductFound(product)
+    }
+    DisposableEffect(tutorial) { onDispose { tutorial?.onStatsLeft() } }
 
     Scaffold(
         topBar = {
@@ -149,7 +171,17 @@ private fun StatsContent(
                 )
 
                 // Acceso a la comparativa de precios
-                PriceComparisonEntryCard(onClick = { onOpenComparison(null) })
+                PriceComparisonEntryCard(
+                    onClick = {
+                        // From the tutorial hint: straight to the product it names.
+                        val hinted = tutorial?.activeComparisonProduct
+                        tutorial?.onComparisonOpened()
+                        onOpenComparison(hinted)
+                    },
+                    modifier = Modifier
+                        .bringIntoViewRequester(compareCard)
+                        .tutorialTarget(TutorialTarget.COMPARE_CARD)
+                )
 
                 // Card Productos con Mayor Gasto
                 TopProductsCard(
@@ -169,10 +201,10 @@ private fun StatsContent(
 }
 
 @Composable
-fun PriceComparisonEntryCard(onClick: () -> Unit) {
+fun PriceComparisonEntryCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer
         )

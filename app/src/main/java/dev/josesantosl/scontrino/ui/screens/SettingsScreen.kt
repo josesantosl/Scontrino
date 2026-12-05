@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Contactless
 import androidx.compose.material.icons.filled.SettingsBackupRestore
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,6 +61,8 @@ fun SettingsScreen(
     onBackupImported: () -> Unit,
     openBackups: Boolean = false,
     onBackupsOpened: () -> Unit = {},
+    /** Shows the tutorial tips again; null hides the option (previews). */
+    onReplayTutorial: (() -> Unit)? = null,
 ) {
     var showAliases by rememberSaveable { mutableStateOf(false) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
@@ -231,6 +234,13 @@ fun SettingsScreen(
                     trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                     modifier = Modifier.clickable { showLicenses = true }
                 )
+                onReplayTutorial?.let { replay ->
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_replay_tutorial)) },
+                        leadingContent = { Icon(Icons.Filled.School, contentDescription = null) },
+                        modifier = Modifier.clickable(onClick = replay)
+                    )
+                }
 
                 // Last item of the list, scrolling with it rather than pinned to the bottom.
                 // Same style as "Made in Turin" in the wallet; tapping it opens the GitHub profile.

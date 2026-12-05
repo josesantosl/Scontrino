@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.BarChart
@@ -50,6 +51,12 @@ import dev.josesantosl.scontrino.ui.screens.SettingsScreen
 import dev.josesantosl.scontrino.ui.screens.StatsScreen
 import dev.josesantosl.scontrino.ui.screens.WalletScreen
 import dev.josesantosl.scontrino.ui.theme.ScontrinoTheme
+import dev.josesantosl.scontrino.ui.tutorial.LocalTutorial
+import dev.josesantosl.scontrino.ui.tutorial.TutorialController
+import dev.josesantosl.scontrino.ui.tutorial.TutorialOverlay
+import dev.josesantosl.scontrino.ui.tutorial.TutorialTarget
+import dev.josesantosl.scontrino.ui.tutorial.tutorialTarget
+import androidx.compose.ui.Modifier
 import dev.josesantosl.scontrino.ui.viewmodel.ReceiptViewModel
 import dev.josesantosl.scontrino.ui.viewmodel.ViewModelFactory
 import dev.josesantosl.scontrino.ui.viewmodel.WalletViewModel
@@ -70,9 +77,16 @@ class MainActivity : ComponentActivity() {
     /** A backup file opened from another app ("Open with"), until the backups screen takes it. */
     private val openedBackup = mutableStateOf<Uri?>(null)
 
+    private lateinit var tutorial: TutorialController
+
     // The language chosen in the settings, applied before any resource is read.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        tutorial.onAppUsed()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,6 +113,7 @@ class MainActivity : ComponentActivity() {
         )
         // Read once: changing the setting doesn't move away from the screen on show.
         val startScreen = AppDestinations.startScreen(settingsRepository.startScreen.value)
+        tutorial = TutorialController(settingsRepository)
         setContent {
             val currency by settingsRepository.currency.collectAsState()
             val taxIncluded by settingsRepository.taxIncluded.collectAsState()
@@ -123,9 +138,11 @@ class MainActivity : ComponentActivity() {
                     LocalCurrency provides currency,
                     LocalTaxIncluded provides taxIncluded,
                     LocalTaxRates provides taxRates,
+                    LocalTutorial provides tutorial,
                 ) {
                     ScontrinoApp(
                         factory = factory,
+                        tutorial = tutorial,
                         startScreen = startScreen,
                         onLanguageChanged = { recreate() },
                         openedBackup = openedBackup.value,
@@ -150,6 +167,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ScontrinoApp(
     factory: ViewModelFactory,
+    tutorial: TutorialController,
     startScreen: AppDestinations = AppDestinations.SCONTRINI,
     onLanguageChanged: () -> Unit = {},
     openedBackup: Uri? = null,
@@ -169,6 +187,12 @@ fun ScontrinoApp(
     // A backup opened from another app: read it at once (the read grant comes with the
     // intent) and show the backups screen, which asks for its password or the import.
     var backupsRequested by remember { mutableStateOf(false) }
+    // First launch: an app that already has receipts (an update) skips the tutorial.
+    LaunchedEffect(Unit) { tutorial.decide(settingsViewModel::hasReceipts) }
+    // Going to the wallet ends the first part of the tutorial (adding a receipt).
+    LaunchedEffect(currentDestination) {
+        if (currentDestination == AppDestinations.WALLET) tutorial.onWalletOpened()
+    }
     LaunchedEffect(openedBackup) {
         openedBackup?.let { uri ->
             backupViewModel.open(uri)
@@ -177,52 +201,67 @@ fun ScontrinoApp(
             onOpenedBackupHandled()
         }
     }
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            AppDestinations.entries.forEach {
-                item(
-                    icon = {
-                        Icon(
-                            imageVector = it.icon,
-                            contentDescription = stringResource(it.label)
-                        )
-                    },
-                    label = { Text(stringResource(it.label)) },
-                    selected = it == currentDestination,
-                    onClick = {
-                        when (it) {
-                            AppDestinations.STATS -> statsViewModel.loadStats()
-                            // Currencies or aliases may have changed in the settings.
-                            AppDestinations.SCONTRINI -> receiptViewModel.loadReceipts()
-                            else -> Unit
+    // The tutorial's coach marks go over everything, the navigation bar included.
+    Box {
+        NavigationSuiteScaffold(
+            navigationSuiteItems = {
+                AppDestinations.entries.forEach {
+                    item(
+                        icon = {
+                            Icon(
+                                imageVector = it.icon,
+                                contentDescription = stringResource(it.label)
+                            )
+                        },
+                        label = { Text(stringResource(it.label)) },
+                        modifier = if (it == AppDestinations.WALLET) {
+                            Modifier.tutorialTarget(TutorialTarget.WALLET_TAB)
+                        } else Modifier,
+                        selected = it == currentDestination,
+                        onClick = {
+                            when (it) {
+                                AppDestinations.STATS -> statsViewModel.loadStats()
+                                // Currencies or aliases may have changed in the settings.
+                                AppDestinations.SCONTRINI -> receiptViewModel.loadReceipts()
+                                else -> Unit
+                            }
+                            currentDestination = it
                         }
-                        currentDestination = it
-                    }
-                )
+                    )
+                }
+            }
+        ) {
+            // Each tab keeps its saved state while another one is shown: a receipt half typed is
+            // still there when coming back to the receipts tab.
+            saveableStateHolder.SaveableStateProvider(currentDestination) {
+                when (currentDestination) {
+                    AppDestinations.SCONTRINI -> ReceiptsScreen(viewModel = receiptViewModel)
+                    AppDestinations.STATS -> StatsScreen(
+                        viewModel = statsViewModel,
+                        priceComparisonViewModel = priceComparisonViewModel
+                    )
+                    AppDestinations.WALLET -> WalletScreen(viewModel = walletViewModel)
+                    AppDestinations.SETTINGS -> SettingsScreen(
+                        viewModel = settingsViewModel,
+                        backupViewModel = backupViewModel,
+                        onLanguageChanged = onLanguageChanged,
+                        // The wallet loads its cards once; the receipts list reloads when shown.
+                        // Imported receipts make the app not new: no tutorial any more.
+                        onBackupImported = {
+                            walletViewModel.loadCards()
+                            tutorial.markAllSeen()
+                        },
+                        openBackups = backupsRequested,
+                        onBackupsOpened = { backupsRequested = false },
+                        onReplayTutorial = {
+                            tutorial.replay()
+                            currentDestination = AppDestinations.SCONTRINI
+                        },
+                    )
+                }
             }
         }
-    ) {
-        // Each tab keeps its saved state while another one is shown: a receipt half typed is
-        // still there when coming back to the receipts tab.
-        saveableStateHolder.SaveableStateProvider(currentDestination) {
-            when (currentDestination) {
-                AppDestinations.SCONTRINI -> ReceiptsScreen(viewModel = receiptViewModel)
-                AppDestinations.STATS -> StatsScreen(
-                    viewModel = statsViewModel,
-                    priceComparisonViewModel = priceComparisonViewModel
-                )
-                AppDestinations.WALLET -> WalletScreen(viewModel = walletViewModel)
-                AppDestinations.SETTINGS -> SettingsScreen(
-                    viewModel = settingsViewModel,
-                    backupViewModel = backupViewModel,
-                    onLanguageChanged = onLanguageChanged,
-                    // The wallet loads its cards once; the receipts list reloads when shown.
-                    onBackupImported = walletViewModel::loadCards,
-                    openBackups = backupsRequested,
-                    onBackupsOpened = { backupsRequested = false },
-                )
-            }
-        }
+        TutorialOverlay(tutorial)
     }
 }
 

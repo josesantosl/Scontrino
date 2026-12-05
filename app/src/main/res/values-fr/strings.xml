@@ -300,4 +300,24 @@
     <string name="alias_edit">Modifier l\'alias</string>
     <string name="alias_rename_title">Renommer l\'alias</string>
     <string name="alias_rename_merge">Ses produits rejoindront l\'alias « %1$s ».</string>
+
+    <!-- Tutorial (coach marks) -->
+    <string name="tutorial_skip">Passer</string>
+    <string name="tutorial_got_it">Compris</string>
+    <string name="tutorial_new_receipt">Commençons par votre premier ticket. Touchez ici pour créer un nouveau ticket.</string>
+    <string name="tutorial_store_date">Saisissez le nom du magasin.</string>
+    <string name="tutorial_next">Suivant</string>
+    <string name="tutorial_scan">Vous avez le ticket papier ? Scannez-le et l\'appli lira les produits pour vous.</string>
+    <string name="tutorial_continue_by_hand">Continuer à la main</string>
+    <string name="tutorial_items">Chaque carte est un produit : corrigez-la, ajoutez ou retirez celles que vous voulez.</string>
+    <string name="tutorial_photo">Voici la photo du ticket, pour comparer si quelque chose ne colle pas.</string>
+    <string name="tutorial_alias">Appuyez longuement sur la carte : un alias relie le produit entre supermarchés.</string>
+    <string name="tutorial_size">Indiquez le poids ou le volume pour mieux comparer les prix.</string>
+    <string name="tutorial_wallet_tab">Gardez ici les cartes de fidélité de vos supermarchés.</string>
+    <string name="tutorial_add_card">Touchez ici pour ajouter votre première carte.</string>
+    <string name="tutorial_price_comparison">Vous avez déjà acheté %1$s dans deux magasins. Touchez ici pour voir où c\'est le moins cher.</string>
+    <string name="settings_replay_tutorial">Revoir le tutoriel</string>
+    <string name="shopping_tip_title">Une astuce que j\'utilise</string>
+    <string name="shopping_tip_text">Créez le ticket avant d\'aller faire les courses, avec ce que vous comptez acheter. Ensuite, remplissez les prix et les poids au magasin ou de retour à la maison.</string>
+    <string name="shopping_tip_dismiss">Fermer l\'astuce</string>
 </resources>

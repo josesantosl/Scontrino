@@ -307,4 +307,24 @@
     <string name="alias_edit">编辑别名</string>
     <string name="alias_rename_title">重命名别名</string>
     <string name="alias_rename_merge">其商品将并入别名“%1$s”。</string>
+
+    <!-- Tutorial (coach marks) -->
+    <string name="tutorial_skip">跳过</string>
+    <string name="tutorial_got_it">知道了</string>
+    <string name="tutorial_new_receipt">从你的第一张小票开始吧。点这里创建新小票。</string>
+    <string name="tutorial_store_date">输入商店名称。</string>
+    <string name="tutorial_next">下一步</string>
+    <string name="tutorial_scan">有纸质小票吗？扫描它，应用会帮你读取商品。</string>
+    <string name="tutorial_continue_by_hand">继续手动输入</string>
+    <string name="tutorial_items">每张卡片是一件商品：可以修改，也可以随意添加或删除。</string>
+    <string name="tutorial_photo">这是小票的照片，如有不对可以对照。</string>
+    <string name="tutorial_alias">长按卡片：别名能把不同超市的同一商品关联起来。</string>
+    <string name="tutorial_size">填写重量或容量，比较价格更准确。</string>
+    <string name="tutorial_wallet_tab">在这里保存你的超市会员卡。</string>
+    <string name="tutorial_add_card">点这里添加你的第一张卡。</string>
+    <string name="tutorial_price_comparison">你已经在两家商店买过%1$s。点这里看看哪家更便宜。</string>
+    <string name="settings_replay_tutorial">重新查看教程</string>
+    <string name="shopping_tip_title">我自己常用的小技巧</string>
+    <string name="shopping_tip_text">去购物前先创建小票，写上打算买的东西。然后在店里或回家后再填价格和重量。</string>
+    <string name="shopping_tip_dismiss">关闭提示</string>
 </resources>

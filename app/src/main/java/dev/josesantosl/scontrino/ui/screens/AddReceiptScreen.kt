@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -70,6 +71,12 @@ import dev.josesantosl.scontrino.ui.theme.CategoryIcons
 import dev.josesantosl.scontrino.ui.theme.displayName
 import dev.josesantosl.scontrino.ui.theme.displayColor
 import dev.josesantosl.scontrino.ui.theme.icon
+import dev.josesantosl.scontrino.ui.tutorial.ItemCardTarget
+import dev.josesantosl.scontrino.ui.tutorial.ItemSizeTarget
+import dev.josesantosl.scontrino.ui.tutorial.LocalTutorial
+import dev.josesantosl.scontrino.ui.tutorial.ReceiptStep
+import dev.josesantosl.scontrino.ui.tutorial.TutorialTarget
+import dev.josesantosl.scontrino.ui.tutorial.tutorialTarget
 import dev.josesantosl.scontrino.ui.viewmodel.AutoFilled
 import dev.josesantosl.scontrino.ui.viewmodel.CategoryMatcher
 import dev.josesantosl.scontrino.ui.viewmodel.PurchaseHistory
@@ -313,6 +320,41 @@ fun AddReceiptScreen(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
 
+    // Tutorial, first receipt: this screen moves it on, and its targets are marked below.
+    val tutorial = LocalTutorial.current
+    LaunchedEffect(Unit) {
+        if (!isEditMode) {
+            if (draft != null) tutorial?.onScanReviewOpened() else tutorial?.onNewReceiptOpened()
+        }
+    }
+    // Choosing between scanning and typing: no keyboard in the way of the two bubbles.
+    val tutorialStep = tutorial?.activeReceiptStep
+    LaunchedEffect(tutorialStep) {
+        if (tutorialStep == ReceiptStep.SCAN_OR_HAND) {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
+    }
+    // Item edit phase, shown on leaving the edited card: the keyboard goes away for it.
+    val itemCardLeft = tutorial?.itemCardLeft == true
+    LaunchedEffect(itemCardLeft) {
+        if (itemCardLeft) {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
+    }
+    // The store field had the focus: leaving it with a store typed moves the tutorial on.
+    var storeFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(storeName) { tutorial?.storeTyped = storeName.isNotBlank() }
+    // Fields of the cards changed by hand here (row, field): each counts once for the tutorial.
+    val editedFields = remember { mutableSetOf<Pair<Int, ItemField>>() }
+    DisposableEffect(Unit) {
+        onDispose { tutorial?.onReceiptScreenClosed() }
+    }
+    fun edited(index: Int, field: ItemField) {
+        if (editedFields.add(index to field)) tutorial?.onItemFieldEdited(index)
+    }
+
     // If a dialog stole the focus while the keyboard was closing, its animation gets cancelled
     // and Compose keeps the old keyboard height, so the screen opened next time looks squeezed
     // as if the keyboard were up. Asking for the current insets again on entry corrects it.
@@ -461,7 +503,10 @@ fun AddReceiptScreen(
                     if (receiptBitmap != null) {
                         // A thumbnail of the receipt's top: the same image the crops use,
                         // drawn small, so it costs no extra memory.
-                        IconButton(onClick = { showPhoto = true }) {
+                        IconButton(
+                            onClick = { showPhoto = true },
+                            modifier = Modifier.tutorialTarget(TutorialTarget.PHOTO_BUTTON),
+                        ) {
                             Image(
                                 bitmap = receiptBitmap,
                                 contentDescription = stringResource(R.string.scan_photo_show),
@@ -475,7 +520,10 @@ fun AddReceiptScreen(
                             )
                         }
                     } else if (onScan != null) {
-                        IconButton(onClick = { if (scanReplacesItems) showScanReplaceDialog = true else startScan?.invoke() }) {
+                        IconButton(
+                            onClick = { if (scanReplacesItems) showScanReplaceDialog = true else startScan?.invoke() },
+                            modifier = Modifier.tutorialTarget(TutorialTarget.SCAN_BUTTON),
+                        ) {
                             Icon(
                                 imageVector = Icons.Filled.DocumentScanner,
                                 contentDescription = stringResource(R.string.receipt_scan)
@@ -543,7 +591,9 @@ fun AddReceiptScreen(
                 ExposedDropdownMenuBox(
                     expanded = storeExpanded && filteredStoreSuggestions.isNotEmpty(),
                     onExpandedChange = { storeExpanded = it },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .tutorialTarget(TutorialTarget.STORE_FIELD)
                 ) {
                     OutlinedTextField(
                         value = storeName,
@@ -554,7 +604,13 @@ fun AddReceiptScreen(
                         label = { Text(stringResource(R.string.add_receipt_store)) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true),
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true)
+                            .onFocusChanged { state ->
+                                if (storeFocused && !state.isFocused && storeName.isNotBlank()) {
+                                    tutorial?.onStoreEntered()
+                                }
+                                storeFocused = state.isFocused
+                            },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = {
@@ -588,7 +644,8 @@ fun AddReceiptScreen(
                     // Picked with the dialog: skipped when moving to the next field.
                     modifier = Modifier
                         .fillMaxWidth()
-                        .focusProperties { canFocus = false },
+                        .focusProperties { canFocus = false }
+                        .tutorialTarget(TutorialTarget.DATE_FIELD),
                     readOnly = true,
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }) {
@@ -631,6 +688,14 @@ fun AddReceiptScreen(
                 val correction = draft?.itemCorrections?.getOrNull(index)?.takeIf { scanned != null }
                 ItemRow(
                     item = item,
+                    // Every card is known to the tutorial from the start (it points at the
+                    // first one, and later at whichever was edited).
+                    modifier = Modifier
+                        .then(if (index == 0) Modifier.tutorialTarget(TutorialTarget.FIRST_ITEM) else Modifier)
+                        .tutorialTarget(ItemCardTarget(index))
+                        // Done with this card (focus moved to another one, or none).
+                        .onFocusChanged { if (!it.hasFocus) tutorial?.onItemCardLeft(index) },
+                    sizeModifier = Modifier.tutorialTarget(ItemSizeTarget(index)),
                     receiptLines = if (receiptBitmap != null && lineCrops.isNotEmpty()) {
                         { ReceiptLines(receiptBitmap, lineCrops) }
                     } else null,
@@ -641,6 +706,7 @@ fun AddReceiptScreen(
                     categories = categories,
                     availableProducts = availableProducts,
                     onNameChange = { name ->
+                        edited(index, ItemField.NAME)
                         // Category from the alias group, else detected from the name or the alias
                         val alias = knownAlias(name)
                         val categoryId = categoryFor(name, alias, items[index].categoryId)
@@ -655,6 +721,7 @@ fun AddReceiptScreen(
                         }
                     },
                     onProductSelect = { selectedProduct ->
+                        edited(index, ItemField.NAME)
                         val updated = prefill(
                             index,
                             items[index].copy(
@@ -672,6 +739,7 @@ fun AddReceiptScreen(
                         }
                     },
                     onPriceChange = { price ->
+                        edited(index, ItemField.PRICE)
                         autoFilled[index] = (autoFilled[index] ?: AutoFilled()).copy(price = false)
                         val updated = items[index].copy(price = price)
                         items[index] = updated
@@ -680,6 +748,8 @@ fun AddReceiptScreen(
                         }
                     },
                     onWeightChange = { weight ->
+                        edited(index, ItemField.SIZE)
+                        tutorial?.onSizeExplained()
                         autoFilled[index] = (autoFilled[index] ?: AutoFilled()).copy(weight = false)
                         val updated = items[index].copy(weight = weight)
                         items[index] = updated
@@ -695,6 +765,7 @@ fun AddReceiptScreen(
                         }
                     },
                     onCategoryChange = { catId ->
+                        edited(index, ItemField.CATEGORY)
                         // The category of a product with alias is the alias's: the whole
                         // group changes, here and (when saved) everywhere.
                         val alias = items[index].alias?.takeIf { it.isNotBlank() }
@@ -705,7 +776,12 @@ fun AddReceiptScreen(
                             }
                         }
                     },
-                    onEditAlias = { if (items[index].name.isNotBlank()) aliasRowIndex = index }
+                    onEditAlias = {
+                        if (items[index].name.isNotBlank()) {
+                            tutorial?.onAliasExplained()
+                            aliasRowIndex = index
+                        }
+                    }
                 )
             }
             if (showTax) {
@@ -863,6 +939,9 @@ fun ItemRow(
     readName: String? = null,
     /** Price as read on the receipt, when the scan corrected it so the total adds up. */
     readPrice: String? = null,
+    modifier: Modifier = Modifier,
+    /** For the weight (or volume) field. */
+    sizeModifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
     val focusManager = LocalFocusManager.current
@@ -908,7 +987,7 @@ fun ItemRow(
     }
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .alpha(if (disabled) 0.5f else 1f)
             .pointerInput(Unit) {
@@ -1069,7 +1148,7 @@ fun ItemRow(
                     label = { Text(weightOrVolumeLabel) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-                    modifier = Modifier.weight(1f)
+                    modifier = sizeModifier.weight(1f)
                 )
                 
                 // Quantity Counter (+ / - buttons)
@@ -1113,6 +1192,9 @@ fun ItemRow(
  * for the first receipt of a store) keeps the typed one, which then learns its VAT number.
  */
 data class TypedHeader(val storeName: String, val dateMillis: Long?, val note: String)
+
+/** The fields of an item card the user can change (for the tutorial's item edit phase). */
+private enum class ItemField { NAME, PRICE, SIZE, CATEGORY }
 
 /** Price for the edit field: at least two decimals (5.70, not 5.7), more only if stored. */
 private fun priceText(price: Double): String {

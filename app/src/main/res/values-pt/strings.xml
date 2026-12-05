@@ -309,4 +309,24 @@
     <string name="alias_edit">Editar alias</string>
     <string name="alias_rename_title">Renomear alias</string>
     <string name="alias_rename_merge">Os seus produtos passarão para o alias “%1$s”.</string>
+
+    <!-- Tutorial (coach marks) -->
+    <string name="tutorial_skip">Pular</string>
+    <string name="tutorial_got_it">Entendi</string>
+    <string name="tutorial_new_receipt">Vamos começar pelo seu primeiro recibo. Toque aqui para criar um novo recibo.</string>
+    <string name="tutorial_store_date">Escreva o nome da loja.</string>
+    <string name="tutorial_next">Seguinte</string>
+    <string name="tutorial_scan">Tem o recibo em papel? Escaneie e o app vai ler os produtos para você.</string>
+    <string name="tutorial_continue_by_hand">Continuar à mão</string>
+    <string name="tutorial_items">Cada cartão é um produto: corrija-o, adicione ou remova os que quiser.</string>
+    <string name="tutorial_photo">Aqui está a foto do recibo, para comparar se algo não bater.</string>
+    <string name="tutorial_alias">Mantenha o cartão pressionado: um alias une o produto entre supermercados.</string>
+    <string name="tutorial_size">Preencha o peso ou o volume para comparar melhor os preços.</string>
+    <string name="tutorial_wallet_tab">Guarde aqui os cartões de fidelidade dos seus supermercados.</string>
+    <string name="tutorial_add_card">Toque aqui para adicionar o seu primeiro cartão.</string>
+    <string name="tutorial_price_comparison">Você já comprou %1$s em duas lojas. Toque aqui para ver onde sai mais barato.</string>
+    <string name="settings_replay_tutorial">Ver o tutorial de novo</string>
+    <string name="shopping_tip_title">Um truque que eu uso</string>
+    <string name="shopping_tip_text">Crie o recibo antes de ir às compras, com o que pensa levar. Depois preencha preços e pesos na loja ou ao voltar para casa.</string>
+    <string name="shopping_tip_dismiss">Fechar dica</string>
 </resources>

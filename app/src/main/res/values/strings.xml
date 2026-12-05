@@ -308,4 +308,24 @@
     <string name="alias_edit">Edit alias</string>
     <string name="alias_rename_title">Rename alias</string>
     <string name="alias_rename_merge">Its products will join the alias “%1$s”.</string>
+
+    <!-- Tutorial (coach marks) -->
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_got_it">Got it</string>
+    <string name="tutorial_new_receipt">Let\'s start with your first receipt. Tap here to create a new receipt.</string>
+    <string name="tutorial_store_date">Type the store\'s name.</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_scan">Do you have the paper receipt? Scan it and the app will read the products for you.</string>
+    <string name="tutorial_continue_by_hand">Continue by hand</string>
+    <string name="tutorial_items">Each card is a product: fix it, add or remove as many as you like.</string>
+    <string name="tutorial_photo">Here\'s the photo of the receipt, to compare if something doesn\'t add up.</string>
+    <string name="tutorial_alias">Long-press the card: an alias links the product across supermarkets.</string>
+    <string name="tutorial_size">Fill in the weight or volume to compare prices better.</string>
+    <string name="tutorial_wallet_tab">Keep your supermarket loyalty cards here.</string>
+    <string name="tutorial_add_card">Tap here to add your first card.</string>
+    <string name="tutorial_price_comparison">You\'ve bought %1$s in two stores. Tap here to see where it\'s cheaper.</string>
+    <string name="settings_replay_tutorial">Show the tutorial again</string>
+    <string name="shopping_tip_title">A trick I use</string>
+    <string name="shopping_tip_text">Create the receipt before going shopping, with what you plan to buy. Then fill in prices and weights at the store or back home.</string>
+    <string name="shopping_tip_dismiss">Close tip</string>
 </resources>

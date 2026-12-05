@@ -300,4 +300,24 @@
     <string name="alias_edit">Editar alias</string>
     <string name="alias_rename_title">Renombrar alias</string>
     <string name="alias_rename_merge">Sus productos se unirán al alias «%1$s».</string>
+
+    <!-- Tutorial (coach marks) -->
+    <string name="tutorial_skip">Saltar</string>
+    <string name="tutorial_got_it">Entendido</string>
+    <string name="tutorial_new_receipt">Empecemos con tu primer ticket. Toca aquí para crear un nuevo ticket.</string>
+    <string name="tutorial_store_date">Escribe el nombre de la tienda.</string>
+    <string name="tutorial_next">Siguiente</string>
+    <string name="tutorial_scan">¿Tienes el ticket en papel? Escanéalo y la app leerá los productos por ti.</string>
+    <string name="tutorial_continue_by_hand">Seguir a mano</string>
+    <string name="tutorial_items">Cada tarjeta es un producto: corrígela, añade o quita las que quieras.</string>
+    <string name="tutorial_photo">Aquí tienes la foto del ticket, para comparar si algo no cuadra.</string>
+    <string name="tutorial_alias">Mantén pulsada la tarjeta: un alias une el producto entre supermercados.</string>
+    <string name="tutorial_size">Rellena el peso o el volumen para comparar mejor los precios.</string>
+    <string name="tutorial_wallet_tab">Guarda aquí las tarjetas de fidelización de tus supermercados.</string>
+    <string name="tutorial_add_card">Toca aquí para añadir tu primera tarjeta.</string>
+    <string name="tutorial_price_comparison">Ya compraste %1$s en dos tiendas. Toca aquí para ver dónde sale más barato.</string>
+    <string name="settings_replay_tutorial">Ver tutorial de nuevo</string>
+    <string name="shopping_tip_title">Un truco que uso yo</string>
+    <string name="shopping_tip_text">Crea el ticket antes de ir a comprar, con lo que piensas llevar. Luego rellena precios y pesos en la tienda o al volver a casa.</string>
+    <string name="shopping_tip_dismiss">Cerrar consejo</string>
 </resources>

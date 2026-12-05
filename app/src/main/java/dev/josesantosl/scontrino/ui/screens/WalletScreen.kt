@@ -53,6 +53,9 @@ import dev.josesantosl.scontrino.ui.components.hueColors
 import androidx.compose.ui.graphics.Brush
 import dev.josesantosl.scontrino.ui.components.LaunchableApp
 import dev.josesantosl.scontrino.ui.components.PaymentApps
+import dev.josesantosl.scontrino.ui.tutorial.LocalTutorial
+import dev.josesantosl.scontrino.ui.tutorial.TutorialTarget
+import dev.josesantosl.scontrino.ui.tutorial.tutorialTarget
 import dev.josesantosl.scontrino.ui.viewmodel.WalletEntry
 import dev.josesantosl.scontrino.ui.viewmodel.WalletViewModel
 import sh.calvin.reorderable.ReorderableItem
@@ -126,6 +129,7 @@ fun generateBarcode(content: String, width: Int = 600, height: Int = 300): Bitma
 fun WalletScreen(viewModel: WalletViewModel) {
     var selectedCard by remember { mutableStateOf<LoyaltyCardWithStore?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
+    val tutorial = LocalTutorial.current
     var cardToDelete by remember { mutableStateOf<LoyaltyCardWithStore?>(null) }
     var editingCard by remember { mutableStateOf<LoyaltyCardWithStore?>(null) }
     var confirmRemovePaymentApp by remember { mutableStateOf(false) }
@@ -361,7 +365,13 @@ fun WalletScreen(viewModel: WalletViewModel) {
             }
             if (!reordering) {
                 item(key = "add-card") {
-                    AddCardButton(onClick = { showAddDialog = true })
+                    AddCardButton(
+                        onClick = {
+                            tutorial?.onAddCardOpened()
+                            showAddDialog = true
+                        },
+                        modifier = Modifier.tutorialTarget(TutorialTarget.ADD_CARD_BUTTON),
+                    )
                 }
             }
         }
@@ -942,9 +952,9 @@ private fun EditPaymentAppCardDialog(
 }
 
 @Composable
-fun AddCardButton(onClick: () -> Unit) {
+fun AddCardButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
