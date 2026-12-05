@@ -14,13 +14,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Calendar
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /**
  * A scan's original photo, byte for byte (EXIF orientation included), and its OCR JSON,
- * written to a temp folder so testers can send both: the photo feeds the photo regression
- * test (which runs the whole pipeline, preprocessing included), the JSON the parser fixtures. Tester tools only (BuildConfig.TESTER_TOOLS),
- * through the app's FileProvider (main manifest). Nothing else is kept: each folder ([LAB], [SCAN]) is
- * overwritten on every write and deleted when its screen is left.
+ * packed in one zip in a temp folder so testers can send both: the photo feeds the photo
+ * regression test (which runs the whole pipeline, preprocessing included), the JSON the
+ * parser fixtures. A zip because messaging apps (WhatsApp) recompress photos, even "HD",
+ * but send a zip as a document, untouched.
+ *
+ * Tester tools only (BuildConfig.TESTER_TOOLS), through the app's FileProvider (main
+ * manifest). Nothing else is kept: each folder ([LAB], [SCAN]) is overwritten on every
+ * write and deleted when its screen is left.
  */
 object OcrShareFiles {
     /** Must match res/xml/share_paths.xml. */
@@ -43,12 +49,18 @@ object OcrShareFiles {
     ): List<File> = withContext(Dispatchers.IO) {
         val baseName = OcrShareName.of(storeName(context, parsed), parsed?.date, today())
         val dir = dir(context, folder).apply { deleteRecursively(); mkdirs() }
-        val image = File(dir, "$baseName.${extension(context, photo)}")
+        val zip = File(dir, "$baseName.zip")
         val input = context.contentResolver.openInputStream(photo)
             ?: throw IllegalStateException("Can't open $photo")
-        input.use { source -> image.outputStream().use { source.copyTo(it) } }
-        val text = File(dir, "$baseName.json").apply { writeText(json) }
-        listOf(image, text)
+        ZipOutputStream(zip.outputStream().buffered()).use { out ->
+            out.putNextEntry(ZipEntry("$baseName.${extension(context, photo)}"))
+            input.use { it.copyTo(out) }
+            out.closeEntry()
+            out.putNextEntry(ZipEntry("$baseName.json"))
+            out.write(json.toByteArray())
+            out.closeEntry()
+        }
+        listOf(zip)
     }
 
     /** "png" for PNG photos (screenshots), else "jpg": what cameras and galleries give. */
@@ -62,15 +74,14 @@ object OcrShareFiles {
         dir(context, folder).deleteRecursively()
     }
 
-    /** Opens the share sheet with [files]. */
+    /** Opens the share sheet with the zip written by [write]. */
     fun share(context: Context, files: List<File>) {
-        val authority = "${context.packageName}.fileprovider"
-        val uris = files.map { FileProvider.getUriForFile(context, authority, it) }
-        val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = "*/*"
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", files.single())
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "application/zip"
+            putExtra(Intent.EXTRA_STREAM, uri)
             // The ClipData carries the read grant through the chooser to the target app.
-            clipData = ClipData.newRawUri(null, uris.first()).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
+            clipData = ClipData.newRawUri(null, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(send, null))

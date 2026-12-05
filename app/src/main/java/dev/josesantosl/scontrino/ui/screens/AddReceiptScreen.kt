@@ -664,6 +664,15 @@ fun AddReceiptScreen(
                     }
                 }
             }
+            // Tester tools, scan review only: near the top, so it is seen before saving.
+            if (onShareScan != null) {
+                item {
+                    OutlinedButton(onClick = onShareScan, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Science, contentDescription = null)
+                        Text(stringResource(R.string.ocr_share), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
             item {
                 Text(
                     text = stringResource(R.string.add_receipt_items),
@@ -792,14 +801,6 @@ fun AddReceiptScreen(
                         // Rates applied to the items, when the field says something else.
                         expectedTax = computedTax?.takeIf { taxTyped && kotlin.math.abs(it - tax) >= 0.005 },
                     )
-                }
-            }
-            if (onShareScan != null) {
-                item {
-                    OutlinedButton(onClick = onShareScan, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.Science, contentDescription = null)
-                        Text(stringResource(R.string.ocr_share), modifier = Modifier.padding(start = 8.dp))
-                    }
                 }
             }
             item {
