@@ -320,6 +320,7 @@
     <string name="tutorial_scan">Do you have the paper receipt? Scan it and the app will read the products for you.</string>
     <string name="tutorial_continue_by_hand">Continue by hand</string>
     <string name="tutorial_items">Each card is a product: fix it, add or remove as many as you like.</string>
+    <string name="tutorial_share">As a beta tester, it really helps me if you share the results with this button.</string>
     <string name="tutorial_photo">Here\'s the photo of the receipt, to compare if something doesn\'t add up.</string>
     <string name="tutorial_alias">Long-press the card: an alias links the product across supermarkets.</string>
     <string name="tutorial_size">Fill in the weight or volume to compare prices better.</string>

@@ -39,6 +39,8 @@ enum class ReceiptStep {
     ITEMS,
     /** After a scan: the photo button. */
     PHOTO,
+    /** After a scan, tester builds: the button that shares the scan results. */
+    SHARE,
 }
 
 /** Steps of [TutorialPhase.ITEM_EDIT], in order. */
@@ -76,6 +78,7 @@ enum class TutorialTarget : TutorialKey {
     SCAN_BUTTON,
     FIRST_ITEM,
     PHOTO_BUTTON,
+    SHARE_BUTTON,
     COMPARE_CARD,
 }
 
@@ -200,13 +203,25 @@ class TutorialController(private val settings: SettingsRepository) {
         }
     }
 
-    /** "Got it" on the items (and then on the photo, after a scan). */
+    /**
+     * "Got it" on the items (and then on the photo and, in tester builds, on the share
+     * button, after a scan).
+     */
     fun onItemsExplained() {
         when (activeReceiptStep) {
             ReceiptStep.ITEMS -> if (scanned) receiptStep = ReceiptStep.PHOTO else finish(TutorialPhase.RECEIPT)
-            ReceiptStep.PHOTO -> finish(TutorialPhase.RECEIPT)
+            // The share button only exists in tester builds.
+            ReceiptStep.PHOTO ->
+                if (TutorialTarget.SHARE_BUTTON in targets) receiptStep = ReceiptStep.SHARE
+                else finish(TutorialPhase.RECEIPT)
+            ReceiptStep.SHARE -> finish(TutorialPhase.RECEIPT)
             else -> Unit
         }
+    }
+
+    /** The scan results were shared (tester builds): no need to point at the button. */
+    fun onScanShared() {
+        if (activeReceiptStep == ReceiptStep.SHARE) finish(TutorialPhase.RECEIPT)
     }
 
     /**

@@ -677,6 +677,8 @@ One straight path, always starting by hand:
    bar). The typed store and date survive the scan.
 4. Item cards: fix mistakes, add or remove products, change category, price or
    name. After a scan, also point at the photo button. Skippable.
+5. Tester builds, after a scan: point at the share button, asking beta testers to
+   share the results.
 ** DONE Keep the typed store and date when scanning
 CLOSED: [2026-12-04 Fri]
 A scan started from a new receipt keeps the store, date and note already typed:

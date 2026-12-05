@@ -312,6 +312,7 @@
     <string name="tutorial_scan">Hai lo scontrino di carta? Scansionalo e l\'app leggerà i prodotti per te.</string>
     <string name="tutorial_continue_by_hand">Continua a mano</string>
     <string name="tutorial_items">Ogni scheda è un prodotto: correggila, aggiungi o togli quelle che vuoi.</string>
+    <string name="tutorial_share">Come beta tester, mi aiuti molto se condividi i risultati con questo pulsante.</string>
     <string name="tutorial_photo">Ecco la foto dello scontrino, per confrontare se qualcosa non torna.</string>
     <string name="tutorial_alias">Tieni premuta la scheda: un alias unisce il prodotto tra supermercati.</string>
     <string name="tutorial_size">Inserisci il peso o il volume per confrontare meglio i prezzi.</string>

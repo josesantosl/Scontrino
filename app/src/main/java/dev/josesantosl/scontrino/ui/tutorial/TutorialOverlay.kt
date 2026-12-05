@@ -207,6 +207,16 @@ private fun receiptSpotlights(controller: TutorialController): List<Spotlight> {
                 onSkip = skip,
             )
         )
+        // Tester builds: a tap on the button shares and ends the phase too.
+        ReceiptStep.SHARE -> listOf(
+            Spotlight(
+                listOf(TutorialTarget.SHARE_BUTTON),
+                text = stringResource(R.string.tutorial_share),
+                action = gotIt,
+                onAction = controller::onItemsExplained,
+                onSkip = skip,
+            )
+        )
     }
 }
 

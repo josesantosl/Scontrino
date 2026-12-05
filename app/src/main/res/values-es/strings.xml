@@ -312,6 +312,7 @@
     <string name="tutorial_scan">¿Tienes el ticket en papel? Escanéalo y la app leerá los productos por ti.</string>
     <string name="tutorial_continue_by_hand">Seguir a mano</string>
     <string name="tutorial_items">Cada tarjeta es un producto: corrígela, añade o quita las que quieras.</string>
+    <string name="tutorial_share">Como beta tester, me ayudas mucho si compartes los resultados con este botón.</string>
     <string name="tutorial_photo">Aquí tienes la foto del ticket, para comparar si algo no cuadra.</string>
     <string name="tutorial_alias">Mantén pulsada la tarjeta: un alias une el producto entre supermercados.</string>
     <string name="tutorial_size">Rellena el peso o el volumen para comparar mejor los precios.</string>

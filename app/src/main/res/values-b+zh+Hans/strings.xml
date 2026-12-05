@@ -319,6 +319,7 @@
     <string name="tutorial_scan">有纸质小票吗？扫描它，应用会帮你读取商品。</string>
     <string name="tutorial_continue_by_hand">继续手动输入</string>
     <string name="tutorial_items">每张卡片是一件商品：可以修改，也可以随意添加或删除。</string>
+    <string name="tutorial_share">作为测试用户，用这个按钮分享识别结果对我帮助很大。</string>
     <string name="tutorial_photo">这是小票的照片，如有不对可以对照。</string>
     <string name="tutorial_alias">长按卡片：别名能把不同超市的同一商品关联起来。</string>
     <string name="tutorial_size">填写重量或容量，比较价格更准确。</string>

@@ -321,6 +321,7 @@
     <string name="tutorial_scan">Tem o recibo em papel? Escaneie e o app vai ler os produtos para você.</string>
     <string name="tutorial_continue_by_hand">Continuar à mão</string>
     <string name="tutorial_items">Cada cartão é um produto: corrija-o, adicione ou remova os que quiser.</string>
+    <string name="tutorial_share">Como beta tester, você me ajuda muito se compartilhar os resultados com este botão.</string>
     <string name="tutorial_photo">Aqui está a foto do recibo, para comparar se algo não bater.</string>
     <string name="tutorial_alias">Mantenha o cartão pressionado: um alias une o produto entre supermercados.</string>
     <string name="tutorial_size">Preencha o peso ou o volume para comparar melhor os preços.</string>

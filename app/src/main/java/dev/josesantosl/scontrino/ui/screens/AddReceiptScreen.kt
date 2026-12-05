@@ -667,7 +667,20 @@ fun AddReceiptScreen(
             // Tester tools, scan review only: near the top, so it is seen before saving.
             if (onShareScan != null) {
                 item {
-                    OutlinedButton(onClick = onShareScan, modifier = Modifier.fillMaxWidth()) {
+                    // Filled with the item cards' colour, so it stands out from the fields.
+                    FilledTonalButton(
+                        onClick = {
+                            tutorial?.onScanShared()
+                            onShareScan()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .tutorialTarget(TutorialTarget.SHARE_BUTTON),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    ) {
                         Icon(Icons.Filled.Science, contentDescription = null)
                         Text(stringResource(R.string.ocr_share), modifier = Modifier.padding(start = 8.dp))
                     }

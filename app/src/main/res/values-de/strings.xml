@@ -311,6 +311,7 @@
     <string name="tutorial_scan">Hast du den Kassenbon auf Papier? Scanne ihn und die App liest die Produkte für dich.</string>
     <string name="tutorial_continue_by_hand">Von Hand weiter</string>
     <string name="tutorial_items">Jede Karte ist ein Produkt: korrigiere sie, füge Karten hinzu oder entferne sie, wie du willst.</string>
+    <string name="tutorial_share">Als Betatester hilfst du mir sehr, wenn du die Ergebnisse mit diesem Button teilst.</string>
     <string name="tutorial_photo">Hier ist das Foto des Kassenbons, zum Vergleichen, falls etwas nicht stimmt.</string>
     <string name="tutorial_alias">Halte die Karte gedrückt: Ein Alias verbindet das Produkt über Supermärkte hinweg.</string>
     <string name="tutorial_size">Gib Gewicht oder Volumen an, um Preise besser zu vergleichen.</string>
