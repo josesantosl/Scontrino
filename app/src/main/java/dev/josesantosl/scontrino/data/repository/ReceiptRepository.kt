@@ -23,6 +23,8 @@ class ReceiptRepository(
 
     suspend fun count() = receiptDao.count()
 
+    suspend fun firstDate() = receiptDao.firstDate()
+
     suspend fun setCurrencyForAll(currency: String) = receiptDao.setCurrencyForAll(currency)
 
     //suspend fun getById(id: Int) = receiptDao.getById(id)

@@ -11,6 +11,8 @@
     <string name="stats_period_this_month">Este mês</string>
     <string name="stats_period_three_months">3 meses</string>
     <string name="stats_period_this_year">Ano</string>
+    <string name="stats_period_previous">Período anterior</string>
+    <string name="stats_period_next">Próximo período</string>
     <string name="stats_total_spending">Gasto total</string>
     <string name="stats_card_expand">Expandir</string>
     <string name="stats_card_collapse">Recolher</string>

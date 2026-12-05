@@ -7,6 +7,8 @@
     <string name="stats_period_this_month">Questo mese</string>
     <string name="stats_period_three_months">3 mesi</string>
     <string name="stats_period_this_year">Anno</string>
+    <string name="stats_period_previous">Periodo precedente</string>
+    <string name="stats_period_next">Periodo successivo</string>
     <string name="stats_total_spending">Spesa totale</string>
     <string name="stats_card_expand">Espandi</string>
     <string name="stats_card_collapse">Comprimi</string>

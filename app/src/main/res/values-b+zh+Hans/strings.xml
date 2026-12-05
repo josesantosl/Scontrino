@@ -11,6 +11,8 @@
     <string name="stats_period_this_month">本月</string>
     <string name="stats_period_three_months">3 个月</string>
     <string name="stats_period_this_year">今年</string>
+    <string name="stats_period_previous">上一期</string>
+    <string name="stats_period_next">下一期</string>
     <string name="stats_total_spending">总支出</string>
     <string name="stats_card_expand">展开</string>
     <string name="stats_card_collapse">收起</string>

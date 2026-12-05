@@ -87,6 +87,15 @@ class SettingsRepository private constructor(context: Context) {
         _collapsedStatsCards.value = updated
     }
 
+    private val _statsChangeAsAmount = MutableStateFlow(prefs.getBoolean(KEY_STATS_CHANGE_AS_AMOUNT, false))
+    /** Total spending card: change against the previous period as money instead of a percentage. */
+    val statsChangeAsAmount: StateFlow<Boolean> = _statsChangeAsAmount.asStateFlow()
+
+    fun setStatsChangeAsAmount(asAmount: Boolean) {
+        prefs.edit { putBoolean(KEY_STATS_CHANGE_AS_AMOUNT, asAmount) }
+        _statsChangeAsAmount.value = asAmount
+    }
+
     fun setLanguage(tag: String) {
         prefs.edit { putString(KEY_LANGUAGE, tag) }
         _language.value = tag
@@ -199,6 +208,7 @@ class SettingsRepository private constructor(context: Context) {
         private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_START_SCREEN = "start_screen"
         private const val KEY_COLLAPSED_STATS_CARDS = "collapsed_stats_cards"
+        private const val KEY_STATS_CHANGE_AS_AMOUNT = "stats_change_as_amount"
         private const val KEY_RECEIPT_LANGUAGES = "receipt_languages"
         private const val KEY_PAYMENT_APP = "payment_app"
         private const val KEY_PAYMENT_APP_NAME = "payment_app_name"

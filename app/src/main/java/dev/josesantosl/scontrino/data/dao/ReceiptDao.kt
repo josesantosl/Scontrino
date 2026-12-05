@@ -23,6 +23,10 @@ interface ReceiptDao {
     @Query("SELECT COUNT(*) FROM Receipt")
     suspend fun count(): Int
 
+    /** Date of the oldest receipt, or null if there are none. */
+    @Query("SELECT MIN(date) FROM Receipt")
+    suspend fun firstDate(): Long?
+
     /** See Receipt.uid: what an imported backup is checked against. */
     @Query("SELECT uid FROM Receipt")
     suspend fun getAllUids(): List<String>

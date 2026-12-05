@@ -10,10 +10,10 @@ import dev.josesantosl.scontrino.data.repository.ItemRepository
 import dev.josesantosl.scontrino.data.repository.ReceiptRepository
 import dev.josesantosl.scontrino.data.settings.SettingsRepository
 import dev.josesantosl.scontrino.ui.components.Dates
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 enum class TimePeriod {
     THIS_MONTH,
@@ -41,6 +41,13 @@ data class DailySpendingPoint(
 
 data class StatsState(
     val selectedPeriod: TimePeriod = TimePeriod.THIS_MONTH,
+    /** 0 = the period holding today, -1 = the one before... (see StatsPeriods). */
+    val periodOffset: Int = 0,
+    /** First and last day (UTC midnight) of the period shown, for its name. */
+    val periodStart: Long = 0L,
+    val periodEnd: Long = 0L,
+    /** False on the period of the first receipt (or with no receipts). */
+    val canGoBack: Boolean = false,
     val topMode: TopMode = TopMode.BY_PRODUCT,
     val totalSpent: Double = 0.0,
     val totalPreviousPeriodSpent: Double = 0.0,
@@ -50,6 +57,8 @@ data class StatsState(
     val topProducts: List<TopProductSpending> = emptyList(),
     val topCategories: List<TopCategorySpending> = emptyList(),
     val isLoading: Boolean = false,
+    /** True once something was loaded: later reloads keep showing it instead of a spinner. */
+    val isLoaded: Boolean = false,
     val totalThisMonth: Double = 0.0,
     val totalLastMonth: Double = 0.0
 )
@@ -69,26 +78,65 @@ class StatsViewModel(
     fun toggleCard(card: StatsCard) =
         settingsRepository.setStatsCardCollapsed(card.name, card.name !in collapsedCards.value)
 
+    /** Change against the previous period shown as money (true) or as a percentage. */
+    val changeAsAmount: StateFlow<Boolean> = settingsRepository.statsChangeAsAmount
+
+    fun toggleChangeAsAmount() = settingsRepository.setStatsChangeAsAmount(!changeAsAmount.value)
+
+    private var loadJob: Job? = null
+
     init {
         loadStats(TimePeriod.THIS_MONTH)
     }
 
+    /** Switching between month / three months / year goes back to the current period. */
     fun selectPeriod(period: TimePeriod) {
         if (_stats.value.selectedPeriod != period) {
-            loadStats(period)
+            loadStats(period, offset = 0)
         }
+    }
+
+    fun showPreviousPeriod() {
+        val state = _stats.value
+        if (state.canGoBack) loadStats(offset = state.periodOffset - 1)
+    }
+
+    fun showNextPeriod() {
+        val state = _stats.value
+        if (state.periodOffset < 0) loadStats(offset = state.periodOffset + 1)
     }
 
     fun selectTopMode(mode: TopMode) {
         _stats.value = _stats.value.copy(topMode = mode)
     }
 
-    fun loadStats(period: TimePeriod = _stats.value.selectedPeriod) {
-        viewModelScope.launch {
-            _stats.value = _stats.value.copy(selectedPeriod = period, isLoading = true)
+    fun loadStats(
+        period: TimePeriod = _stats.value.selectedPeriod,
+        offset: Int = _stats.value.periodOffset,
+    ) {
+        // Quick swipes: only the last period asked for may land in the state.
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            val (todayMonth, todayStart) = StatsPeriods.today()
+            val firstOffset = receiptRepository.firstDate()
+                ?.let { StatsPeriods.offsetOf(period, it, todayMonth) }
+                ?.coerceAtMost(0)
+                ?: 0
+            // Receipts may have been deleted since: never stay before the first one.
+            val shownOffset = offset.coerceIn(firstOffset, 0)
+            val (start, end) = StatsPeriods.range(period, shownOffset, todayMonth)
 
-            val (start, end) = getPeriodRange(period)
-            val (prevStart, prevEnd) = getPreviousPeriodRange(period)
+            // The period's name changes at once; the figures follow when loaded.
+            _stats.value = _stats.value.copy(
+                selectedPeriod = period,
+                periodOffset = shownOffset,
+                periodStart = start,
+                periodEnd = end,
+                canGoBack = shownOffset > firstOffset,
+                isLoading = true
+            )
+
+            val (prevStart, prevEnd) = StatsPeriods.previousRange(period, shownOffset, todayMonth, todayStart)
 
             val currentTotal = receiptRepository.getTotalSpentInRange(start, end) ?: 0.0
             val prevTotal = receiptRepository.getTotalSpentInRange(prevStart, prevEnd) ?: 0.0
@@ -106,6 +154,10 @@ class StatsViewModel(
 
             _stats.value = StatsState(
                 selectedPeriod = period,
+                periodOffset = shownOffset,
+                periodStart = start,
+                periodEnd = end,
+                canGoBack = shownOffset > firstOffset,
                 topMode = _stats.value.topMode,
                 totalSpent = currentTotal,
                 totalPreviousPeriodSpent = prevTotal,
@@ -115,52 +167,11 @@ class StatsViewModel(
                 topProducts = topProducts,
                 topCategories = topCategories,
                 isLoading = false,
+                isLoaded = true,
                 totalThisMonth = currentTotal,
                 totalLastMonth = prevTotal
             )
         }
-    }
-
-    private fun getPeriodRange(period: TimePeriod): Pair<Long, Long> {
-        val cal = Calendar.getInstance()
-        val end = cal.timeInMillis
-
-        val start = when (period) {
-            TimePeriod.THIS_MONTH -> {
-                cal.set(Calendar.DAY_OF_MONTH, 1)
-                cal.set(Calendar.HOUR_OF_DAY, 0)
-                cal.set(Calendar.MINUTE, 0)
-                cal.set(Calendar.SECOND, 0)
-                cal.set(Calendar.MILLISECOND, 0)
-                cal.timeInMillis
-            }
-            TimePeriod.THREE_MONTHS -> {
-                cal.add(Calendar.MONTH, -2)
-                cal.set(Calendar.DAY_OF_MONTH, 1)
-                cal.set(Calendar.HOUR_OF_DAY, 0)
-                cal.set(Calendar.MINUTE, 0)
-                cal.set(Calendar.SECOND, 0)
-                cal.set(Calendar.MILLISECOND, 0)
-                cal.timeInMillis
-            }
-            TimePeriod.THIS_YEAR -> {
-                cal.set(Calendar.DAY_OF_YEAR, 1)
-                cal.set(Calendar.HOUR_OF_DAY, 0)
-                cal.set(Calendar.MINUTE, 0)
-                cal.set(Calendar.SECOND, 0)
-                cal.set(Calendar.MILLISECOND, 0)
-                cal.timeInMillis
-            }
-        }
-        return Pair(start, end)
-    }
-
-    private fun getPreviousPeriodRange(period: TimePeriod): Pair<Long, Long> {
-        val (startCurrent, endCurrent) = getPeriodRange(period)
-        val duration = endCurrent - startCurrent
-        val prevEnd = startCurrent - 1
-        val prevStart = prevEnd - duration
-        return Pair(prevStart, prevEnd)
     }
 
     private fun aggregateSpendingPoints(receipts: List<Receipt>, period: TimePeriod): List<DailySpendingPoint> {

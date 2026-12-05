@@ -1,6 +1,15 @@
 package dev.josesantosl.scontrino.ui.screens
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import dev.josesantosl.scontrino.ui.components.Dates
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -41,6 +50,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.josesantosl.scontrino.R
 import dev.josesantosl.scontrino.data.model.StoreSpending
@@ -95,6 +105,7 @@ private fun StatsContent(
 ) {
     val state by viewModel.stats.collectAsState()
     val collapsed by viewModel.collapsedCards.collectAsState()
+    val changeAsAmount by viewModel.changeAsAmount.collectAsState()
     fun isCollapsed(card: StatsCard) = card.name in collapsed
 
     // Tutorial: once a product was bought in two stores, point at the comparison card.
@@ -137,7 +148,7 @@ private fun StatsContent(
                 onPeriodSelected = { viewModel.selectPeriod(it) }
             )
 
-            if (state.isLoading) {
+            if (!state.isLoaded) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -150,7 +161,16 @@ private fun StatsContent(
                 // Card Gasto Total
                 TotalSpendingCard(
                     total = state.totalSpent,
+                    previousTotal = state.totalPreviousPeriodSpent,
                     percentageChange = state.percentageChange,
+                    changeAsAmount = changeAsAmount,
+                    onToggleChangeAsAmount = viewModel::toggleChangeAsAmount,
+                    periodName = periodName(state.selectedPeriod, state.periodStart, state.periodEnd),
+                    canGoBack = state.canGoBack,
+                    canGoForward = state.periodOffset < 0,
+                    isLoading = state.isLoading,
+                    onPrevious = viewModel::showPreviousPeriod,
+                    onNext = viewModel::showNextPeriod,
                     collapsed = isCollapsed(StatsCard.TOTAL),
                     onToggle = { viewModel.toggleCard(StatsCard.TOTAL) }
                 )
@@ -281,9 +301,12 @@ private fun CollapsibleCard(
     icon: ImageVector?,
     collapsed: Boolean,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconTint: Color = MaterialTheme.colorScheme.primary,
+    /** Shown in the title row, before the collapse arrow, even when collapsed. */
+    trailing: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val arrowRotation by animateFloatAsState(
@@ -292,7 +315,7 @@ private fun CollapsibleCard(
     )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = contentColor)
     ) {
         Column(
@@ -316,8 +339,21 @@ private fun CollapsibleCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    // With a trailing part the title only takes what it needs.
+                    modifier = if (trailing == null) Modifier.weight(1f) else Modifier
                 )
+                if (trailing != null) {
+                    // Right after the title, in the room left before the collapse arrow.
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        trailing()
+                    }
+                }
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
                     contentDescription = stringResource(
@@ -337,13 +373,93 @@ private fun CollapsibleCard(
     }
 }
 
+/**
+ * Short name of the period shown, for the card's title row: "December", "Oct – Dec",
+ * "2026"; with the year only when it isn't the current one ("Dec 2025", "Oct – Dec 2025").
+ */
+private fun periodName(period: TimePeriod, start: Long, end: Long): String {
+    val thisYear = Dates.year(end) == Dates.year(System.currentTimeMillis())
+    return when (period) {
+        TimePeriod.THIS_MONTH -> if (thisYear) Dates.monthName(start) else Dates.shortMonthYear(start)
+        TimePeriod.THREE_MONTHS -> Dates.monthRange(start, end, withYear = !thisYear)
+        TimePeriod.THIS_YEAR -> Dates.year(start)
+    }
+}
+
+/** Room for the period's name, enough for "Settembre" or "Oct – Dec". */
+private val PeriodNameMinWidth = 88.dp
+
+/** How far the card has to be dragged to change period. */
+private val PeriodSwipeThreshold = 72.dp
+
+/**
+ * Total of the period shown. Swiping the card (or its ‹ › arrows) moves to the previous or
+ * next period; the rest of the screen follows. Swiping towards the reading direction's end
+ * (right in LTR) goes back in time, like turning pages back.
+ */
 @Composable
 fun TotalSpendingCard(
     total: Double,
+    previousTotal: Double,
     percentageChange: Double?,
+    changeAsAmount: Boolean,
+    onToggleChangeAsAmount: () -> Unit,
+    periodName: String,
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    isLoading: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     collapsed: Boolean,
     onToggle: () -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
+    val drag = remember { Animatable(0f) }
+    val density = LocalDensity.current
+    val threshold = with(density) { PeriodSwipeThreshold.toPx() }
+    val entryDistance = with(density) { 48.dp.toPx() }
+    // Positive = towards the past, whatever the layout direction.
+    val pastSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+
+    val currentCanGoBack by rememberUpdatedState(canGoBack)
+    val currentCanGoForward by rememberUpdatedState(canGoForward)
+    val currentOnPrevious by rememberUpdatedState(onPrevious)
+    val currentOnNext by rememberUpdatedState(onNext)
+
+    /** Changes period; the new one slides in from the side it comes from. */
+    fun go(toPast: Boolean) {
+        if (toPast) currentOnPrevious() else currentOnNext()
+        scope.launch {
+            drag.snapTo((if (toPast) -entryDistance else entryDistance) * pastSign)
+            drag.animateTo(0f)
+        }
+    }
+
+    val swipe = Modifier.pointerInput(Unit) {
+        detectHorizontalDragGestures(
+            onDragEnd = {
+                val towardsPast = drag.value * pastSign
+                when {
+                    towardsPast > threshold && currentCanGoBack -> go(toPast = true)
+                    towardsPast < -threshold && currentCanGoForward -> go(toPast = false)
+                    else -> scope.launch { drag.animateTo(0f) }
+                }
+            },
+            onDragCancel = { scope.launch { drag.animateTo(0f) } }
+        ) { change, amount ->
+            change.consume()
+            val next = drag.value + amount
+            val towardsPast = next * pastSign
+            // Resist where there is nothing more to see, so the edge is felt.
+            val blocked = (towardsPast > 0 && !currentCanGoBack) || (towardsPast < 0 && !currentCanGoForward)
+            scope.launch { drag.snapTo(drag.value + if (blocked) amount * 0.2f else amount) }
+        }
+    }
+    val slide = Modifier.graphicsLayer {
+        translationX = drag.value
+        alpha = 1f - (abs(drag.value) / (threshold * 3)).coerceAtMost(0.6f)
+    }
+
     CollapsibleCard(
         title = stringResource(R.string.stats_total_spending),
         icon = Icons.Default.AccountBalanceWallet,
@@ -351,16 +467,70 @@ fun TotalSpendingCard(
         onToggle = onToggle,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        iconTint = MaterialTheme.colorScheme.onPrimaryContainer
+        iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = swipe,
+        trailing = {
+            // Discreet: small arrows around the period's name, next to the title.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = { go(toPast = true) },
+                    enabled = canGoBack,
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = stringResource(R.string.stats_period_previous),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Text(
+                    text = periodName,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    // Same width for short and long names, so the arrows don't move.
+                    modifier = Modifier
+                        .widthIn(min = PeriodNameMinWidth)
+                        .then(slide)
+                )
+                IconButton(
+                    onClick = { go(toPast = false) },
+                    enabled = canGoForward,
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = stringResource(R.string.stats_period_next),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
     ) {
-        TotalSpendingDetails(total = total, percentageChange = percentageChange)
+        Box(
+            modifier = slide.graphicsLayer {
+                // Figures of the previous period stay dimmed until the new ones arrive.
+                if (isLoading) alpha *= 0.5f
+            }
+        ) {
+            TotalSpendingDetails(
+                total = total,
+                previousTotal = previousTotal,
+                percentageChange = percentageChange,
+                changeAsAmount = changeAsAmount,
+                onToggleChangeAsAmount = onToggleChangeAsAmount
+            )
+        }
     }
 }
 
 @Composable
 private fun TotalSpendingDetails(
     total: Double,
-    percentageChange: Double?
+    previousTotal: Double,
+    percentageChange: Double?,
+    changeAsAmount: Boolean,
+    onToggleChangeAsAmount: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -376,7 +546,9 @@ private fun TotalSpendingDetails(
                 val badgeColor = if (isIncrease) MaterialTheme.colorScheme.errorContainer else Color(0xFFE8F5E9)
                 val badgeTextColor = if (isIncrease) MaterialTheme.colorScheme.onErrorContainer else Color(0xFF2E7D32)
 
+                // Tap to switch between percentage and money.
                 Surface(
+                    onClick = onToggleChangeAsAmount,
                     shape = RoundedCornerShape(12.dp),
                     color = badgeColor
                 ) {
@@ -392,7 +564,14 @@ private fun TotalSpendingDetails(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "%.1f%% %s".format(abs(percentageChange), stringResource(R.string.stats_vs_prev_period)),
+                            text = "%s %s".format(
+                                if (changeAsAmount) {
+                                    Money.format(abs(total - previousTotal), LocalCurrency.current)
+                                } else {
+                                    "%.1f%%".format(abs(percentageChange))
+                                },
+                                stringResource(R.string.stats_vs_prev_period)
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = badgeTextColor,
                             fontWeight = FontWeight.SemiBold

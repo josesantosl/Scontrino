@@ -20,6 +20,7 @@ class StatsViewModelTest {
     private val itemRepository: ItemRepository = mock()
     private val settingsRepository: SettingsRepository = mock {
         on { collapsedStatsCards } doReturn MutableStateFlow(emptySet())
+        on { statsChangeAsAmount } doReturn MutableStateFlow(false)
     }
     private lateinit var viewModel: StatsViewModel
 
@@ -29,6 +30,7 @@ class StatsViewModelTest {
     fun setup() = runTest {
         Dispatchers.setMain(testDispatcher)
 
+        whenever(receiptRepository.firstDate()).thenReturn(null)
         whenever(receiptRepository.getTotalSpentInRange(any(), any())).thenReturn(0.0)
         whenever(receiptRepository.getStoreSpendingInRange(any(), any())).thenReturn(emptyList())
         whenever(receiptRepository.getReceiptsInRangeAsc(any(), any())).thenReturn(emptyList())
@@ -56,5 +58,37 @@ class StatsViewModelTest {
         assertEquals(150.0, state.totalThisMonth, 0.1)
         assertEquals(100.0, state.totalLastMonth, 0.1)
         assertEquals(false, state.isLoading)
+    }
+
+    @Test
+    fun `previous period stops at the first receipt`() = runTest {
+        // First receipt on the 1st of last month.
+        val (todayMonth, _) = StatsPeriods.today()
+        whenever(receiptRepository.firstDate()).thenReturn(StatsPeriods.monthStart(todayMonth - 1))
+        viewModel.loadStats()
+        advanceUntilIdle()
+        assertEquals(true, viewModel.stats.value.canGoBack)
+
+        viewModel.showPreviousPeriod()
+        advanceUntilIdle()
+        assertEquals(-1, viewModel.stats.value.periodOffset)
+        assertEquals(false, viewModel.stats.value.canGoBack)
+
+        viewModel.showPreviousPeriod()
+        advanceUntilIdle()
+        assertEquals(-1, viewModel.stats.value.periodOffset)
+
+        viewModel.showNextPeriod()
+        advanceUntilIdle()
+        assertEquals(0, viewModel.stats.value.periodOffset)
+    }
+
+    @Test
+    fun `no receipts means nothing to go back to`() = runTest {
+        advanceUntilIdle()
+        viewModel.showPreviousPeriod()
+        advanceUntilIdle()
+        assertEquals(0, viewModel.stats.value.periodOffset)
+        assertEquals(false, viewModel.stats.value.canGoBack)
     }
 }

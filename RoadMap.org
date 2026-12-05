@@ -551,7 +551,7 @@ weight is known. Same-store weight history is preferred over other stores.
 CLOSED: [2026-11-09 Mon]
 ** DONE Horizontal scroll in charts
 CLOSED: [2026-11-16 Mon]
-** IDEA Swipe the total spending card to see earlier months
+** STRT Swipe the total spending card to see earlier months
 Swiping the "Total spending" card left or right moves to the previous or next
 period, so past months can be checked without leaving the screen.
 - Only the card moves, but the rest of the screen (categories, stores,
