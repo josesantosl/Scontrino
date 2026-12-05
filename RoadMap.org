@@ -425,9 +425,15 @@ names, prices, total, date and tax number.
 - Nine receipts to start with: Italy, Spain and Germany, good and bad photos.
 - The photos and their expected values stay out of the repository.
 - Runs on an emulator, about two minutes for the ten.
+- A total score over all receipts, and an A/B mode: an option (e.g. the crease
+  eraser) read on every photo next to the default, with both totals and where it
+  wins or loses.
 ** WAIT Line and crease eraser in regular scanning: compare in regressive regression
 Works very well in the lab on folded receipts. Not the default yet; needs the
 regression tests first, so it can't quietly hurt receipts that already work.
+First A/B run [2026-12-05 Sat], ten receipts: better in none, worse in one
+(Carrefour "SEITAN NATURALE GR30" read "GRO"). The set has no folded receipt yet:
+waiting for some before deciding.
 ** TODO French receipt column headers: searching french tester with french receipt
 DÉSIGNATION / PRIX headers aren't handled yet. Waiting for a real French receipt
 rather than guessing the layout.
