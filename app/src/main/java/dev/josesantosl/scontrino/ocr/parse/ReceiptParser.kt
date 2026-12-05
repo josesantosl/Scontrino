@@ -72,6 +72,18 @@ object ReceiptParser {
      */
     private val SUBTOTAL = listOf("SUBTOTAL", "SOUS-TOTAL", "SOUS TOTAL", "ZWISCHENSUMME")
 
+    /**
+     * Lines that only come after the items: payment and "VAT included" lines. They close
+     * the item list when the total line itself was lost (a large font read as "TTT").
+     * Whole words, so that "OLIO OLIVA" doesn't.
+     */
+    private val AFTER_ITEMS = Regex(
+        """\b(PAGAMENTO|CONTANTI|BANCOMAT|IMPORTO PAGATO|DI CUI IVA|EFECTIVO|KARTENZAHLUNG|GEGEBEN)\b"""
+    )
+
+    /** Words shorter than this share of the text's usual height are specks, never a name. */
+    private const val SPECK_HEIGHT = 0.5
+
     /** Words of a price line that make its amount the price of one unit ("Einzelpreis"). */
     private val UNIT_PRICE = listOf("EINZELPREIS")
 
@@ -179,7 +191,13 @@ object ReceiptParser {
         val columnHeader = upper.indexOfFirst { COLUMN_HEADER.containsMatchIn(it) }
         val columns = Columns.of(rows.getOrNull(columnHeader))
         val start = if (columnHeader >= 0) columnHeader + 1 else 0
-        val end = (start until rows.size).firstOrNull { index -> TOTAL.any { it in upper[index] } } ?: rows.size
+        val end = (start until rows.size).firstOrNull { index ->
+            TOTAL.any { it in upper[index] } || AFTER_ITEMS.containsMatchIn(upper[index])
+        } ?: rows.size
+        val textHeight = rows.flatMap { row -> row.words.map { it.box.height } }.sorted().let { heights ->
+            if (heights.isEmpty()) 0 else heights[heights.size / 2]
+        }
+        fun onlySpecks(row: ReceiptRow) = row.words.all { it.box.height < SPECK_HEIGHT * textHeight }
         val countColumn = hasCountColumn(rows, start, end)
 
         val vatLegend = upper.mapNotNull { line ->
@@ -264,7 +282,7 @@ object ReceiptParser {
             when {
                 line == null -> {
                     pendingName?.let { unparsed += it.text }
-                    pendingName = cleanName(row.words, rowIndex = index).takeIf { it.isValid }
+                    pendingName = cleanName(row.words, rowIndex = index).takeIf { it.isValid && !onlySpecks(row) }
                     if (pendingName == null && row.text.isNotBlank()) unparsed += row.text
                 }
 

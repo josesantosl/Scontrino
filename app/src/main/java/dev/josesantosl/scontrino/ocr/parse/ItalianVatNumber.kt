@@ -11,8 +11,9 @@ internal object ItalianVatNumber {
     /** Letters that a slashed zero is read as. */
     private const val ZEROS = "OQGD@"
 
+    /** After the label: a colon, or a speck the OCR put there ("P.IVA ° 07071700152"). */
     private val LABELLED = Regex(
-        """\bP\.?\s*I\.?\s*(?:V\.?\s*A\.?\s*)?:?\s*([\d$ZEROS](?:\s?[\d$ZEROS]){10})(?![\d$ZEROS])"""
+        """\bP\.?\s*I\.?\s*(?:V\.?\s*A\.?\s*)?(?:[^A-Z0-9\s]\s*)?([\d$ZEROS](?:\s?[\d$ZEROS]){10})(?![\d$ZEROS])"""
     )
 
     /** The tax id in an upper-case [line], or null. */

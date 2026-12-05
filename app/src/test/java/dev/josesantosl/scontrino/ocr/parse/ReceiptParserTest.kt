@@ -584,4 +584,31 @@ class ReceiptParserTest {
         assertEquals(listOf("ARTICOLO"), parsed.items.map { it.name })
         assertEquals(1, parsed.unparsedRows.size)
     }
+
+    @Test
+    fun `without a total line the items end at the payment, whole words only`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("DESCRIZIONE", "PREZZO"),
+                row("OLIO OLIVA", "5,99"),
+                row("PANE", "1,00"),
+                row("DI CUI IVA", "0,62"),
+                row("PAGAMENTO ELETTRONICO", "6,99"),
+            )
+        )
+        assertEquals(listOf("OLIO OLIVA", "PANE"), parsed.items.map { it.name })
+        assertEquals(699L, parsed.totalCents)
+        assertTrue(parsed.isConsistent)
+    }
+
+    @Test
+    fun `a comma read as a slash is still a price, unless it could be a date`() {
+        assertEquals(399L, Amounts.parseCents("3/99"))
+        assertEquals(1250L, Amounts.parseCents("12/50"))
+        assertEquals(99L, Amounts.parseCents("0/99"))
+        assertNull(Amounts.parseCents("12/05"))
+        // Phone prefix and number ("Tel.: 061/87").
+        assertNull(Amounts.parseCents("061/87"))
+        assertNull(Amounts.parseCents("08/11/2026"))
+    }
 }

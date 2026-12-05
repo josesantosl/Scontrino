@@ -279,4 +279,71 @@ class ReceiptParserFixtureTest {
         assertEquals(806L, receipt.totalCents)
         assertTrue(receipt.isConsistent)
     }
+
+    @Test
+    fun `bennet 2026-12-05 - names and prices split into side-by-side lines, total line lost`() {
+        // The engine split each printed line in two, name and price, side by side; from the
+        // pizza on the price came first. Joined back by ReceiptRowBuilder.
+        val receipt = parse("bennet-torino-san-paolo-2026-12-05")
+
+        assertEquals(
+            listOf(
+                // Printed "MINESTR.VERDURE" four times.
+                Triple("KNORR MINESTR, VERDURE GR", "1,95", 0L),
+                Triple("KNORR MINESTR, VERDURE GR", "1,95", 0L),
+                Triple("KNORR MINESTR. VERDURE GR", "1,95", 0L),
+                Triple("KNORR MINESTR, VERDURE GR", "1,95", 0L),
+                Triple("HUMMUS SAGLIO BENNET GR", "2,19", 0L),
+                Triple("CLEMENTINE RETE kG1", "1,98", 0L),
+                // Printed "DELI".
+                Triple("FELIX DELT MOMENTS POL G", "1,99", 0L),
+                // Price read "3/99".
+                Triple("CATISFACTION POLLO GR 1", "3,99", 0L),
+                Triple("FELIX PARTYMIX GRILL GR", "1,44", 0L),
+                // "Sconto Art, 30  0,43": printed "Sconto Art. 30%  -0,43", read without its minus.
+                Triple("NOODLES TERPOLLO KNORR G", "1,42", 43L),
+                Triple("PIZZA POMODORISSIM", "2,34", 0L),
+                Triple("FOCACCIA CIPOLLA", "2,03", 0L),
+            ),
+            receipt.items.map { Triple(it.name, Amounts.format(it.priceCents), it.discountCents) }
+        )
+        assertEquals(listOf("285", "303"), receipt.items.takeLast(2).map { it.code })
+        assertTrue(receipt.items.all { it.correctedFromCents == null })
+
+        // "TOTALE COMPLESSIVO 24,75" was lost (read "TTT", a speck): the items end at
+        // "DI CUI IVA" and the payment line gives the total.
+        assertEquals(2475L, receipt.totalCents)
+        assertTrue(receipt.isConsistent)
+        assertEquals("07071700152", receipt.vatNumber)
+    }
+
+    @Test
+    fun `bennet 2026-12-05 retake - same receipt held in the hand, total read CAO`() {
+        val receipt = parse("bennet-torino-san-paolo-2026-12-05-retake")
+
+        assertEquals(
+            listOf(
+                // Printed "KNORR MINESTR.VERDURE" four times.
+                Triple("KNGRR MINESTR, VERDURE GR", "1,95", 0L),
+                Triple("KNORR MINESTR, VERDURE GR", "1,95", 0L),
+                Triple("KNORR MINESTR. VERDURE GR", "1,95", 0L),
+                Triple("KNORR MINESTR. VERDURE GR", "1,95", 0L),
+                Triple("HUMMUS SAGLIO BENNET GR", "2,19", 0L),
+                Triple("CLEMENTINE RETE KG1", "1,98", 0L),
+                Triple("FELIX DELI MOMENTS POL G", "1,99", 0L),
+                Triple("CATISFACTION POLLO GR 1", "3,99", 0L),
+                Triple("FELIX PARTYMIX GRILL GR", "1,44", 0L),
+                // Printed "TERPOLLO"; the discount line read "Scanto Art. 30%  -0,43".
+                Triple("NOODLES TERPCLLO KNORR G", "1,42", 43L),
+                Triple("PIZZA POMODORISSIM", "2,34", 0L),
+                Triple("FOCACCIA CIPOLLA", "2,03", 0L),
+            ),
+            receipt.items.map { Triple(it.name, Amounts.format(it.priceCents), it.discountCents) }
+        )
+        // The large "24,75" read "CAO": the payment lines give the total.
+        assertEquals(2475L, receipt.totalCents)
+        assertTrue(receipt.isConsistent)
+        // Read "P.IVA ° 07071700152" (a speck after the label), on a curved line.
+        assertEquals("07071700152", receipt.vatNumber)
+    }
 }

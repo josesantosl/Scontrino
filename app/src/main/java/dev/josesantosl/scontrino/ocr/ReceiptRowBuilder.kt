@@ -46,10 +46,8 @@ object ReceiptRowBuilder {
         if (valid.isEmpty()) return emptyList()
 
         if (useEngineLines && valid.all { it.line != null }) {
-            return valid
-                .groupBy { it.line!! }
-                .toSortedMap()
-                .values
+            val lines = valid.groupBy { it.line!! }.toSortedMap().values.toList()
+            return joinSideBySide(lines, valid.map { it.box.height.toDouble() }.median())
                 .map { toRow(it, segmentGapFactor) }
         }
 
@@ -77,6 +75,33 @@ object ReceiptRowBuilder {
         return rows
             .sortedBy { row -> row.map { it.box.centerY }.average() }
             .map { toRow(it, segmentGapFactor) }
+    }
+
+    /**
+     * The engine sometimes splits one printed line in two, the name and the price, side by
+     * side at the same height; on a tilted photo the price may even come first. Consecutive
+     * engine lines are joined back when they don't overlap horizontally and share most of
+     * their height. Specks (much shorter than the text) are left alone: they would otherwise
+     * stick to a price.
+     */
+    private fun joinSideBySide(lines: List<List<OcrWord>>, medianHeight: Double): List<List<OcrWord>> {
+        val joined = mutableListOf<MutableList<OcrWord>>()
+        for (line in lines) {
+            val previous = joined.lastOrNull()
+            if (previous != null && sideBySide(previous, line, medianHeight)) previous += line
+            else joined += line.toMutableList()
+        }
+        return joined
+    }
+
+    private fun sideBySide(a: List<OcrWord>, b: List<OcrWord>, medianHeight: Double): Boolean {
+        val boxA = a.map { it.box }.reduce(BoundingBox::union)
+        val boxB = b.map { it.box }.reduce(BoundingBox::union)
+        val shorter = min(boxA.height, boxB.height).toDouble()
+        if (shorter < SMALL_WORD_RATIO * medianHeight) return false
+        val apart = boxA.right <= boxB.left || boxB.right <= boxA.left
+        val overlap = min(boxA.bottom, boxB.bottom) - maxOf(boxA.top, boxB.top)
+        return apart && overlap >= SIDE_BY_SIDE_OVERLAP * shorter
     }
 
     private fun groupIntoRows(words: List<OcrWord>): MutableList<MutableList<OcrWord>> {
@@ -118,6 +143,9 @@ object ReceiptRowBuilder {
             segmentWords = segments,
         )
     }
+
+    /** Share of the shorter line's height two side-by-side engine lines must overlap by. */
+    private const val SIDE_BY_SIDE_OVERLAP = 0.5
 
     /** Words shorter than this fraction of the median word height count as fragments. */
     private const val SMALL_WORD_RATIO = 0.5

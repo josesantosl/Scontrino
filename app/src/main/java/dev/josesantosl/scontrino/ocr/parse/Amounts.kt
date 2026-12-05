@@ -12,6 +12,13 @@ object Amounts {
     private val AMOUNT = Regex("""^([-–~]?)(\d{1,5})[,.](\d{2})$""")
     private val PERCENT = Regex("""^(\d{1,2}(?:[,.]\d{1,2})?)%$""")
 
+    /**
+     * A comma read as a slash ("3/99"): its tail is a stroke on thin print. Not where it
+     * can be a day and month ("12/05"), nor with a leading zero ("061/87", a phone
+     * prefix): receipts print both.
+     */
+    private val SLASHED = Regex("""^(0|[1-9]\d{0,2})/(\d{2})$""")
+
     /** Stray marks the OCR glues to numbers: quotes, underscores, bars... */
     private const val JUNK = "‘’'`“”\"_|>«»*/"
 
@@ -24,6 +31,11 @@ object Amounts {
 
     /** Amount in cents (negative for discounts), or null if the word is not an amount. */
     fun parseCents(word: String): Long? {
+        SLASHED.matchEntire(word.trim())?.let { slashed ->
+            val (units, decimals) = slashed.destructured
+            val couldBeDate = units.toInt() in 1..31 && decimals.toInt() in 1..12
+            return if (couldBeDate) null else units.toLong() * 100 + decimals.toLong()
+        }
         val match = AMOUNT.matchEntire(clean(word)) ?: return null
         val (sign, units, decimals) = match.destructured
         val cents = units.toLong() * 100 + decimals.toLong()
