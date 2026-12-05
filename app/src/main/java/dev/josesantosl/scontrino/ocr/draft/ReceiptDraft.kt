@@ -1,5 +1,6 @@
 package dev.josesantosl.scontrino.ocr.draft
 
+import dev.josesantosl.scontrino.data.catalog.KnownStore
 import dev.josesantosl.scontrino.data.model.Category
 import dev.josesantosl.scontrino.data.model.ItemEntry
 import dev.josesantosl.scontrino.data.model.Product
@@ -56,16 +57,22 @@ object ReceiptDraftBuilder {
     /** The category whose weight field holds litres (see PriceComparisonViewModel). */
     private const val BEVERAGES_LABEL = "beverages"
 
+    /**
+     * [knownStores]: the bundled catalog, used only when none of the user's [stores] matches,
+     * and only by tax id (a chain's name alone is too short and common to look for).
+     */
     fun build(
         parsed: ParsedReceipt,
         stores: List<Store>,
         products: List<Product>,
         categories: List<Category>,
+        knownStores: List<KnownStore> = emptyList(),
     ): ReceiptDraft {
-        val store = StoreMatcher.match(stores, parsed.nonItemLines, parsed.vatNumber)?.store
+        val storeName = StoreMatcher.match(stores, parsed.nonItemLines, parsed.vatNumber)?.store?.name
+            ?: parsed.vatNumber?.let { vat -> knownStores.firstOrNull { vat in it.vatNumbers }?.name }
         val (items, itemRows, corrections) = items(parsed, products, categories)
         return ReceiptDraft(
-            storeName = store?.name.orEmpty(),
+            storeName = storeName.orEmpty(),
             storeVatNumber = parsed.vatNumber,
             dateMillis = parsed.date?.let { utcMidnight(it.year, it.month, it.day) },
             items = items,

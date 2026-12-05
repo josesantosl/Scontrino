@@ -54,6 +54,8 @@ import dev.josesantosl.scontrino.data.model.Category
 import dev.josesantosl.scontrino.data.model.ItemEntry
 import dev.josesantosl.scontrino.data.model.Product
 import dev.josesantosl.scontrino.data.model.ReceiptWithStoreName
+import dev.josesantosl.scontrino.data.catalog.KnownStore
+import dev.josesantosl.scontrino.data.catalog.StoreSuggestions
 import dev.josesantosl.scontrino.data.model.Store
 import dev.josesantosl.scontrino.data.model.byIdOrOther
 import dev.josesantosl.scontrino.ocr.ScannedReceiptImage
@@ -97,6 +99,8 @@ fun AddReceiptScreen(
     existingReceipt: ReceiptWithStoreName? = null,
     existingItems: List<ItemEntry> = emptyList(),
     availableStores: List<Store> = emptyList(),
+    /** Bundled chains, suggested after the user's own stores. */
+    knownStores: List<KnownStore> = emptyList(),
     availableProducts: List<Product> = emptyList(),
     /** Data read from a receipt photo, to prefill a new receipt for review. */
     draft: ReceiptDraft? = null,
@@ -575,17 +579,8 @@ fun AddReceiptScreen(
             }
             item {
                 var storeExpanded by remember { mutableStateOf(false) }
-                val storeSuggestions = remember(availableStores) {
-                    availableStores.map { it.name }.distinct()
-                }
-                val filteredStoreSuggestions = remember(storeName, storeSuggestions) {
-                    if (storeName.isBlank()) {
-                        emptyList()
-                    } else {
-                        storeSuggestions.filter {
-                            it.contains(storeName, ignoreCase = true) && !it.equals(storeName, ignoreCase = true)
-                        }.take(5)
-                    }
+                val filteredStoreSuggestions = remember(storeName, availableStores, knownStores) {
+                    StoreSuggestions.filter(storeName, availableStores.map { it.name }, knownStores.map { it.name })
                 }
 
                 ExposedDropdownMenuBox(

@@ -82,6 +82,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
     val selectedItems by viewModel.selectedItems.collectAsState()
     val categories by viewModel.categories.collectAsState()
     val stores by viewModel.stores.collectAsState()
+    val knownStores by viewModel.knownStores.collectAsState()
     val products by viewModel.products.collectAsState()
     val purchaseHistory by viewModel.purchaseHistory.collectAsState()
     val scope = rememberCoroutineScope()
@@ -157,6 +158,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                     },
                     categories = categories,
                     availableStores = stores,
+                knownStores = knownStores,
                     availableProducts = products,
                     draft = draft,
                     scanImage = scanImage,
@@ -206,6 +208,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                 },
                 categories = categories,
                 availableStores = stores,
+                knownStores = knownStores,
                 availableProducts = products,
                 purchaseHistory = purchaseHistory,
                 onStoreNameChange = { viewModel.loadPurchaseHistory(it, excludeReceiptId = -1) },
@@ -231,6 +234,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                 existingReceipt = editingReceipt,
                 existingItems = selectedItems,
                 availableStores = stores,
+                knownStores = knownStores,
                 availableProducts = products,
                 purchaseHistory = purchaseHistory,
                 onStoreNameChange = {

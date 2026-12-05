@@ -3,6 +3,7 @@ package dev.josesantosl.scontrino.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import dev.josesantosl.scontrino.data.backup.BackupManager
+import dev.josesantosl.scontrino.data.catalog.StoreCatalog
 import dev.josesantosl.scontrino.data.repository.CategoryRepository
 import dev.josesantosl.scontrino.data.repository.ItemRepository
 import dev.josesantosl.scontrino.data.repository.LoyaltyCardRepository
@@ -20,6 +21,7 @@ class ViewModelFactory(
     private val categoryRepository: CategoryRepository,
     private val settingsRepository: SettingsRepository,
     private val backupManager: BackupManager,
+    private val storeCatalog: StoreCatalog,
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -28,9 +30,10 @@ class ViewModelFactory(
                 ReceiptViewModel(
                     receiptRepository, storeRepository, productRepository, itemRepository, categoryRepository,
                     currencyProvider = { settingsRepository.currency.value },
+                    storeCatalog = storeCatalog::stores,
                 )
             modelClass.isAssignableFrom(WalletViewModel::class.java) ->
-                WalletViewModel(loyaltyCardRepository, storeRepository, settingsRepository)
+                WalletViewModel(loyaltyCardRepository, storeRepository, settingsRepository, storeCatalog::stores)
             modelClass.isAssignableFrom(StatsViewModel::class.java) ->
                 StatsViewModel(receiptRepository, itemRepository, settingsRepository)
             modelClass.isAssignableFrom(PriceComparisonViewModel::class.java) ->

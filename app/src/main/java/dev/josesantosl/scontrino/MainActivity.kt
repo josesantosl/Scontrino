@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.josesantosl.scontrino.data.AppDatabase
 import dev.josesantosl.scontrino.data.backup.BackupManager
+import dev.josesantosl.scontrino.data.catalog.StoreCatalog
 import dev.josesantosl.scontrino.data.repository.CategoryRepository
 import dev.josesantosl.scontrino.data.repository.ItemRepository
 import dev.josesantosl.scontrino.data.repository.LoyaltyCardRepository
@@ -110,6 +111,7 @@ class MainActivity : ComponentActivity() {
             categoryRepository = CategoryRepository(database.categoryDao()),
             settingsRepository = settingsRepository,
             backupManager = BackupManager(applicationContext),
+            storeCatalog = StoreCatalog.fromAssets(applicationContext),
         )
         // Read once: changing the setting doesn't move away from the screen on show.
         val startScreen = AppDestinations.startScreen(settingsRepository.startScreen.value)

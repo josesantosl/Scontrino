@@ -47,6 +47,8 @@ import com.google.zxing.MultiFormatWriter
 import dev.josesantosl.scontrino.R
 import dev.josesantosl.scontrino.data.model.LoyaltyCardWithStore
 import dev.josesantosl.scontrino.data.model.Store
+import dev.josesantosl.scontrino.data.catalog.KnownStore
+import dev.josesantosl.scontrino.data.catalog.StoreSuggestions
 import dev.josesantosl.scontrino.ui.components.BarcodeScanner
 import dev.josesantosl.scontrino.ui.components.ColorPickerDialog
 import dev.josesantosl.scontrino.ui.components.hueColors
@@ -138,6 +140,7 @@ fun WalletScreen(viewModel: WalletViewModel) {
 
     val cards by viewModel.cards.collectAsState()
     val stores by viewModel.stores.collectAsState()
+    val knownStores by viewModel.knownStores.collectAsState()
 
     val context = LocalContext.current
     val paymentPackage by viewModel.paymentApp.collectAsState()
@@ -225,6 +228,7 @@ fun WalletScreen(viewModel: WalletViewModel) {
         CardDialog(
             card = null,
             availableStores = stores,
+            knownStores = knownStores,
             existingCards = cards,
             onSave = { name, number, color ->
                 viewModel.saveCard(name, number, color)
@@ -239,6 +243,7 @@ fun WalletScreen(viewModel: WalletViewModel) {
         CardDialog(
             card = cardWithStore,
             availableStores = stores,
+            knownStores = knownStores,
             existingCards = cards,
             onSave = { name, number, color ->
                 viewModel.updateCard(cardWithStore.card, name, number, color)
@@ -450,6 +455,8 @@ fun CardDialog(
     card: LoyaltyCardWithStore?,
     availableStores: List<Store>,
     existingCards: List<LoyaltyCardWithStore>,
+    /** Bundled chains: suggested after the user's own stores, with their brand colour. */
+    knownStores: List<KnownStore> = emptyList(),
     onSave: (name: String, number: String, color: Long) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
@@ -467,17 +474,8 @@ fun CardDialog(
     var showScanner by remember { mutableStateOf(false) }
 
     var nameExpanded by remember { mutableStateOf(false) }
-    val storeSuggestions = remember(availableStores) {
-        availableStores.map { it.name }.distinct()
-    }
-    val filteredStoreSuggestions = remember(name, storeSuggestions) {
-        if (name.isBlank()) {
-            emptyList()
-        } else {
-            storeSuggestions.filter {
-                it.contains(name, ignoreCase = true) && !it.equals(name, ignoreCase = true)
-            }.take(5)
-        }
+    val filteredStoreSuggestions = remember(name, availableStores, knownStores) {
+        StoreSuggestions.filter(name, availableStores.map { it.name }, knownStores.map { it.name })
     }
 
     val context = LocalContext.current
@@ -565,10 +563,11 @@ fun CardDialog(
                                     onClick = {
                                         name = suggestion
                                         nameExpanded = false
-                                        val matchedStore = availableStores.firstOrNull { it.name.equals(suggestion, ignoreCase = true) }
-                                        if (matchedStore?.color != null) {
-                                            selectedColor = matchedStore.color
-                                        }
+                                        // The user's own colour first, else the chain's brand colour.
+                                        val color = availableStores
+                                            .firstOrNull { it.name.equals(suggestion, ignoreCase = true) }?.color
+                                            ?: knownStores.firstOrNull { it.name == suggestion }?.color
+                                        if (color != null) selectedColor = color
                                     }
                                 )
                             }

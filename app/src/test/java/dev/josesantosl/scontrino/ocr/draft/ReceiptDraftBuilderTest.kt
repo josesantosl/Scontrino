@@ -1,5 +1,6 @@
 package dev.josesantosl.scontrino.ocr.draft
 
+import dev.josesantosl.scontrino.data.catalog.KnownStore
 import dev.josesantosl.scontrino.data.model.ItemEntry
 import dev.josesantosl.scontrino.data.model.PastPurchase
 import dev.josesantosl.scontrino.ui.viewmodel.PurchaseHistory
@@ -138,6 +139,38 @@ class ReceiptDraftBuilderTest {
 
         assertEquals("Il mio supermercato", draft.storeName)
         assertEquals(utcMidnight(2026, 11, 7), draft.dateMillis)
+    }
+
+    @Test
+    fun `a chain of the catalog is recognised by VAT number when no own store matches`() {
+        val rows = ReceiptRowBuilder.build(OcrFixtures.words("bennet-torino-san-paolo-2026-11-07"), useEngineLines = true)
+        val known = listOf(KnownStore("Bennet", color = null, vatNumbers = listOf("07071700152")))
+
+        val draft = ReceiptDraftBuilder.build(ReceiptParser.parse(rows), emptyList(), emptyList(), emptyList(), known)
+
+        assertEquals("Bennet", draft.storeName)
+        assertEquals("07071700152", draft.storeVatNumber)
+    }
+
+    @Test
+    fun `the user's own store wins over the catalog`() {
+        val renamed = listOf(Store(id = 2, name = "Il mio supermercato", vatNumber = "07071700152"))
+        val known = listOf(KnownStore("Bennet", color = null, vatNumbers = listOf("07071700152")))
+        val rows = ReceiptRowBuilder.build(OcrFixtures.words("bennet-torino-san-paolo-2026-11-07"), useEngineLines = true)
+
+        val draft = ReceiptDraftBuilder.build(ReceiptParser.parse(rows), renamed, emptyList(), emptyList(), known)
+
+        assertEquals("Il mio supermercato", draft.storeName)
+    }
+
+    @Test
+    fun `the catalog is never matched by name`() {
+        val rows = ReceiptRowBuilder.build(OcrFixtures.words("bennet-torino-san-paolo-2026-11-07"), useEngineLines = true)
+        val known = listOf(KnownStore("Bennet", color = null, vatNumbers = emptyList()))
+
+        val draft = ReceiptDraftBuilder.build(ReceiptParser.parse(rows), emptyList(), emptyList(), emptyList(), known)
+
+        assertEquals("", draft.storeName)
     }
 
     @Test

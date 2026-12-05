@@ -1,0 +1,58 @@
+{
+  "stores": [
+    {"name": "Lidl", "color": "#0050AA", "countries": ["IT", "ES", "FR", "DE", "GB", "US", "PT"], "vatNumbers": ["02275030233"]},
+    {"name": "Aldi", "countries": ["IT", "ES", "FR", "DE", "GB", "US", "PT"]},
+    {"name": "Carrefour", "color": "#004E9F", "countries": ["IT", "ES", "FR"], "vatNumbers": ["02924950963"]},
+    {"name": "Auchan", "color": "#E2001A", "countries": ["FR", "PT"]},
+    {"name": "Intermarché", "color": "#E2001A", "countries": ["FR", "PT"]},
+    {"name": "Mercadona", "color": "#00843D", "countries": ["ES", "PT"], "vatNumbers": ["A46103834"]},
+    {"name": "Penny", "color": "#CD1414", "countries": ["IT", "DE"]},
+
+    {"name": "Conad", "countries": ["IT"]},
+    {"name": "Coop", "color": "#E30613", "countries": ["IT"]},
+    {"name": "Esselunga", "countries": ["IT"]},
+    {"name": "Eurospin", "countries": ["IT"]},
+    {"name": "Crai", "countries": ["IT"]},
+    {"name": "MD", "countries": ["IT"]},
+    {"name": "Bennet", "countries": ["IT"], "vatNumbers": ["07071700152"]},
+
+    {"name": "Dia", "color": "#E2001A", "countries": ["ES"]},
+    {"name": "Eroski", "color": "#E2001A", "countries": ["ES"]},
+    {"name": "Consum", "color": "#F39200", "countries": ["ES"]},
+    {"name": "Alcampo", "countries": ["ES"]},
+
+    {"name": "E.Leclerc", "color": "#0066B3", "countries": ["FR"]},
+    {"name": "Super U", "countries": ["FR"]},
+    {"name": "Monoprix", "countries": ["FR"]},
+
+    {"name": "Edeka", "color": "#FDD200", "countries": ["DE"]},
+    {"name": "Rewe", "color": "#CC071E", "countries": ["DE"]},
+    {"name": "Kaufland", "color": "#E10915", "countries": ["DE"]},
+    {"name": "Netto", "color": "#FFE500", "countries": ["DE"]},
+
+    {"name": "Tesco", "color": "#00539F", "countries": ["GB"]},
+    {"name": "Sainsbury's", "color": "#F06C00", "countries": ["GB"]},
+    {"name": "Asda", "color": "#78BE20", "countries": ["GB"]},
+    {"name": "Morrisons", "color": "#FFD100", "countries": ["GB"]},
+    {"name": "Co-op", "color": "#00B1E7", "countries": ["GB"]},
+    {"name": "Waitrose", "countries": ["GB"]},
+
+    {"name": "Walmart", "color": "#0071CE", "countries": ["US"]},
+    {"name": "Kroger", "color": "#134B97", "countries": ["US"]},
+    {"name": "Costco", "color": "#E31837", "countries": ["US"]},
+    {"name": "Target", "color": "#CC0000", "countries": ["US"]},
+    {"name": "Publix", "color": "#3B7D23", "countries": ["US"]},
+    {"name": "Safeway", "color": "#E21A2C", "countries": ["US"]},
+    {"name": "Whole Foods", "color": "#00674B", "countries": ["US"]},
+    {"name": "Trader Joe's", "color": "#D21242", "countries": ["US"]},
+
+    {"name": "Continente", "color": "#E2001A", "countries": ["PT"]},
+    {"name": "Pingo Doce", "color": "#6CB33F", "countries": ["PT"]},
+
+    {"name": "Supermaxi", "countries": ["EC"]},
+    {"name": "Megamaxi", "countries": ["EC"]},
+    {"name": "Mi Comisariato", "countries": ["EC"]},
+    {"name": "Mini", "countries": ["EC"]},
+    {"name": "TuTi", "countries": ["EC"]}
+  ]
+}

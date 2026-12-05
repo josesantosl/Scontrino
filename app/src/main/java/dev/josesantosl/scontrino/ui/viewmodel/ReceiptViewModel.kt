@@ -2,6 +2,7 @@ package dev.josesantosl.scontrino.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.josesantosl.scontrino.data.catalog.KnownStore
 import dev.josesantosl.scontrino.data.model.Item
 import dev.josesantosl.scontrino.data.model.Product
 import dev.josesantosl.scontrino.data.model.Receipt
@@ -34,7 +35,12 @@ class ReceiptViewModel(
     private val categoryRepository: CategoryRepository,
     /** Currency chosen in the settings, given to new receipts. */
     private val currencyProvider: () -> String = { "EUR" },
+    /** Bundled chains (StoreCatalog): store name suggestions and scanned tax ids. */
+    private val storeCatalog: suspend () -> List<KnownStore> = { emptyList() },
 ) : ViewModel() {
+
+    private val _knownStores = MutableStateFlow<List<KnownStore>>(emptyList())
+    val knownStores: StateFlow<List<KnownStore>> = _knownStores
 
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories
@@ -79,6 +85,7 @@ class ReceiptViewModel(
     init {
         loadReceipts()
         loadStoresAndProducts()
+        viewModelScope.launch { _knownStores.value = storeCatalog() }
     }
 
     /**
@@ -138,7 +145,9 @@ class ReceiptViewModel(
      * recognised, weights are taken from earlier purchases there at the same price.
      */
     suspend fun createDraft(parsed: ParsedReceipt): ReceiptDraft {
-        val draft = ReceiptDraftBuilder.build(parsed, _stores.value, _products.value, _categories.value)
+        val draft = ReceiptDraftBuilder.build(
+            parsed, _stores.value, _products.value, _categories.value, knownStores = storeCatalog(),
+        )
         if (draft.storeName.isBlank()) return draft
         val history = PurchaseHistory(itemRepository.getPurchasesInStore(draft.storeName, excludeReceiptId = -1))
         return ReceiptDraftBuilder.withKnownWeights(draft, history)

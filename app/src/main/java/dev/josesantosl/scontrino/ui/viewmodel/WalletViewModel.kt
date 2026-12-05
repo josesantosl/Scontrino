@@ -2,6 +2,7 @@ package dev.josesantosl.scontrino.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.josesantosl.scontrino.data.catalog.KnownStore
 import dev.josesantosl.scontrino.data.model.LoyaltyCard
 import dev.josesantosl.scontrino.data.model.LoyaltyCardWithStore
 import dev.josesantosl.scontrino.data.model.Store
@@ -19,7 +20,12 @@ class WalletViewModel(
     private val loyaltyCardRepository: LoyaltyCardRepository,
     private val storeRepository: StoreRepository,
     private val settingsRepository: SettingsRepository,
+    /** Bundled chains (StoreCatalog): name suggestions and their colour for a new card. */
+    private val storeCatalog: suspend () -> List<KnownStore> = { emptyList() },
 ) : ViewModel() {
+
+    private val _knownStores = MutableStateFlow<List<KnownStore>>(emptyList())
+    val knownStores: StateFlow<List<KnownStore>> = _knownStores
 
     /** Package of the app opened from the top of the wallet to pay, empty = none. */
     val paymentApp: StateFlow<String> = settingsRepository.paymentApp
@@ -48,6 +54,7 @@ class WalletViewModel(
     init {
         loadCards()
         loadStores()
+        viewModelScope.launch { _knownStores.value = storeCatalog() }
     }
 
     /**

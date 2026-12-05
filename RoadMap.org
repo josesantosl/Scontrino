@@ -270,6 +270,20 @@ asking. Now each tab keeps its state: coming back to Receipts shows the receipt
 as it was left (new, being edited or a scan under review). No warning is needed,
 since nothing is lost. The same saved state also survives the app being closed
 in the background, except the scan's photo.
+** STRT Catalog of well-known supermarket chains
+A small list of national chains bundled with the app (assets/stores.json), the
+same for every install: no guess by region. It is app data, kept apart from the
+user's stores, which still start empty.
+- Store names: typing suggests the chains after your own stores, never with an
+  empty field.
+- Wallet: picking a chain for a new card offers its brand colour. A store gets a
+  colour only through its card, as before.
+- Scanning: a receipt whose tax id belongs to a chain is prefilled with its
+  name, only when none of your stores matches. Never by name: "Dia" or "Coop"
+  would match ordinary words. Tax ids only from real receipts, since franchised
+  chains print each owner's own.
+Not kept up to date on purpose: an outdated entry is just a suggestion nobody
+picks.
 
 * Scanning
 ** DONE Offline OCR pipeline with a debug lab
