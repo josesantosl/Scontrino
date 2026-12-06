@@ -1,6 +1,24 @@
 {
   "version": 1,
   "source": "Same Bennet Torino San Paolo receipt as bennet-torino-san-paolo.json, re-read with engine line info: PSM single column, bright-region crop only, deskew + binarize on, languages ita+eng. Every price keeps its VAT letter; the bottom block (DI CUI IVA, PAGAMENTO ELETTRONICO, RESTO, IMPORTO PAGATO) is complete. Misreads: FARINATA 2,35 as 2,39, the large total 17,68 as 1768, a discount -0,90 as ~0,90.",
+  "expected": {
+    "items": [
+      {"name": "PIZZA POMODORISSIM", "price": "1,84", "code": "255", "vatCode": "C"},
+      {"name": "CONT.LEGGEREZZA G", "price": "2,99", "discount": "0,90", "code": "353406", "vatCode": "B"},
+      {"name": "CONT.LEGGEREZZA G", "price": "2,99", "discount": "0,90", "code": "353406", "vatCode": "B"},
+      {"name": "SOVADRINK CLASSICO LT 1", "price": "2,49", "discount": "0,75", "vatCode": "D",
+        "note": "Printed SOYADRINK."},
+      {"name": "FARINATA", "price": "2,35", "correctedFrom": "2,39", "code": "349", "vatCode": "C",
+        "note": "Printed 2,35, read 2,39; found among seven one-digit candidates by confidence."},
+      {"name": "CATISFACTION SALMONE GR", "price": "3,99"},
+      {"name": "NATU' GATTO POLLO GR", "price": "0,99"},
+      {"name": "NATU' GATTO POLLO GR", "price": "0,99"},
+      {"name": "GRAN CEREALE CIOC. MB GR", "price": "1,60"}
+    ],
+    "total": "17,68",
+    "vatNumber": "07071700152",
+    "note": "The large total was read as '1768'; the payment lines give 17,68."
+  },
   "languages": ["ita", "eng"],
   "imageWidth": 1758,
   "imageHeight": 3000,

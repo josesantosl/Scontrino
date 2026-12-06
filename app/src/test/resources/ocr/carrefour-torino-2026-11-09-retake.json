@@ -1,6 +1,18 @@
 {
   "version": 1,
   "source": "Carrefour Market, Torino Corso Rosselli 110, 09/11/2026 19:55: same receipt as carrefour-torino-2026-11-09, another run on the phone with the photo cropped cleanly (no noise at the left edge). Exported from OcrDebugScreen with engine line info: PSM single column, languages ita+eng. Printed: DRINK SOIA CRF BIO 1 2,19 22,00 / '2 X 0,79 04,00' / FARINA\"00\" CRF KG1 1,58 / SEITAN NATURALE GR30 4,29 10,00; total 8,06. Misreads: the quantity line read '2. xX 0,79 04,' (speck after the count, doubled sign, VAT cut short); '%Iva' read 'XIva'; the last line is the bottom edge of the photo. The masked card number was replaced by a made-up one of the same format.",
+  "expected": {
+    "items": [
+      {"name": "DRINK SOIA CRF BIO 1", "price": "2,19", "vatRate": 22.0},
+      {"name": "FARINA\"00\" CRF KG1", "price": "1,58", "quantity": 2, "vatRate": null,
+        "note": "Quantity line printed '2 X 0,79', read '2. xX 0,79'. The VAT was cut short to '04,': unknown, but not taken as a price."},
+      {"name": "SEITAN NATURALE GR30", "price": "4,29", "vatRate": 10.0}
+    ],
+    "unparsedRows": [],
+    "total": "8,06",
+    "date": "2026-11-09 19:55",
+    "vatNumber": "02924950963"
+  },
   "languages": ["ita", "eng"],
   "imageWidth": 1770,
   "imageHeight": 2598,

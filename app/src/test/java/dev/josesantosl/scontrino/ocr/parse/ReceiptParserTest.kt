@@ -1,8 +1,10 @@
 package dev.josesantosl.scontrino.ocr.parse
 
 import dev.josesantosl.scontrino.ocr.BoundingBox
+import dev.josesantosl.scontrino.ocr.OcrFixtures
 import dev.josesantosl.scontrino.ocr.OcrWord
 import dev.josesantosl.scontrino.ocr.ReceiptRow
+import dev.josesantosl.scontrino.ocr.ReceiptRowBuilder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -610,5 +612,13 @@ class ReceiptParserTest {
         // Phone prefix and number ("Tel.: 061/87").
         assertNull(Amounts.parseCents("061/87"))
         assertNull(Amounts.parseCents("08/11/2026"))
+    }
+
+    @Test
+    fun `German Summe closes the item list (real receipt)`() {
+        val parsed = ReceiptParser.parse(
+            ReceiptRowBuilder.build(OcrFixtures.words("tal-apotheke-trebbus-2019-01-30"), useEngineLines = true)
+        )
+        assertTrue(parsed.footerLines.first().startsWith("Summe"))
     }
 }

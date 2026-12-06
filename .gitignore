@@ -19,6 +19,10 @@ local.properties
 /fastlane/screenshots/raw/
 /keystore.properties
 
+# Signed bundles and R8 mappings from "Generate Signed Bundle": rebuilt from a tag, never committed
+/app/beta/
+/app/release/
+
 # Receipts for the regression test (photos and their expected values): personal, local only
 /app/src/androidTest/assets/receipts/*
 !/app/src/androidTest/assets/receipts/.gitkeep

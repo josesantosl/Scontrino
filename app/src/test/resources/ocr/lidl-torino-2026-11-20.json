@@ -1,6 +1,25 @@
 {
   "version": 1,
   "source": "Lidl Torino Via Lancia, 20/11/2026 15:09. Exported from OcrDebugScreen with engine line info, languages ita+eng. Lidl prints the quantity on its own line AFTER the item: 'Cad 0,99 Pz. 2'. Printed: BEV.SOIA CALCIO VITA 22% 1,98 / Cad 0,99 Pz. 2 / CONTORNO DI VERDURE 4% 3,98 / Cad 1,99 Pz. 2 / SALSA A BASE DI SOIA 10% 0,89 / TOFU BIO NATURALE 10% 1,78 / Cad 0,89 Pz. 2 / NEO BISC.V.CACAO VAN 10% 0,89 / HUMMUS CAROTE ZENZER 10% 1,49 / WHISKAS TEMPTAT POLL 22% 1,59 / RUCOLA 4% 0,99 / SNACK PATATE PAPRICA 10% 1,59; total 15,18, DI CUI IVA 1,43. Misreads (slashed zero): unit prices 'Cad 9,99' and 'Cad 09,89', RUCOLA 8,99, two 10% read 19%, P.IVA PI02275030233 read 'PIG22 75030233', date '20-11-2926 15:99'; a speck 'se' after the first quantity line.",
+  "expected": {
+    "items": [
+      {"name": "BEV.SOIA CALCIO VITA", "price": "1,98", "quantity": 2},
+      {"name": "CONTORNO DI VERDURE", "price": "3,98", "quantity": 2,
+        "note": "Quantity line read 'Cad 9,99 Pz. 2' or 'Cad 09,89 Pz. 2': unit price one character off, still the quantity of the item above."},
+      {"name": "SALSA A BASE DI SOIA", "price": "0,89"},
+      {"name": "TOFU BIO NATURALE", "price": "1,78", "quantity": 2},
+      {"name": "NEO BISC.V.CACAO VAN", "price": "0,89"},
+      {"name": "HUMMUS CAROTE ZENZER", "price": "1,49"},
+      {"name": "WHISKAS TEMPTAT POLL", "price": "1,59"},
+      {"name": "RUCOLA", "price": "0,99", "correctedFrom": "8,99", "note": "Printed 0,99, read 8,99."},
+      {"name": "SNACK PATATE PAPRICA", "price": "1,59"}
+    ],
+    "unparsedRows": [],
+    "total": "15,18",
+    "date": "2026-11-20 15:09",
+    "vatNumber": "02275030233",
+    "note": "The speck 'se' goes with its line. Date read '20-11-2926 15:99'. P.IVA read 'PIG22 75030233', fixed through the check digit."
+  },
   "languages": ["ita", "eng"],
   "imageWidth": 2082,
   "imageHeight": 3000,

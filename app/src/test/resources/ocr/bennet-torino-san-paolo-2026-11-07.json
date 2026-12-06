@@ -1,6 +1,23 @@
 {
   "version": 1,
   "source": "Bennet, Torino San Paolo, 07/11/2026. Exported from OcrDebugScreen with engine line info: PSM single column, deskew -2.8 deg, binarize on, languages ita+eng. Items and discounts sum to 19,59 (= PAGAMENTO ELETTRONICO); the large condensed total is misread as 19,9 and RESTO / IMPORTO PAGATO are not detected. Has the VAT legend B: 4%, C: 10%.",
+  "expected": {
+    "items": [
+      {"name": "CONT .LEGGEREZZA G", "price": "2,99", "discount": "0,90", "code": "353406", "vatRate": 4.0,
+        "note": "VAT letters resolved through the 'B: IVA 4,0%' / 'C: IVA 10,0%' legend."},
+      {"name": "LASAGNE RAGU SOIA BENN G", "price": "2,99", "vatRate": 10.0},
+      {"name": "HUMMUS ZORBAS GR 200", "price": "2,98", "code": "084"},
+      {"name": "BIA COUSCOUS MEDIO INT G", "price": "2,29", "discount": "0,46"},
+      {"name": "GERMOGLI DI SOIA G 150", "price": "1,39"},
+      {"name": "INSALATA MISTA BUSTA G 1", "price": "0,99"},
+      {"name": "FOCACCIA CIPOLLA", "price": "2,49", "code": "303"},
+      {"name": "CORNETTO VEGANO CEREALI", "price": "2,14"},
+      {"name": "KINDER BUENOWHITET2X3 GR", "price": "2,69"}
+    ],
+    "total": "19,59",
+    "date": "2026-11-07 09:40",
+    "vatNumber": "07071700152"
+  },
   "languages": ["ita", "eng"],
   "imageWidth": 1749,
   "imageHeight": 2727,

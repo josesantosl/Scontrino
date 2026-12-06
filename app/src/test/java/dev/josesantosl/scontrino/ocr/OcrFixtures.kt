@@ -1,6 +1,7 @@
 package dev.josesantosl.scontrino.ocr
 
 import org.json.JSONObject
+import java.io.File
 
 /**
  * Loads real receipts exported from the OCR debug screen ("Copy JSON") and saved
@@ -9,11 +10,20 @@ import org.json.JSONObject
  */
 object OcrFixtures {
 
-    fun words(name: String): List<OcrWord> {
+    fun json(name: String): JSONObject {
         val stream = javaClass.classLoader!!.getResourceAsStream("ocr/$name.json")
             ?: error("Fixture not found: ocr/$name.json")
-        val json = JSONObject(stream.bufferedReader().use { it.readText() })
-        val words = json.getJSONArray("words")
+        return JSONObject(stream.bufferedReader().use { it.readText() })
+    }
+
+    /** Names of all the fixtures, without ".json". */
+    fun names(): List<String> {
+        val dir = File(javaClass.classLoader!!.getResource("ocr")!!.toURI())
+        return dir.listFiles { file -> file.extension == "json" }!!.map { it.nameWithoutExtension }.sorted()
+    }
+
+    fun words(name: String): List<OcrWord> {
+        val words = json(name).getJSONArray("words")
         return (0 until words.length()).map { i ->
             val word = words.getJSONObject(i)
             val box = word.getJSONArray("box")

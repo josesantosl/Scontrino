@@ -1,6 +1,19 @@
 {
   "version": 1,
   "source": "Carrefour Market, Torino Corso Rosselli 110, 09/11/2026 19:55. Exported from OcrDebugScreen with engine line info: PSM single column, languages ita+eng. Printed items: DRINK SOIA CRF BIO 1 2,19 (VAT 22,00), FARINA\"00\" CRF KG1 1,58 (VAT 4,00) preceded by its own quantity line '2 x 0,79', SEITAN NATURALE GR90 4,29 (VAT 10,00); total 8,06. Misreads: the flour's VAT '4,00' landed on the quantity line as '04,00'; the VAT column header 'IVA' (printed '%IVA') read 'XIva'; 'Torino' in the POS line read 'Tortno'. Noise at the left edge of every line ('Bs #', 'Ed', 'fi i', 'è =', ...) comes from something next to the receipt in the photo. The masked card number was replaced by a made-up one of the same format.",
+  "expected": {
+    "items": [
+      {"name": "DRINK SOIA CRF BIO 1", "price": "2,19", "vatRate": 22.0},
+      {"name": "FARINA\"00\" CRF KG1", "price": "1,58", "quantity": 2, "vatRate": 4.0,
+        "note": "'2 x 0,79' is printed on its own line, before the flour. Its VAT 4,00 slid onto that quantity line."},
+      {"name": "SEITAN NATURALE GR90", "price": "4,29", "vatRate": 10.0}
+    ],
+    "unparsedRows": [],
+    "total": "8,06",
+    "date": "2026-11-09 19:55",
+    "vatNumber": "02924950963",
+    "note": "The VAT column holds plain numbers ('22,00'). 'DI CUI IVA 0,84' is VAT included in the prices, not added to them."
+  },
   "languages": ["ita", "eng"],
   "imageWidth": 1770,
   "imageHeight": 2598,

@@ -1,6 +1,26 @@
 {
   "version": 1,
   "source": "Same receipt as bennet-torino-san-paolo-2026-12-05, retaken held in the hand (thumb over the VAT legend and the date), shared from the beta. Again names and prices split into side-by-side engine lines. Misreads: KNORR read KNGRR (first) and MINESTR, (first two), TERPOLLO read TERPCLLO, Sconto read Scanto (the minus of -0,43 kept), 2,19 C read 2,19 €; TOTALE COMPLESSIVO € 24,75 read TOTALE COMPLESSIVO 6 / CAO, DI CUI IVA 2.82 read 2.62.",
+  "expected": {
+    "items": [
+      {"name": "KNGRR MINESTR, VERDURE GR", "price": "1,95", "note": "Printed KNORR MINESTR.VERDURE (all four)."},
+      {"name": "KNORR MINESTR, VERDURE GR", "price": "1,95"},
+      {"name": "KNORR MINESTR. VERDURE GR", "price": "1,95"},
+      {"name": "KNORR MINESTR. VERDURE GR", "price": "1,95"},
+      {"name": "HUMMUS SAGLIO BENNET GR", "price": "2,19"},
+      {"name": "CLEMENTINE RETE KG1", "price": "1,98"},
+      {"name": "FELIX DELI MOMENTS POL G", "price": "1,99"},
+      {"name": "CATISFACTION POLLO GR 1", "price": "3,99"},
+      {"name": "FELIX PARTYMIX GRILL GR", "price": "1,44"},
+      {"name": "NOODLES TERPCLLO KNORR G", "price": "1,42", "discount": "0,43",
+        "note": "Printed TERPOLLO; the discount line read 'Scanto Art. 30%  -0,43'."},
+      {"name": "PIZZA POMODORISSIM", "price": "2,34", "code": "285"},
+      {"name": "FOCACCIA CIPOLLA", "price": "2,03", "code": "303"}
+    ],
+    "total": "24,75",
+    "vatNumber": "07071700152",
+    "note": "The large '24,75' read 'CAO': the payment lines give the total. P.IVA read 'P.IVA ° 07071700152' (a speck after the label), on a curved line."
+  },
   "languages": [
     "ita",
     "eng"

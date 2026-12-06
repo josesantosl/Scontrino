@@ -1,6 +1,16 @@
 {
   "version": 1,
   "source": "Tal Apotheke (Trebbus, Germany), 30.01.2019 14:33. Public IXOS test receipt (ixos-testdaten.de; customer 'Max Musterkunde' is a placeholder), scanned, not a phone photo. Exported from OcrDebugScreen with engine line info, languages eng+deu. First German receipt. No column header; the item is printed on two lines: '1 * IBU 400 AKUT 1A PHARMA FTA 50St' (count before the name) and '03045316  Einzelpreis  EUR  9,45' (PZN article code, unit price). The total is 'Summe  EUR 9,45', followed by 'Nettosumme', 'incl. MWST 19,00 %  EUR 1,51', 'gegeben bar  EUR 9,45', 'zurück  EUR 0,00'. Tax id 'USt-IdNr.: DE000000000'. Misreads: 'IXOS' as 'Ix0S', 'www.' as 'wwH.', 'DE000000000' as 'DEO00000000', 'incl.' as 'inci.', 'für' as 'fiir'.",
+  "expected": {
+    "items": [
+      {"name": "IBU 400 AKUT 1A PHARMA FTA 50St", "price": "9,45", "code": "03045316", "rows": [13, 14],
+        "note": "'1 * IBU 400 ...' / '03045316  Einzelpreis  EUR 9,45'."}
+    ],
+    "total": "9,45",
+    "date": "2019-01-30 14:33",
+    "vatNumber": "DE000000000",
+    "note": "'Summe' closes the item list; 'Nettosumme' and 'incl. MWST' are not totals. 'USt-IdNr.: DEO00000000': the slashed zero read as O."
+  },
   "languages": ["eng", "deu"],
   "imageWidth": 1200,
   "imageHeight": 2228,

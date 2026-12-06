@@ -1,6 +1,24 @@
 {
   "version": 1,
   "source": "Same Lidl Torino receipt as lidl-torino-2026-08-17.json, re-read with engine line info: PSM single column, bright-region crop only (thumb and fabric left in), deskew + binarize on, languages ita+eng. Now reads COLA 0,55 and the date right; misreads FALAFEL PICCANTE 1,99 as 11,99 and DI CUI IVA 1,82 as 4,82.",
+  "expected": {
+    "items": [
+      {"name": "SUCCO DI ARANCIA", "price": "3,49", "vatRate": 22.0},
+      {"name": "COLA", "price": "0,55"},
+      {"name": "FALAFEL AGLIO", "price": "1,99"},
+      {"name": "FALAFEL PICCANTE", "price": "1,99", "correctedFrom": "11,99",
+        "note": "Read 11,99: the only price one digit away from making the total add up."},
+      {"name": "CRACKERS INTEGRALI", "price": "1,19"},
+      {"name": "PASTA ISTANTANEA", "price": "1,99"},
+      {"name": "VASETTI SPEZIE CURRY", "price": "2,49"},
+      {"name": "HUMMUS CURRY", "price": "1,19"},
+      {"name": "NIPPON QUADRATINI", "price": "1,79"}
+    ],
+    "total": "16,67",
+    "date": "2026-08-17 17:24",
+    "vatNumber": "02275030233",
+    "note": "P.IVA printed PI02275030233, read PIQ2275030233."
+  },
   "languages": ["ita", "eng"],
   "imageWidth": 1851,
   "imageHeight": 2547,

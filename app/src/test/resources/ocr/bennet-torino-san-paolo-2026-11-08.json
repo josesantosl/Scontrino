@@ -1,6 +1,19 @@
 {
   "version": 1,
   "source": "Bennet, Torino San Paolo, 08/11/2026 14:30. Exported from OcrDebugScreen with engine line info: PSM single column, languages eng+ita. Read cleanly, large total included (8,90): items and the discount add up to it. VAT legend D: 22%, C: 10%. Bag names end with a 'P' printed by the store.",
+  "expected": {
+    "items": [
+      {"name": "SACC.UMIDO BENNET 10LT P", "price": "1,50", "vatRate": 22.0},
+      {"name": "SAC .TRASP.BENNET 110LT P", "price": "1,99", "vatRate": 22.0},
+      {"name": "SOYADRINK CLASSICO LT 1", "price": "2,49", "discount": "0,75", "vatRate": 22.0},
+      {"name": "VERDURE ORTO PASTELLA", "price": "2,32", "vatRate": 10.0},
+      {"name": "PIZZA POMODORISSIM", "price": "1,35", "code": "265", "vatRate": 10.0}
+    ],
+    "total": "8,90",
+    "date": "2026-11-08 14:30",
+    "vatNumber": "07071700152",
+    "note": "VAT legend 'D: IVA 22,0%' / 'C: IVA 10,0%'."
+  },
   "languages": ["eng", "ita"],
   "imageWidth": 1854,
   "imageHeight": 2541,

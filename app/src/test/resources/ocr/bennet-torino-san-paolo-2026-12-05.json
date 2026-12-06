@@ -1,6 +1,26 @@
 {
   "version": 1,
-  "source": "Bennet Torino San Paolo, date cut off at the bottom of the photo. Shared from the beta (scan review), engine line info, PSM single column, languages ita+eng. Photo on a metal counter, slight tilt: names and prices come out as separate engine lines. Printed: KNORR MINESTR.VERDURE GR 1,95 C (x4) / HUMMUS SAGLIO BENNET GR 2,19 C / CLEMENTINE RETE KG1 1,98 B / FELIX DELI MOMENTS POL G 1,99 D / CATISFACTION POLLO GR 1 3,99 D / FELIX PARTYMIX GRILL GR 1,44 D / NOODLES TERPOLLO KNORR G 1,42 C / Sconto Art. 30% -0,43 / 285 PIZZA POMODORISSIM 2,34 C / 303 FOCACCIA CIPOLLA 2,03 C; total 24,75, DI CUI IVA 2.82. Misreads: MINESTR. read MINESTR, (3 of 4), DELI read DELT, 3,99 read 3/99, the discount -0,43 read 0,43 (no minus), the VAT letters C/B/D read £, 8, 0, €; TOTALE COMPLESSIVO read TTT, DI CUI IVA 2.82 read 2.62; specks ae/os after the first item. The Bennet Club card number was already masked on the receipt (own card).",
+  "source": "Bennet Torino San Paolo, date cut off at the bottom of the photo. Kept next to the sharper retake on purpose: it is the only real case of prices read before their names and of a discount read without its minus. Shared from the beta (scan review), engine line info, PSM single column, languages ita+eng. Photo on a metal counter, slight tilt: names and prices come out as separate engine lines. Printed: KNORR MINESTR.VERDURE GR 1,95 C (x4) / HUMMUS SAGLIO BENNET GR 2,19 C / CLEMENTINE RETE KG1 1,98 B / FELIX DELI MOMENTS POL G 1,99 D / CATISFACTION POLLO GR 1 3,99 D / FELIX PARTYMIX GRILL GR 1,44 D / NOODLES TERPOLLO KNORR G 1,42 C / Sconto Art. 30% -0,43 / 285 PIZZA POMODORISSIM 2,34 C / 303 FOCACCIA CIPOLLA 2,03 C; total 24,75, DI CUI IVA 2.82. Misreads: MINESTR. read MINESTR, (3 of 4), DELI read DELT, 3,99 read 3/99, the discount -0,43 read 0,43 (no minus), the VAT letters C/B/D read £, 8, 0, €; TOTALE COMPLESSIVO read TTT, DI CUI IVA 2.82 read 2.62; specks ae/os after the first item. The Bennet Club card number was already masked on the receipt (own card).",
+  "expected": {
+    "items": [
+      {"name": "KNORR MINESTR, VERDURE GR", "price": "1,95", "note": "Printed MINESTR.VERDURE (all four)."},
+      {"name": "KNORR MINESTR, VERDURE GR", "price": "1,95"},
+      {"name": "KNORR MINESTR. VERDURE GR", "price": "1,95"},
+      {"name": "KNORR MINESTR, VERDURE GR", "price": "1,95"},
+      {"name": "HUMMUS SAGLIO BENNET GR", "price": "2,19"},
+      {"name": "CLEMENTINE RETE kG1", "price": "1,98"},
+      {"name": "FELIX DELT MOMENTS POL G", "price": "1,99", "note": "Printed DELI."},
+      {"name": "CATISFACTION POLLO GR 1", "price": "3,99", "note": "Price read '3/99'."},
+      {"name": "FELIX PARTYMIX GRILL GR", "price": "1,44"},
+      {"name": "NOODLES TERPOLLO KNORR G", "price": "1,42", "discount": "0,43",
+        "note": "'Sconto Art, 30  0,43': printed 'Sconto Art. 30%  -0,43', read without its minus."},
+      {"name": "PIZZA POMODORISSIM", "price": "2,34", "code": "285"},
+      {"name": "FOCACCIA CIPOLLA", "price": "2,03", "code": "303"}
+    ],
+    "total": "24,75",
+    "vatNumber": "07071700152",
+    "note": "The engine split each printed line in two, name and price, side by side; from the pizza on the price came first. Joined back by ReceiptRowBuilder. 'TOTALE COMPLESSIVO 24,75' was lost (read 'TTT', a speck): the items end at 'DI CUI IVA' and the payment line gives the total."
+  },
   "languages": [
     "ita",
     "eng"
