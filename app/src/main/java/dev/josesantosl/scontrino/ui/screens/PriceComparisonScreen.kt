@@ -296,7 +296,10 @@ private fun StorePriceItem(
         )
 
         Text(
-            text = stringResource(R.string.compare_paid, Money.format(row.price, LocalCurrency.current)),
+            text = stringResource(
+                R.string.compare_paid,
+                Money.format(Money.roundUpToCents(row.price), LocalCurrency.current),
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

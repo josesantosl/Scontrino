@@ -281,6 +281,21 @@ class ReceiptParserTest {
     }
 
     @Test
+    fun `a subtotal that names the tax is not the tax`() {
+        // Items misread: 5,10 plus the subtotal 2,20 happens to make what was paid, 7,30.
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("PAN", "5.10"),
+                row("Subtotal sin IVA", "2.20"),
+                row("IVA 15%", "0.33"),
+                row("TOTAL", "7.30"),
+            )
+        )
+        assertNull(parsed.taxCents)
+        assertFalse(parsed.isConsistent)
+    }
+
+    @Test
     fun `VAT included in the prices is not added`() {
         val parsed = ReceiptParser.parse(
             listOf(

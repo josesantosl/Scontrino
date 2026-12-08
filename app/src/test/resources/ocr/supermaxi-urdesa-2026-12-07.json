@@ -1,0 +1,3070 @@
+{
+  "version": 1,
+  "source": "Supermaxi Urdesa, Guayaquil (Corporación Favorita), 07/12/2026, no date printed on the photographed part. Shared from the beta (scan review), languages spa+eng, held on a dark leather sofa, top of the receipt folded back. Columns Descripción / Cantidad / Pre.Uni (4 decimals) / Pre.Tot; prices exclude IVA, taxed lines end in 'I' (read as '1' glued to the total, or 'rt*'). 'Tarifa 0 54,59' and 'Tarifa 15 48,26' are the subtotals per VAT rate, 'Subtotal sin IVA 102,85', '15% IVA 7,24', 'TOTAL 110,09'; the printed line totals add up to 102,86 (rounded one by one). Misreads: JURIS read URIS, 2.82 read 2.32 (FUNDA BASURA B), 0.35 read 0.30 (YUPI CHEESE), the RUC 1790016919001 split by a space.",
+  "expected": {
+    "items": [
+      {"name": "URIS SALCH, COCTAT", "price": "33,61", "quantity": 5, "note": "Printed JURIS SALCH.COCTAI."},
+      {"name": "PACIFIC SALMON POR", "price": "11,24"},
+      {"name": "BOLSA COSTAL LINEA", "price": "0,89", "quantity": 3, "note": "'0,89I' read '0,89rt*'."},
+      {"name": "BACI CHOCOLATE EST", "price": "6,37", "note": "'6.37I' read '6.371'."},
+      {"name": "SAN CARLOS AZUCAR", "price": "1,19", "note": "SAN starts left of the indented 'Descripción'."},
+      {"name": "MAGGI MOSTAZA DOYP", "price": "0,97"},
+      {"name": "SX. SALSA DE TOMATE", "price": "4,82", "quantity": 2},
+      {"name": "PERLA BEBE DETER.L", "price": "12,67"},
+      {"name": "SX, FUNDA BASURA B", "price": "2,82", "quantity": 6, "correctedFrom": "2,32", "note": "6 x 0,4696 = 2,82."},
+      {"name": "CONDIMENSA MIX DE", "price": "4,49"},
+      {"name": "MANABI VENTRESCA E", "price": "4,06", "quantity": 2},
+      {"name": "REPOSTERO OLIVE RE", "price": "2,61"},
+      {"name": "REPOSTERO OLIVE RE", "price": "2,61"},
+      {"name": "SX, FUNDA BASURA I", "price": "9,96", "quantity": 5},
+      {"name": "SUEROX UVA", "price": "2,29"},
+      {"name": "YUPI CHEESE", "price": "0,35", "quantity": 2, "correctedFrom": "0,30", "note": "2 x 0,1739 = 0,35."},
+      {"name": "SX.MOLDE DE ALUMIN", "price": "1,91", "quantity": 2}
+    ],
+    "total": "110,09",
+    "tax": "7,23",
+    "note": "Printed IVA 7,24: the items add up to 102,86, a cent over the printed subtotal, so the tax takes the cent and the receipt adds up to what was paid."
+  },
+  "languages": [
+    "spa",
+    "eng"
+  ],
+  "imageWidth": 1335,
+  "imageHeight": 3000,
+  "meanConfidence": 74,
+  "rows": [
+    {
+      "text": "a a  HN  a",
+      "segments": [
+        "a a",
+        "HN",
+        "a"
+      ],
+      "box": [
+        170,
+        0,
+        1104,
+        42
+      ]
+    },
+    {
+      "text": "Stok  ~  ,  Po;  :  i)",
+      "segments": [
+        "Stok",
+        "~",
+        ",",
+        "Po;",
+        ":",
+        "i)"
+      ],
+      "box": [
+        2,
+        42,
+        979,
+        73
+      ]
+    },
+    {
+      "text": "a  >  E  fi  gy  NN  po  ”T",
+      "segments": [
+        "a",
+        ">",
+        "E",
+        "fi",
+        "gy",
+        "NN",
+        "po",
+        "”T"
+      ],
+      "box": [
+        14,
+        66,
+        1056,
+        111
+      ]
+    },
+    {
+      "text": "t . 4  avadios ap door pd ps",
+      "segments": [
+        "t . 4",
+        "avadios ap door pd ps"
+      ],
+      "box": [
+        2,
+        331,
+        545,
+        405
+      ]
+    },
+    {
+      "text": ">  o CURIOS oo",
+      "segments": [
+        ">",
+        "o CURIOS oo"
+      ],
+      "box": [
+        15,
+        617,
+        950,
+        683
+      ]
+    },
+    {
+      "text": "a  CREDITO: 0.00",
+      "segments": [
+        "a",
+        "CREDITO: 0.00"
+      ],
+      "box": [
+        12,
+        698,
+        518,
+        737
+      ]
+    },
+    {
+      "text": "oo  Pinpad",
+      "segments": [
+        "oo",
+        "Pinpad"
+      ],
+      "box": [
+        5,
+        751,
+        318,
+        796
+      ]
+    },
+    {
+      "text": "_  AUTORI PINPAD =236983",
+      "segments": [
+        "_",
+        "AUTORI PINPAD =236983"
+      ],
+      "box": [
+        0,
+        796,
+        623,
+        833
+      ]
+    },
+    {
+      "text": ">  x SUPERMAXI URDESA *",
+      "segments": [
+        ">",
+        "x SUPERMAXI URDESA *"
+      ],
+      "box": [
+        1,
+        842,
+        928,
+        878
+      ]
+    },
+    {
+      "text": "-  DIRECCION SUCURSAL :",
+      "segments": [
+        "-",
+        "DIRECCION SUCURSAL :"
+      ],
+      "box": [
+        9,
+        865,
+        905,
+        918
+      ]
+    },
+    {
+      "text": "i  LAS LOMAS Y AV DEL BOTARISMO",
+      "segments": [
+        "i",
+        "LAS LOMAS Y AV DEL BOTARISMO"
+      ],
+      "box": [
+        106,
+        908,
+        1013,
+        953
+      ]
+    },
+    {
+      "text": "GUAYAQUIL - ECUADOR",
+      "segments": [
+        "GUAYAQUIL - ECUADOR"
+      ],
+      "box": [
+        514,
+        953,
+        908,
+        987
+      ]
+    },
+    {
+      "text": ".  MATRIZ:",
+      "segments": [
+        ".",
+        "MATRIZ:"
+      ],
+      "box": [
+        6,
+        995,
+        774,
+        1033
+      ]
+    },
+    {
+      "text": "\"  i  CORPORACION FAVORITA C.A.",
+      "segments": [
+        "\"",
+        "i",
+        "CORPORACION FAVORITA C.A."
+      ],
+      "box": [
+        0,
+        1034,
+        965,
+        1077
+      ]
+    },
+    {
+      "text": ";  AV. GENERAL ENRIQUEZ VIA COTOGCHOA",
+      "segments": [
+        ";",
+        "AV. GENERAL ENRIQUEZ VIA COTOGCHOA"
+      ],
+      "box": [
+        2,
+        1076,
+        1081,
+        1118
+      ]
+    },
+    {
+      "text": "SANGOLQUI ~ ECUADOR",
+      "segments": [
+        "SANGOLQUI ~ ECUADOR"
+      ],
+      "box": [
+        506,
+        1123,
+        908,
+        1162
+      ]
+    },
+    {
+      "text": "RUC : 179001691 9001",
+      "segments": [
+        "RUC : 179001691 9001"
+      ],
+      "box": [
+        525,
+        1170,
+        879,
+        1210
+      ]
+    },
+    {
+      "text": "|  Descripción  Cantidad  Pre. Uni  Pre. Tot",
+      "segments": [
+        "|",
+        "Descripción",
+        "Cantidad",
+        "Pre. Uni",
+        "Pre. Tot"
+      ],
+      "box": [
+        68,
+        1223,
+        1258,
+        1394
+      ]
+    },
+    {
+      "text": "URIS SALCH, COCTAT  5  6,7220  33.61",
+      "segments": [
+        "URIS SALCH, COCTAT",
+        "5",
+        "6,7220",
+        "33.61"
+      ],
+      "box": [
+        156,
+        1366,
+        1253,
+        1406
+      ]
+    },
+    {
+      "text": "PACIFIC SALMON POR  1  11.2400  11.24",
+      "segments": [
+        "PACIFIC SALMON POR",
+        "1",
+        "11.2400",
+        "11.24"
+      ],
+      "box": [
+        155,
+        1417,
+        1261,
+        1457
+      ]
+    },
+    {
+      "text": "|  BOLSA COSTAL LINEA  3  0,2957  0,89rt*",
+      "segments": [
+        "|",
+        "BOLSA COSTAL LINEA",
+        "3",
+        "0,2957",
+        "0,89rt*"
+      ],
+      "box": [
+        0,
+        1466,
+        1335,
+        1510
+      ]
+    },
+    {
+      "text": "BACI CHOCOLATE EST  1  6,3739  6.371",
+      "segments": [
+        "BACI CHOCOLATE EST",
+        "1",
+        "6,3739",
+        "6.371"
+      ],
+      "box": [
+        155,
+        1516,
+        1280,
+        1556
+      ]
+    },
+    {
+      "text": "SAN CARLOS AZUCAR  1  1,1900  1.19 E",
+      "segments": [
+        "SAN CARLOS AZUCAR",
+        "1",
+        "1,1900",
+        "1.19 E"
+      ],
+      "box": [
+        155,
+        1563,
+        1333,
+        1613
+      ]
+    },
+    {
+      "text": "MAGGI MOSTAZA DOYP  1  0.9739  0.971 8 |",
+      "segments": [
+        "MAGGI MOSTAZA DOYP",
+        "1",
+        "0.9739",
+        "0.971 8 |"
+      ],
+      "box": [
+        157,
+        1611,
+        1335,
+        1660
+      ]
+    },
+    {
+      "text": "SX. SALSA DE TOMATE  2  2,4087  4,821",
+      "segments": [
+        "SX. SALSA DE TOMATE",
+        "2",
+        "2,4087",
+        "4,821"
+      ],
+      "box": [
+        160,
+        1662,
+        1273,
+        1699
+      ]
+    },
+    {
+      "text": "PERLA BEBE DETER.L  1  12.6696  12.671",
+      "segments": [
+        "PERLA BEBE DETER.L",
+        "1",
+        "12.6696",
+        "12.671"
+      ],
+      "box": [
+        163,
+        1707,
+        1272,
+        1745
+      ]
+    },
+    {
+      "text": "SX, FUNDA BASURA B  6  0.4696  2.321",
+      "segments": [
+        "SX, FUNDA BASURA B",
+        "6",
+        "0.4696",
+        "2.321"
+      ],
+      "box": [
+        163,
+        1753,
+        1276,
+        1788
+      ]
+    },
+    {
+      "text": "CONDIMENSA MIX DE  1  4.4900  4.49",
+      "segments": [
+        "CONDIMENSA MIX DE",
+        "1",
+        "4.4900",
+        "4.49"
+      ],
+      "box": [
+        155,
+        1798,
+        1260,
+        1848
+      ]
+    },
+    {
+      "text": "MANABI VENTRESCA E  2  2.0300  4,06",
+      "segments": [
+        "MANABI VENTRESCA E",
+        "2",
+        "2.0300",
+        "4,06"
+      ],
+      "box": [
+        147,
+        1846,
+        1264,
+        1899
+      ]
+    },
+    {
+      "text": "REPOSTERO OLIVE RE  1  2.6087  2.611",
+      "segments": [
+        "REPOSTERO OLIVE RE",
+        "1",
+        "2.6087",
+        "2.611"
+      ],
+      "box": [
+        141,
+        1894,
+        1289,
+        1941
+      ]
+    },
+    {
+      "text": "REPOSTERO OLIVE RE  1  2.6087  2.611",
+      "segments": [
+        "REPOSTERO OLIVE RE",
+        "1",
+        "2.6087",
+        "2.611"
+      ],
+      "box": [
+        135,
+        1945,
+        1293,
+        1993
+      ]
+    },
+    {
+      "text": "SX, FUNDA BASURA I  5  1,9913  9.961",
+      "segments": [
+        "SX, FUNDA BASURA I",
+        "5",
+        "1,9913",
+        "9.961"
+      ],
+      "box": [
+        130,
+        1995,
+        1297,
+        2043
+      ]
+    },
+    {
+      "text": "SUEROX UVA  1  2.2870  2.291",
+      "segments": [
+        "SUEROX UVA",
+        "1",
+        "2.2870",
+        "2.291"
+      ],
+      "box": [
+        124,
+        2046,
+        1301,
+        2105
+      ]
+    },
+    {
+      "text": "YUPI CHEESE  2  0.1739  0.301",
+      "segments": [
+        "YUPI CHEESE",
+        "2",
+        "0.1739",
+        "0.301"
+      ],
+      "box": [
+        121,
+        2097,
+        1305,
+        2150
+      ]
+    },
+    {
+      "text": "|  SX.MOLDE DE ALUMIN  2  0,9565  1,911",
+      "segments": [
+        "|",
+        "SX.MOLDE DE ALUMIN",
+        "2",
+        "0,9565",
+        "1,911"
+      ],
+      "box": [
+        35,
+        2151,
+        1309,
+        2207
+      ]
+    },
+    {
+      "text": "Tarifa 0  :  54,59",
+      "segments": [
+        "Tarifa 0",
+        ":",
+        "54,59"
+      ],
+      "box": [
+        492,
+        2391,
+        1280,
+        2444
+      ]
+    },
+    {
+      "text": "Tarifa 15  48.26",
+      "segments": [
+        "Tarifa 15",
+        "48.26"
+      ],
+      "box": [
+        489,
+        2451,
+        1284,
+        2503
+      ]
+    },
+    {
+      "text": "Subtotal sin IVA ;  102,85",
+      "segments": [
+        "Subtotal sin IVA ;",
+        "102,85"
+      ],
+      "box": [
+        484,
+        2507,
+        1288,
+        2565
+      ]
+    },
+    {
+      "text": "15% IVA  :  7,24",
+      "segments": [
+        "15% IVA",
+        ":",
+        "7,24"
+      ],
+      "box": [
+        484,
+        2570,
+        1291,
+        2629
+      ]
+    },
+    {
+      "text": "TOTAL  110.09",
+      "segments": [
+        "TOTAL",
+        "110.09"
+      ],
+      "box": [
+        479,
+        2631,
+        1296,
+        2692
+      ]
+    },
+    {
+      "text": "AV  Ámerican Doress  110.09",
+      "segments": [
+        "AV",
+        "Ámerican Doress",
+        "110.09"
+      ],
+      "box": [
+        288,
+        2820,
+        1201,
+        2870
+      ]
+    },
+    {
+      "text": "CAMBIO USD  .00",
+      "segments": [
+        "CAMBIO USD",
+        ".00"
+      ],
+      "box": [
+        492,
+        2878,
+        1199,
+        2922
+      ]
+    },
+    {
+      "text": "a  kN",
+      "segments": [
+        "a",
+        "kN"
+      ],
+      "box": [
+        76,
+        2964,
+        1335,
+        2999
+      ]
+    }
+  ],
+  "words": [
+    {
+      "text": "a",
+      "confidence": 0.22642135620117188,
+      "box": [
+        170,
+        1,
+        675,
+        33
+      ],
+      "line": 0
+    },
+    {
+      "text": "a",
+      "confidence": 41.762123107910156,
+      "box": [
+        491,
+        0,
+        513,
+        42
+      ],
+      "line": 0
+    },
+    {
+      "text": "HN",
+      "confidence": 41.3653564453125,
+      "box": [
+        733,
+        5,
+        774,
+        27
+      ],
+      "line": 0
+    },
+    {
+      "text": "a",
+      "confidence": 81.27949523925781,
+      "box": [
+        1054,
+        24,
+        1104,
+        38
+      ],
+      "line": 0
+    },
+    {
+      "text": "Stok",
+      "confidence": 14.669685363769531,
+      "box": [
+        2,
+        59,
+        85,
+        73
+      ],
+      "line": 1
+    },
+    {
+      "text": "~",
+      "confidence": 74.52120971679688,
+      "box": [
+        403,
+        47,
+        426,
+        57
+      ],
+      "line": 1
+    },
+    {
+      "text": ",",
+      "confidence": 26.03559112548828,
+      "box": [
+        533,
+        70,
+        535,
+        73
+      ],
+      "line": 1
+    },
+    {
+      "text": "Po;",
+      "confidence": 31.619977951049805,
+      "box": [
+        661,
+        49,
+        729,
+        65
+      ],
+      "line": 1
+    },
+    {
+      "text": ":",
+      "confidence": 77.38850402832031,
+      "box": [
+        849,
+        42,
+        852,
+        50
+      ],
+      "line": 1
+    },
+    {
+      "text": "i)",
+      "confidence": 37.91804885864258,
+      "box": [
+        964,
+        45,
+        979,
+        70
+      ],
+      "line": 1
+    },
+    {
+      "text": "a",
+      "confidence": 21.569290161132812,
+      "box": [
+        14,
+        70,
+        71,
+        111
+      ],
+      "line": 2
+    },
+    {
+      "text": ">",
+      "confidence": 87.3927001953125,
+      "box": [
+        328,
+        68,
+        345,
+        77
+      ],
+      "line": 2
+    },
+    {
+      "text": "E",
+      "confidence": 5.342111587524414,
+      "box": [
+        490,
+        82,
+        534,
+        96
+      ],
+      "line": 2
+    },
+    {
+      "text": "fi",
+      "confidence": 77.2276611328125,
+      "box": [
+        581,
+        76,
+        626,
+        103
+      ],
+      "line": 2
+    },
+    {
+      "text": "gy",
+      "confidence": 47.57046127319336,
+      "box": [
+        726,
+        66,
+        728,
+        78
+      ],
+      "line": 2
+    },
+    {
+      "text": "NN",
+      "confidence": 9.098224639892578,
+      "box": [
+        820,
+        69,
+        851,
+        105
+      ],
+      "line": 2
+    },
+    {
+      "text": "po",
+      "confidence": 5.480356216430664,
+      "box": [
+        976,
+        78,
+        979,
+        98
+      ],
+      "line": 2
+    },
+    {
+      "text": "”T",
+      "confidence": 5.480356216430664,
+      "box": [
+        1036,
+        70,
+        1056,
+        80
+      ],
+      "line": 2
+    },
+    {
+      "text": "t",
+      "confidence": 0,
+      "box": [
+        2,
+        374,
+        9,
+        387
+      ],
+      "line": 3
+    },
+    {
+      "text": ".",
+      "confidence": 0,
+      "box": [
+        18,
+        334,
+        49,
+        405
+      ],
+      "line": 3
+    },
+    {
+      "text": "4",
+      "confidence": 35.10383987426758,
+      "box": [
+        62,
+        331,
+        72,
+        366
+      ],
+      "line": 3
+    },
+    {
+      "text": "avadios",
+      "confidence": 30.04471206665039,
+      "box": [
+        243,
+        367,
+        368,
+        395
+      ],
+      "line": 3
+    },
+    {
+      "text": "ap",
+      "confidence": 73.59223175048828,
+      "box": [
+        377,
+        369,
+        410,
+        396
+      ],
+      "line": 3
+    },
+    {
+      "text": "door",
+      "confidence": 0,
+      "box": [
+        419,
+        362,
+        511,
+        397
+      ],
+      "line": 3
+    },
+    {
+      "text": "pd",
+      "confidence": 0,
+      "box": [
+        485,
+        354,
+        506,
+        401
+      ],
+      "line": 3
+    },
+    {
+      "text": "ps",
+      "confidence": 67.40672302246094,
+      "box": [
+        521,
+        370,
+        545,
+        397
+      ],
+      "line": 3
+    },
+    {
+      "text": ">",
+      "confidence": 18.368396759033203,
+      "box": [
+        15,
+        617,
+        58,
+        654
+      ],
+      "line": 4
+    },
+    {
+      "text": "o",
+      "confidence": 18.675336837768555,
+      "box": [
+        208,
+        663,
+        473,
+        671
+      ],
+      "line": 4
+    },
+    {
+      "text": "CURIOS",
+      "confidence": 15.671672821044922,
+      "box": [
+        496,
+        646,
+        598,
+        683
+      ],
+      "line": 4
+    },
+    {
+      "text": "oo",
+      "confidence": 32.342063903808594,
+      "box": [
+        621,
+        657,
+        950,
+        666
+      ],
+      "line": 4
+    },
+    {
+      "text": "a",
+      "confidence": 17.990846633911133,
+      "box": [
+        12,
+        707,
+        43,
+        718
+      ],
+      "line": 5
+    },
+    {
+      "text": "CREDITO:",
+      "confidence": 91.04936981201172,
+      "box": [
+        253,
+        701,
+        408,
+        737
+      ],
+      "line": 5
+    },
+    {
+      "text": "0.00",
+      "confidence": 96.13383483886719,
+      "box": [
+        437,
+        698,
+        518,
+        735
+      ],
+      "line": 5
+    },
+    {
+      "text": "oo",
+      "confidence": 0,
+      "box": [
+        5,
+        754,
+        51,
+        796
+      ],
+      "line": 6
+    },
+    {
+      "text": "Pinpad",
+      "confidence": 91.86431121826172,
+      "box": [
+        196,
+        751,
+        318,
+        789
+      ],
+      "line": 6
+    },
+    {
+      "text": "_",
+      "confidence": 25.02878189086914,
+      "box": [
+        0,
+        798,
+        44,
+        808
+      ],
+      "line": 7
+    },
+    {
+      "text": "AUTORI",
+      "confidence": 83.7886962890625,
+      "box": [
+        202,
+        799,
+        320,
+        833
+      ],
+      "line": 7
+    },
+    {
+      "text": "PINPAD",
+      "confidence": 83.7886962890625,
+      "box": [
+        342,
+        797,
+        462,
+        833
+      ],
+      "line": 7
+    },
+    {
+      "text": "=236983",
+      "confidence": 92.34455871582031,
+      "box": [
+        485,
+        796,
+        623,
+        832
+      ],
+      "line": 7
+    },
+    {
+      "text": ">",
+      "confidence": 0,
+      "box": [
+        1,
+        864,
+        28,
+        878
+      ],
+      "line": 8
+    },
+    {
+      "text": "x",
+      "confidence": 34.84620666503906,
+      "box": [
+        524,
+        851,
+        542,
+        869
+      ],
+      "line": 8
+    },
+    {
+      "text": "SUPERMAXI",
+      "confidence": 91.67058563232422,
+      "box": [
+        563,
+        843,
+        743,
+        873
+      ],
+      "line": 8
+    },
+    {
+      "text": "URDESA",
+      "confidence": 92.55782318115234,
+      "box": [
+        766,
+        842,
+        887,
+        871
+      ],
+      "line": 8
+    },
+    {
+      "text": "*",
+      "confidence": 88.51165771484375,
+      "box": [
+        910,
+        847,
+        928,
+        865
+      ],
+      "line": 8
+    },
+    {
+      "text": "-",
+      "confidence": 64.79620361328125,
+      "box": [
+        9,
+        901,
+        16,
+        906
+      ],
+      "line": 9
+    },
+    {
+      "text": "DIRECCION",
+      "confidence": 93.18757629394531,
+      "box": [
+        520,
+        883,
+        703,
+        910
+      ],
+      "line": 9
+    },
+    {
+      "text": "SUCURSAL",
+      "confidence": 91.51018524169922,
+      "box": [
+        724,
+        882,
+        901,
+        908
+      ],
+      "line": 9
+    },
+    {
+      "text": ":",
+      "confidence": 92.60831451416016,
+      "box": [
+        887,
+        865,
+        905,
+        918
+      ],
+      "line": 9
+    },
+    {
+      "text": "i",
+      "confidence": 37.38393783569336,
+      "box": [
+        106,
+        908,
+        113,
+        953
+      ],
+      "line": 10
+    },
+    {
+      "text": "LAS",
+      "confidence": 96.43400573730469,
+      "box": [
+        435,
+        921,
+        496,
+        948
+      ],
+      "line": 10
+    },
+    {
+      "text": "LOMAS",
+      "confidence": 92.71248626708984,
+      "box": [
+        517,
+        919,
+        619,
+        947
+      ],
+      "line": 10
+    },
+    {
+      "text": "Y",
+      "confidence": 92.71248626708984,
+      "box": [
+        641,
+        919,
+        660,
+        946
+      ],
+      "line": 10
+    },
+    {
+      "text": "AV",
+      "confidence": 95.08940124511719,
+      "box": [
+        681,
+        919,
+        722,
+        945
+      ],
+      "line": 10
+    },
+    {
+      "text": "DEL",
+      "confidence": 91.13794708251953,
+      "box": [
+        743,
+        919,
+        804,
+        945
+      ],
+      "line": 10
+    },
+    {
+      "text": "BOTARISMO",
+      "confidence": 91.13794708251953,
+      "box": [
+        827,
+        914,
+        1013,
+        944
+      ],
+      "line": 10
+    },
+    {
+      "text": "GUAYAQUIL",
+      "confidence": 90.56820678710938,
+      "box": [
+        514,
+        955,
+        699,
+        987
+      ],
+      "line": 11
+    },
+    {
+      "text": "-",
+      "confidence": 79.70057678222656,
+      "box": [
+        722,
+        968,
+        741,
+        972
+      ],
+      "line": 11
+    },
+    {
+      "text": "ECUADOR",
+      "confidence": 96.40869140625,
+      "box": [
+        763,
+        953,
+        908,
+        984
+      ],
+      "line": 11
+    },
+    {
+      "text": ".",
+      "confidence": 81.37784576416016,
+      "box": [
+        6,
+        1028,
+        12,
+        1033
+      ],
+      "line": 12
+    },
+    {
+      "text": "MATRIZ:",
+      "confidence": 90.2686538696289,
+      "box": [
+        637,
+        995,
+        774,
+        1028
+      ],
+      "line": 12
+    },
+    {
+      "text": "\"",
+      "confidence": 2.456521987915039,
+      "box": [
+        0,
+        1046,
+        8,
+        1053
+      ],
+      "line": 13
+    },
+    {
+      "text": "i",
+      "confidence": 53.123172760009766,
+      "box": [
+        92,
+        1040,
+        97,
+        1077
+      ],
+      "line": 13
+    },
+    {
+      "text": "CORPORACION",
+      "confidence": 91.82759857177734,
+      "box": [
+        447,
+        1038,
+        676,
+        1072
+      ],
+      "line": 13
+    },
+    {
+      "text": "FAVORITA",
+      "confidence": 89.64463806152344,
+      "box": [
+        698,
+        1035,
+        866,
+        1070
+      ],
+      "line": 13
+    },
+    {
+      "text": "C.A.",
+      "confidence": 90.2733154296875,
+      "box": [
+        888,
+        1034,
+        965,
+        1066
+      ],
+      "line": 13
+    },
+    {
+      "text": ";",
+      "confidence": 15.504312515258789,
+      "box": [
+        2,
+        1114,
+        7,
+        1117
+      ],
+      "line": 14
+    },
+    {
+      "text": "AV.",
+      "confidence": 94.8966293334961,
+      "box": [
+        361,
+        1085,
+        414,
+        1118
+      ],
+      "line": 14
+    },
+    {
+      "text": "GENERAL",
+      "confidence": 92.74625396728516,
+      "box": [
+        445,
+        1083,
+        590,
+        1117
+      ],
+      "line": 14
+    },
+    {
+      "text": "ENRIQUEZ",
+      "confidence": 87.62908935546875,
+      "box": [
+        613,
+        1080,
+        780,
+        1115
+      ],
+      "line": 14
+    },
+    {
+      "text": "VIA",
+      "confidence": 93.25175476074219,
+      "box": [
+        803,
+        1079,
+        866,
+        1113
+      ],
+      "line": 14
+    },
+    {
+      "text": "COTOGCHOA",
+      "confidence": 90.86396026611328,
+      "box": [
+        888,
+        1076,
+        1081,
+        1112
+      ],
+      "line": 14
+    },
+    {
+      "text": "SANGOLQUI",
+      "confidence": 89.90814208984375,
+      "box": [
+        506,
+        1125,
+        693,
+        1162
+      ],
+      "line": 15
+    },
+    {
+      "text": "~",
+      "confidence": 85.79269409179688,
+      "box": [
+        718,
+        1138,
+        738,
+        1146
+      ],
+      "line": 15
+    },
+    {
+      "text": "ECUADOR",
+      "confidence": 95.76080322265625,
+      "box": [
+        760,
+        1123,
+        908,
+        1160
+      ],
+      "line": 15
+    },
+    {
+      "text": "RUC",
+      "confidence": 72.40631103515625,
+      "box": [
+        525,
+        1172,
+        581,
+        1210
+      ],
+      "line": 16
+    },
+    {
+      "text": ":",
+      "confidence": 72.40631103515625,
+      "box": [
+        597,
+        1182,
+        602,
+        1203
+      ],
+      "line": 16
+    },
+    {
+      "text": "179001691",
+      "confidence": 72.28781127929688,
+      "box": [
+        618,
+        1171,
+        793,
+        1210
+      ],
+      "line": 16
+    },
+    {
+      "text": "9001",
+      "confidence": 72.28781127929688,
+      "box": [
+        810,
+        1170,
+        879,
+        1208
+      ],
+      "line": 16
+    },
+    {
+      "text": "|",
+      "confidence": 91.12002563476562,
+      "box": [
+        68,
+        1223,
+        79,
+        1394
+      ],
+      "line": 17
+    },
+    {
+      "text": "Descripción",
+      "confidence": 93.86277770996094,
+      "box": [
+        224,
+        1269,
+        458,
+        1309
+      ],
+      "line": 17
+    },
+    {
+      "text": "Cantidad",
+      "confidence": 96.59809112548828,
+      "box": [
+        609,
+        1268,
+        779,
+        1306
+      ],
+      "line": 17
+    },
+    {
+      "text": "Pre.",
+      "confidence": 11.392793655395508,
+      "box": [
+        867,
+        1268,
+        944,
+        1307
+      ],
+      "line": 17
+    },
+    {
+      "text": "Uni",
+      "confidence": 11.392793655395508,
+      "box": [
+        954,
+        1267,
+        1013,
+        1304
+      ],
+      "line": 17
+    },
+    {
+      "text": "Pre.",
+      "confidence": 16.673431396484375,
+      "box": [
+        1107,
+        1266,
+        1186,
+        1304
+      ],
+      "line": 17
+    },
+    {
+      "text": "Tot",
+      "confidence": 16.673431396484375,
+      "box": [
+        1198,
+        1266,
+        1258,
+        1303
+      ],
+      "line": 17
+    },
+    {
+      "text": "URIS",
+      "confidence": 34.57927322387695,
+      "box": [
+        156,
+        1367,
+        262,
+        1405
+      ],
+      "line": 18
+    },
+    {
+      "text": "SALCH,",
+      "confidence": 72.18019104003906,
+      "box": [
+        285,
+        1367,
+        405,
+        1405
+      ],
+      "line": 18
+    },
+    {
+      "text": "COCTAT",
+      "confidence": 88.51885223388672,
+      "box": [
+        421,
+        1367,
+        540,
+        1406
+      ],
+      "line": 18
+    },
+    {
+      "text": "5",
+      "confidence": 89.57571411132812,
+      "box": [
+        715,
+        1366,
+        735,
+        1405
+      ],
+      "line": 18
+    },
+    {
+      "text": "6,7220",
+      "confidence": 90.03762817382812,
+      "box": [
+        866,
+        1366,
+        996,
+        1406
+      ],
+      "line": 18
+    },
+    {
+      "text": "33.61",
+      "confidence": 94.755859375,
+      "box": [
+        1152,
+        1366,
+        1253,
+        1405
+      ],
+      "line": 18
+    },
+    {
+      "text": "PACIFIC",
+      "confidence": 95.15921020507812,
+      "box": [
+        155,
+        1417,
+        305,
+        1455
+      ],
+      "line": 19
+    },
+    {
+      "text": "SALMON",
+      "confidence": 94.46280670166016,
+      "box": [
+        328,
+        1417,
+        455,
+        1456
+      ],
+      "line": 19
+    },
+    {
+      "text": "POR",
+      "confidence": 93.84197998046875,
+      "box": [
+        479,
+        1417,
+        542,
+        1455
+      ],
+      "line": 19
+    },
+    {
+      "text": "1",
+      "confidence": 96.47330474853516,
+      "box": [
+        717,
+        1417,
+        727,
+        1456
+      ],
+      "line": 19
+    },
+    {
+      "text": "11.2400",
+      "confidence": 89.13103485107422,
+      "box": [
+        847,
+        1417,
+        995,
+        1456
+      ],
+      "line": 19
+    },
+    {
+      "text": "11.24",
+      "confidence": 88.41606903076172,
+      "box": [
+        1154,
+        1417,
+        1261,
+        1457
+      ],
+      "line": 19
+    },
+    {
+      "text": "|",
+      "confidence": 76.50820922851562,
+      "box": [
+        0,
+        1497,
+        1,
+        1510
+      ],
+      "line": 20
+    },
+    {
+      "text": "BOLSA",
+      "confidence": 93.10993194580078,
+      "box": [
+        155,
+        1466,
+        261,
+        1504
+      ],
+      "line": 20
+    },
+    {
+      "text": "COSTAL",
+      "confidence": 90.39471435546875,
+      "box": [
+        284,
+        1466,
+        412,
+        1505
+      ],
+      "line": 20
+    },
+    {
+      "text": "LINEA",
+      "confidence": 95.9356918334961,
+      "box": [
+        435,
+        1466,
+        542,
+        1505
+      ],
+      "line": 20
+    },
+    {
+      "text": "3",
+      "confidence": 96.89607238769531,
+      "box": [
+        715,
+        1467,
+        735,
+        1505
+      ],
+      "line": 20
+    },
+    {
+      "text": "0,2957",
+      "confidence": 79.86264038085938,
+      "box": [
+        866,
+        1467,
+        995,
+        1507
+      ],
+      "line": 20
+    },
+    {
+      "text": "0,89rt*",
+      "confidence": 35.612396240234375,
+      "box": [
+        1173,
+        1468,
+        1335,
+        1505
+      ],
+      "line": 20
+    },
+    {
+      "text": "BACI",
+      "confidence": 92.25104522705078,
+      "box": [
+        155,
+        1516,
+        237,
+        1552
+      ],
+      "line": 21
+    },
+    {
+      "text": "CHOCOLATE",
+      "confidence": 96.1983871459961,
+      "box": [
+        263,
+        1517,
+        455,
+        1553
+      ],
+      "line": 21
+    },
+    {
+      "text": "EST",
+      "confidence": 96.57976531982422,
+      "box": [
+        479,
+        1517,
+        541,
+        1554
+      ],
+      "line": 21
+    },
+    {
+      "text": "1",
+      "confidence": 96.52190399169922,
+      "box": [
+        717,
+        1517,
+        727,
+        1555
+      ],
+      "line": 21
+    },
+    {
+      "text": "6,3739",
+      "confidence": 95.65082550048828,
+      "box": [
+        866,
+        1517,
+        995,
+        1556
+      ],
+      "line": 21
+    },
+    {
+      "text": "6.371",
+      "confidence": 91.55231475830078,
+      "box": [
+        1172,
+        1518,
+        1280,
+        1554
+      ],
+      "line": 21
+    },
+    {
+      "text": "SAN",
+      "confidence": 95.93856048583984,
+      "box": [
+        155,
+        1565,
+        219,
+        1603
+      ],
+      "line": 22
+    },
+    {
+      "text": "CARLOS",
+      "confidence": 95.88372039794922,
+      "box": [
+        242,
+        1565,
+        370,
+        1603
+      ],
+      "line": 22
+    },
+    {
+      "text": "AZUCAR",
+      "confidence": 93.60231018066406,
+      "box": [
+        393,
+        1565,
+        520,
+        1603
+      ],
+      "line": 22
+    },
+    {
+      "text": "1",
+      "confidence": 86.63265991210938,
+      "box": [
+        717,
+        1565,
+        727,
+        1603
+      ],
+      "line": 22
+    },
+    {
+      "text": "1,1900",
+      "confidence": 91.47481536865234,
+      "box": [
+        868,
+        1566,
+        994,
+        1604
+      ],
+      "line": 22
+    },
+    {
+      "text": "1.19",
+      "confidence": 93.51470184326172,
+      "box": [
+        1174,
+        1567,
+        1258,
+        1604
+      ],
+      "line": 22
+    },
+    {
+      "text": "E",
+      "confidence": 81.96945190429688,
+      "box": [
+        1294,
+        1563,
+        1333,
+        1613
+      ],
+      "line": 22
+    },
+    {
+      "text": "MAGGI",
+      "confidence": 92.35496520996094,
+      "box": [
+        157,
+        1614,
+        262,
+        1651
+      ],
+      "line": 23
+    },
+    {
+      "text": "MOSTAZA",
+      "confidence": 93.28357696533203,
+      "box": [
+        286,
+        1614,
+        436,
+        1651
+      ],
+      "line": 23
+    },
+    {
+      "text": "DOYP",
+      "confidence": 91.5299301147461,
+      "box": [
+        458,
+        1614,
+        543,
+        1651
+      ],
+      "line": 23
+    },
+    {
+      "text": "1",
+      "confidence": 97.00137329101562,
+      "box": [
+        717,
+        1615,
+        728,
+        1651
+      ],
+      "line": 23
+    },
+    {
+      "text": "0.9739",
+      "confidence": 93.75459289550781,
+      "box": [
+        866,
+        1614,
+        994,
+        1652
+      ],
+      "line": 23
+    },
+    {
+      "text": "0.971",
+      "confidence": 57.18631362915039,
+      "box": [
+        1169,
+        1615,
+        1276,
+        1651
+      ],
+      "line": 23
+    },
+    {
+      "text": "8",
+      "confidence": 72.0371322631836,
+      "box": [
+        1287,
+        1611,
+        1300,
+        1660
+      ],
+      "line": 23
+    },
+    {
+      "text": "|",
+      "confidence": 66.32099914550781,
+      "box": [
+        1327,
+        1648,
+        1335,
+        1654
+      ],
+      "line": 23
+    },
+    {
+      "text": "SX.",
+      "confidence": 0,
+      "box": [
+        160,
+        1662,
+        216,
+        1697
+      ],
+      "line": 24
+    },
+    {
+      "text": "SALSA",
+      "confidence": 0,
+      "box": [
+        225,
+        1662,
+        331,
+        1699
+      ],
+      "line": 24
+    },
+    {
+      "text": "DE",
+      "confidence": 93.377197265625,
+      "box": [
+        353,
+        1662,
+        395,
+        1698
+      ],
+      "line": 24
+    },
+    {
+      "text": "TOMATE",
+      "confidence": 93.377197265625,
+      "box": [
+        417,
+        1662,
+        544,
+        1698
+      ],
+      "line": 24
+    },
+    {
+      "text": "2",
+      "confidence": 86.12703704833984,
+      "box": [
+        716,
+        1662,
+        736,
+        1697
+      ],
+      "line": 24
+    },
+    {
+      "text": "2,4087",
+      "confidence": 85.28124237060547,
+      "box": [
+        865,
+        1662,
+        993,
+        1698
+      ],
+      "line": 24
+    },
+    {
+      "text": "4,821",
+      "confidence": 91.99871063232422,
+      "box": [
+        1168,
+        1662,
+        1273,
+        1698
+      ],
+      "line": 24
+    },
+    {
+      "text": "PERLA",
+      "confidence": 96.22999572753906,
+      "box": [
+        163,
+        1709,
+        269,
+        1745
+      ],
+      "line": 25
+    },
+    {
+      "text": "BEBE",
+      "confidence": 89.16340637207031,
+      "box": [
+        292,
+        1709,
+        376,
+        1744
+      ],
+      "line": 25
+    },
+    {
+      "text": "DETER.L",
+      "confidence": 86.45369720458984,
+      "box": [
+        397,
+        1708,
+        545,
+        1743
+      ],
+      "line": 25
+    },
+    {
+      "text": "1",
+      "confidence": 95.37863159179688,
+      "box": [
+        718,
+        1707,
+        728,
+        1742
+      ],
+      "line": 25
+    },
+    {
+      "text": "12.6696",
+      "confidence": 91.91978454589844,
+      "box": [
+        846,
+        1708,
+        992,
+        1741
+      ],
+      "line": 25
+    },
+    {
+      "text": "12.671",
+      "confidence": 92.81254577636719,
+      "box": [
+        1147,
+        1708,
+        1272,
+        1743
+      ],
+      "line": 25
+    },
+    {
+      "text": "SX,",
+      "confidence": 84.81083679199219,
+      "box": [
+        163,
+        1754,
+        216,
+        1788
+      ],
+      "line": 26
+    },
+    {
+      "text": "FUNDA",
+      "confidence": 92.99406433105469,
+      "box": [
+        246,
+        1755,
+        353,
+        1788
+      ],
+      "line": 26
+    },
+    {
+      "text": "BASURA",
+      "confidence": 89.14928436279297,
+      "box": [
+        375,
+        1754,
+        502,
+        1788
+      ],
+      "line": 26
+    },
+    {
+      "text": "B",
+      "confidence": 91.42046356201172,
+      "box": [
+        523,
+        1754,
+        543,
+        1787
+      ],
+      "line": 26
+    },
+    {
+      "text": "6",
+      "confidence": 96.643310546875,
+      "box": [
+        715,
+        1754,
+        735,
+        1786
+      ],
+      "line": 26
+    },
+    {
+      "text": "0.4696",
+      "confidence": 90.5495834350586,
+      "box": [
+        865,
+        1753,
+        994,
+        1787
+      ],
+      "line": 26
+    },
+    {
+      "text": "2.321",
+      "confidence": 78.8095474243164,
+      "box": [
+        1168,
+        1755,
+        1276,
+        1788
+      ],
+      "line": 26
+    },
+    {
+      "text": "CONDIMENSA",
+      "confidence": 92.44503784179688,
+      "box": [
+        155,
+        1799,
+        369,
+        1848
+      ],
+      "line": 27
+    },
+    {
+      "text": "MIX",
+      "confidence": 94.79998016357422,
+      "box": [
+        391,
+        1798,
+        456,
+        1835
+      ],
+      "line": 27
+    },
+    {
+      "text": "DE",
+      "confidence": 69.02324676513672,
+      "box": [
+        477,
+        1798,
+        520,
+        1834
+      ],
+      "line": 27
+    },
+    {
+      "text": "1",
+      "confidence": 96.33782958984375,
+      "box": [
+        717,
+        1799,
+        727,
+        1838
+      ],
+      "line": 27
+    },
+    {
+      "text": "4.4900",
+      "confidence": 89.902099609375,
+      "box": [
+        866,
+        1799,
+        995,
+        1839
+      ],
+      "line": 27
+    },
+    {
+      "text": "4.49",
+      "confidence": 85.41331481933594,
+      "box": [
+        1173,
+        1801,
+        1260,
+        1838
+      ],
+      "line": 27
+    },
+    {
+      "text": "MANABI",
+      "confidence": 78.49058532714844,
+      "box": [
+        147,
+        1846,
+        277,
+        1899
+      ],
+      "line": 28
+    },
+    {
+      "text": "VENTRESCA",
+      "confidence": 90.18498229980469,
+      "box": [
+        301,
+        1846,
+        495,
+        1885
+      ],
+      "line": 28
+    },
+    {
+      "text": "E",
+      "confidence": 96.92652130126953,
+      "box": [
+        517,
+        1846,
+        539,
+        1884
+      ],
+      "line": 28
+    },
+    {
+      "text": "2",
+      "confidence": 96.83124542236328,
+      "box": [
+        713,
+        1847,
+        734,
+        1885
+      ],
+      "line": 28
+    },
+    {
+      "text": "2.0300",
+      "confidence": 94.64684295654297,
+      "box": [
+        866,
+        1848,
+        997,
+        1886
+      ],
+      "line": 28
+    },
+    {
+      "text": "4,06",
+      "confidence": 96.03176879882812,
+      "box": [
+        1176,
+        1850,
+        1264,
+        1889
+      ],
+      "line": 28
+    },
+    {
+      "text": "REPOSTERO",
+      "confidence": 91.02166748046875,
+      "box": [
+        141,
+        1894,
+        339,
+        1934
+      ],
+      "line": 29
+    },
+    {
+      "text": "OLIVE",
+      "confidence": 96.25148010253906,
+      "box": [
+        361,
+        1896,
+        470,
+        1936
+      ],
+      "line": 29
+    },
+    {
+      "text": "RE",
+      "confidence": 96.29361724853516,
+      "box": [
+        492,
+        1896,
+        536,
+        1937
+      ],
+      "line": 29
+    },
+    {
+      "text": "1",
+      "confidence": 94.49742126464844,
+      "box": [
+        715,
+        1898,
+        725,
+        1937
+      ],
+      "line": 29
+    },
+    {
+      "text": "2.6087",
+      "confidence": 94.80802917480469,
+      "box": [
+        867,
+        1898,
+        997,
+        1940
+      ],
+      "line": 29
+    },
+    {
+      "text": "2.611",
+      "confidence": 92.3889389038086,
+      "box": [
+        1179,
+        1901,
+        1289,
+        1941
+      ],
+      "line": 29
+    },
+    {
+      "text": "REPOSTERO",
+      "confidence": 85.78324890136719,
+      "box": [
+        135,
+        1945,
+        335,
+        1984
+      ],
+      "line": 30
+    },
+    {
+      "text": "OLIVE",
+      "confidence": 92.05601501464844,
+      "box": [
+        357,
+        1946,
+        467,
+        1985
+      ],
+      "line": 30
+    },
+    {
+      "text": "RE",
+      "confidence": 96.94046783447266,
+      "box": [
+        489,
+        1947,
+        534,
+        1988
+      ],
+      "line": 30
+    },
+    {
+      "text": "1",
+      "confidence": 94.6620864868164,
+      "box": [
+        714,
+        1949,
+        724,
+        1988
+      ],
+      "line": 30
+    },
+    {
+      "text": "2.6087",
+      "confidence": 93.22283935546875,
+      "box": [
+        867,
+        1950,
+        999,
+        1990
+      ],
+      "line": 30
+    },
+    {
+      "text": "2.611",
+      "confidence": 93.4224853515625,
+      "box": [
+        1181,
+        1953,
+        1293,
+        1993
+      ],
+      "line": 30
+    },
+    {
+      "text": "SX,",
+      "confidence": 78.09713745117188,
+      "box": [
+        130,
+        1995,
+        186,
+        2033
+      ],
+      "line": 31
+    },
+    {
+      "text": "FUNDA",
+      "confidence": 96.53218841552734,
+      "box": [
+        218,
+        1995,
+        330,
+        2037
+      ],
+      "line": 31
+    },
+    {
+      "text": "BASURA",
+      "confidence": 96.02303314208984,
+      "box": [
+        353,
+        1997,
+        486,
+        2038
+      ],
+      "line": 31
+    },
+    {
+      "text": "I",
+      "confidence": 95.1534652709961,
+      "box": [
+        511,
+        1998,
+        529,
+        2036
+      ],
+      "line": 31
+    },
+    {
+      "text": "5",
+      "confidence": 92.74405670166016,
+      "box": [
+        710,
+        1999,
+        731,
+        2039
+      ],
+      "line": 31
+    },
+    {
+      "text": "1,9913",
+      "confidence": 96.21321105957031,
+      "box": [
+        869,
+        2001,
+        1001,
+        2042
+      ],
+      "line": 31
+    },
+    {
+      "text": "9.961",
+      "confidence": 93.89315795898438,
+      "box": [
+        1184,
+        2005,
+        1297,
+        2043
+      ],
+      "line": 31
+    },
+    {
+      "text": "SUEROX",
+      "confidence": 90.8079605102539,
+      "box": [
+        124,
+        2046,
+        259,
+        2086
+      ],
+      "line": 32
+    },
+    {
+      "text": "UVA",
+      "confidence": 90.28309631347656,
+      "box": [
+        281,
+        2047,
+        349,
+        2105
+      ],
+      "line": 32
+    },
+    {
+      "text": "1",
+      "confidence": 96.38898468017578,
+      "box": [
+        712,
+        2050,
+        723,
+        2092
+      ],
+      "line": 32
+    },
+    {
+      "text": "2.2870",
+      "confidence": 90.39496612548828,
+      "box": [
+        868,
+        2052,
+        1003,
+        2094
+      ],
+      "line": 32
+    },
+    {
+      "text": "2.291",
+      "confidence": 88.78829193115234,
+      "box": [
+        1187,
+        2056,
+        1301,
+        2096
+      ],
+      "line": 32
+    },
+    {
+      "text": "YUPI",
+      "confidence": 79.07718658447266,
+      "box": [
+        121,
+        2097,
+        207,
+        2139
+      ],
+      "line": 33
+    },
+    {
+      "text": "CHEESE",
+      "confidence": 95.74169921875,
+      "box": [
+        231,
+        2099,
+        368,
+        2141
+      ],
+      "line": 33
+    },
+    {
+      "text": "2",
+      "confidence": 96.9219741821289,
+      "box": [
+        709,
+        2102,
+        730,
+        2144
+      ],
+      "line": 33
+    },
+    {
+      "text": "0.1739",
+      "confidence": 91.70638275146484,
+      "box": [
+        868,
+        2105,
+        1004,
+        2148
+      ],
+      "line": 33
+    },
+    {
+      "text": "0.301",
+      "confidence": 70.23703002929688,
+      "box": [
+        1191,
+        2108,
+        1305,
+        2150
+      ],
+      "line": 33
+    },
+    {
+      "text": "|",
+      "confidence": 77.10489654541016,
+      "box": [
+        35,
+        2183,
+        37,
+        2186
+      ],
+      "line": 34
+    },
+    {
+      "text": "SX.MOLDE",
+      "confidence": 21.070480346679688,
+      "box": [
+        113,
+        2151,
+        295,
+        2195
+      ],
+      "line": 34
+    },
+    {
+      "text": "DE",
+      "confidence": 81.95885467529297,
+      "box": [
+        318,
+        2153,
+        364,
+        2195
+      ],
+      "line": 34
+    },
+    {
+      "text": "ALUMIN",
+      "confidence": 83.57331085205078,
+      "box": [
+        386,
+        2154,
+        524,
+        2198
+      ],
+      "line": 34
+    },
+    {
+      "text": "2",
+      "confidence": 80.66581726074219,
+      "box": [
+        708,
+        2157,
+        729,
+        2198
+      ],
+      "line": 34
+    },
+    {
+      "text": "0,9565",
+      "confidence": 72.29399871826172,
+      "box": [
+        869,
+        2159,
+        1006,
+        2202
+      ],
+      "line": 34
+    },
+    {
+      "text": "1,911",
+      "confidence": 72.36710357666016,
+      "box": [
+        1195,
+        2162,
+        1309,
+        2207
+      ],
+      "line": 34
+    },
+    {
+      "text": "Tarifa",
+      "confidence": 92.59569549560547,
+      "box": [
+        492,
+        2391,
+        631,
+        2436
+      ],
+      "line": 35
+    },
+    {
+      "text": "0",
+      "confidence": 93.21538543701172,
+      "box": [
+        656,
+        2393,
+        678,
+        2435
+      ],
+      "line": 35
+    },
+    {
+      "text": ":",
+      "confidence": 3.1764602661132812,
+      "box": [
+        903,
+        2406,
+        909,
+        2434
+      ],
+      "line": 35
+    },
+    {
+      "text": "54,59",
+      "confidence": 87.68070983886719,
+      "box": [
+        1159,
+        2399,
+        1280,
+        2444
+      ],
+      "line": 35
+    },
+    {
+      "text": "Tarifa",
+      "confidence": 95.87313842773438,
+      "box": [
+        489,
+        2451,
+        629,
+        2495
+      ],
+      "line": 36
+    },
+    {
+      "text": "15",
+      "confidence": 95.5101547241211,
+      "box": [
+        658,
+        2452,
+        701,
+        2495
+      ],
+      "line": 36
+    },
+    {
+      "text": "48.26",
+      "confidence": 68.36344909667969,
+      "box": [
+        1163,
+        2460,
+        1284,
+        2503
+      ],
+      "line": 36
+    },
+    {
+      "text": "Subtotal",
+      "confidence": 96.45539093017578,
+      "box": [
+        484,
+        2507,
+        670,
+        2556
+      ],
+      "line": 37
+    },
+    {
+      "text": "sin",
+      "confidence": 96.23258972167969,
+      "box": [
+        701,
+        2516,
+        772,
+        2559
+      ],
+      "line": 37
+    },
+    {
+      "text": "IVA",
+      "confidence": 92.88835906982422,
+      "box": [
+        801,
+        2512,
+        870,
+        2560
+      ],
+      "line": 37
+    },
+    {
+      "text": ";",
+      "confidence": 85.91743469238281,
+      "box": [
+        904,
+        2525,
+        910,
+        2560
+      ],
+      "line": 37
+    },
+    {
+      "text": "102,85",
+      "confidence": 89.72559356689453,
+      "box": [
+        1143,
+        2517,
+        1288,
+        2565
+      ],
+      "line": 37
+    },
+    {
+      "text": "15%",
+      "confidence": 92.81807708740234,
+      "box": [
+        484,
+        2570,
+        551,
+        2618
+      ],
+      "line": 38
+    },
+    {
+      "text": "IVA",
+      "confidence": 88.28337860107422,
+      "box": [
+        580,
+        2571,
+        650,
+        2620
+      ],
+      "line": 38
+    },
+    {
+      "text": ":",
+      "confidence": 40.260498046875,
+      "box": [
+        905,
+        2587,
+        910,
+        2618
+      ],
+      "line": 38
+    },
+    {
+      "text": "7,24",
+      "confidence": 80.44430541992188,
+      "box": [
+        1193,
+        2580,
+        1291,
+        2629
+      ],
+      "line": 38
+    },
+    {
+      "text": "TOTAL",
+      "confidence": 96.50894927978516,
+      "box": [
+        479,
+        2631,
+        598,
+        2681
+      ],
+      "line": 39
+    },
+    {
+      "text": "110.09",
+      "confidence": 91.569580078125,
+      "box": [
+        1150,
+        2642,
+        1296,
+        2692
+      ],
+      "line": 39
+    },
+    {
+      "text": "AV",
+      "confidence": 94.05989074707031,
+      "box": [
+        288,
+        2820,
+        342,
+        2868
+      ],
+      "line": 40
+    },
+    {
+      "text": "Ámerican",
+      "confidence": 79.38202667236328,
+      "box": [
+        491,
+        2825,
+        695,
+        2870
+      ],
+      "line": 40
+    },
+    {
+      "text": "Doress",
+      "confidence": 78.66842651367188,
+      "box": [
+        720,
+        2830,
+        897,
+        2869
+      ],
+      "line": 40
+    },
+    {
+      "text": "110.09",
+      "confidence": 95.2569580078125,
+      "box": [
+        1053,
+        2829,
+        1201,
+        2866
+      ],
+      "line": 40
+    },
+    {
+      "text": "CAMBIO",
+      "confidence": 92.53287506103516,
+      "box": [
+        492,
+        2882,
+        644,
+        2917
+      ],
+      "line": 41
+    },
+    {
+      "text": "USD",
+      "confidence": 90.29772186279297,
+      "box": [
+        669,
+        2880,
+        745,
+        2916
+      ],
+      "line": 41
+    },
+    {
+      "text": ".00",
+      "confidence": 61.973388671875,
+      "box": [
+        1130,
+        2878,
+        1199,
+        2922
+      ],
+      "line": 41
+    },
+    {
+      "text": "a",
+      "confidence": 13.854904174804688,
+      "box": [
+        76,
+        2982,
+        121,
+        2988
+      ],
+      "line": 42
+    },
+    {
+      "text": "kN",
+      "confidence": 17.36445426940918,
+      "box": [
+        392,
+        2964,
+        1335,
+        2999
+      ],
+      "line": 42
+    }
+  ],
+  "rawText": "a a HN     a\nStok                ~     ,      Po;      :      i)\na        >     E fi gy   NN    po ”T\nt . 4             avadios ap door pd ps\n>       o CURIOS oo\na          CREDITO: 0.00\noo       Pinpad\n_       AUTORI PINPAD =236983\n>                     x SUPERMAXI URDESA *\n-                   DIRECCION SUCURSAL :\ni               LAS LOMAS Y AV DEL BOTARISMO\n                      GUAYAQUIL - ECUADOR\n.                           MATRIZ:\n\"    i                CORPORACION FAVORITA C.A.\n;           AV. GENERAL ENRIQUEZ VIA COTOGCHOA\n     SANGOLQUI ~ ECUADOR\n                     RUC : 179001691 9001\n|      Descripción       Cantidad    Pre. Uni    Pre. Tot\nURIS SALCH, COCTAT        5      6,7220       33.61\nPACIFIC SALMON POR       1     11.2400       11.24\n|      BOLSA COSTAL LINEA       3      0,2957       0,89rt*\nBACI CHOCOLATE EST        1      6,3739        6.371\nSAN CARLOS AZUCAR         1      1,1900        1.19 E\nMAGGI MOSTAZA DOYP        1      0.9739        0.971 8 |\nSX. SALSA DE TOMATE        2      2,4087        4,821\nPERLA BEBE DETER.L        1     12.6696       12.671\nSX, FUNDA BASURA B        6      0.4696        2.321\nCONDIMENSA MIX DE     1      4.4900        4.49\n    MANABI VENTRESCA E       2     2.0300       4,06\nREPOSTERO OLIVE RE        1      2.6087        2.611\nREPOSTERO OLIVE RE        1      2.6087        2.611\nSX, FUNDA BASURA I       5     1,9913       9.961\nSUEROX UVA               1      2.2870       2.291\nYUPI CHEESE            2     0.1739       0.301\n| SX.MOLDE DE ALUMIN        2      0,9565        1,911\nTarifa 0         :          54,59\nTarifa 15         48.26\nSubtotal sin IVA ;       102,85\n15% IVA           :            7,24\nTOTAL          110.09\nAV       Ámerican Doress        110.09\nCAMBIO USD               .00\na kN"
+}

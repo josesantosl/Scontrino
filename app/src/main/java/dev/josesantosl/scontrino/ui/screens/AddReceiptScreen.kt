@@ -1205,9 +1205,12 @@ data class TypedHeader(val storeName: String, val dateMillis: Long?, val note: S
 /** The fields of an item card the user can change (for the tutorial's item edit phase). */
 private enum class ItemField { NAME, PRICE, SIZE, CATEGORY }
 
-/** Price for the edit field: at least two decimals (5.70, not 5.7), more only if stored. */
+/**
+ * Price for the edit field: two decimals (5.70, not 5.7). A unit price kept with more
+ * (6.722 = 33.61 / 5 from a scan) shows rounded up to the cent, 6.73; it stays exact
+ * underneath until the user types another one.
+ */
 private fun priceText(price: Double): String {
     if (price == 0.0) return ""
-    val value = price.toBigDecimal().stripTrailingZeros()
-    return (if (value.scale() < 2) value.setScale(2) else value).toPlainString()
+    return Money.roundUpToCents(price).toBigDecimal().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
 }

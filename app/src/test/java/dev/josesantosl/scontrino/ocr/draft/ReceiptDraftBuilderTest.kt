@@ -95,6 +95,51 @@ class ReceiptDraftBuilderTest {
     }
 
     @Test
+    fun `supermaxi - a unit price between cents is kept exact`() {
+        val draft = draft("supermaxi-urdesa-2026-12-07")
+
+        // "5  6,7220  33.61": five units at 6,722, which make the line total exactly.
+        val sausages = draft.items.single { it.name.startsWith("URIS SALCH") }
+        assertEquals(5, sausages.quantity)
+        assertEquals(6.722, sausages.price, 1e-9)
+        // "3  0,2957  0,89": 0,89 / 3, no rounding.
+        val bags = draft.items.single { it.name == "BOLSA COSTAL LINEA" }
+        assertEquals(3, bags.quantity)
+        assertEquals(0.89, bags.price * bags.quantity, 1e-9)
+        // Whole cents still split as before: 2 × 2,03.
+        val tuna = draft.items.single { it.name == "MANABI VENTRESCA E" }
+        assertEquals(2, tuna.quantity)
+        assertEquals(2.03, tuna.price, 1e-9)
+
+        // Items 102,86 plus tax 7,23: what was paid.
+        assertEquals(102.86, draft.items.sumOf { it.price * it.quantity }, 1e-9)
+    }
+
+    @Test
+    fun `an unchecked count that does not divide the price stays one unit`() {
+        // A units column "1 CANÓNIGOS  1,19" with the 1 misread as 3: nothing checks it.
+        fun item(quantity: Int, checked: Boolean) = ParsedItem(
+            name = "CANÓNIGOS", code = null, priceCents = 119, quantity = quantity,
+            quantityChecked = checked, priceConfidence = 90f, rowIndex = 0,
+        )
+        fun entry(item: ParsedItem): ItemEntry {
+            val parsed = ParsedReceipt(
+                items = listOf(item), totalCents = 119, date = null, vatNumber = null,
+                headerLines = emptyList(), unparsedRows = emptyList(),
+            )
+            return ReceiptDraftBuilder.build(parsed, stores, emptyList(), categories = emptyList()).items.single()
+        }
+
+        val unchecked = entry(item(quantity = 3, checked = false))
+        assertEquals(1, unchecked.quantity)
+        assertEquals(1.19, unchecked.price, 1e-9)
+        // Checked against a printed unit price, the same line is 3 units at 0,3967.
+        val checked = entry(item(quantity = 3, checked = true))
+        assertEquals(3, checked.quantity)
+        assertEquals(1.19 / 3, checked.price, 1e-9)
+    }
+
+    @Test
     fun `an existing product gives its own name and category`() {
         val farinata = Product(id = 7, name = "Farinata", categoryId = 6)
         val draft = draft("bennet-torino-san-paolo-lines", products = listOf(farinata))

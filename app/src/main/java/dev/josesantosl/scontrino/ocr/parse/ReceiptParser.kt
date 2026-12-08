@@ -14,8 +14,12 @@ import kotlin.math.abs
  * - each item line ends with its price (the rightmost amount), optionally followed
  *   by a VAT letter, and may contain a VAT rate; when the header has a VAT column,
  *   a rate printed as a plain number under it ("2,19  22,00") is not the price;
- * - words left of the header's description column are not part of the receipt
+ * - segments left of the header's description column are not part of the receipt
  *   (whatever lies next to it in the photo);
+ * - where the item rows print quantity, unit price and line total as columns
+ *   ("SAN CARLOS AZUCAR  1  1,1900  1.19", Ecuador), the quantity times the unit
+ *   price checks the line total: it confirms a total with the VAT mark glued on
+ *   ("6.37I" read "6.371") and fixes one misread character ("2.32" for 6 × 0,4696);
  * - a quantity line "2 x 0,79" belongs to the item whose price it multiplies to,
  *   the next one (Carrefour) or the previous one; "Cad 0,99 Pz. 2" (Lidl) always
  *   follows its item, so it is kept even if the unit price is one character off;
@@ -78,8 +82,17 @@ object ReceiptParser {
      * Whole words, so that "OLIO OLIVA" doesn't.
      */
     private val AFTER_ITEMS = Regex(
-        """\b(PAGAMENTO|CONTANTI|BANCOMAT|IMPORTO PAGATO|DI CUI IVA|EFECTIVO|KARTENZAHLUNG|GEGEBEN)\b"""
+        """\b(PAGAMENTO|CONTANTI|BANCOMAT|IMPORTO PAGATO|DI CUI IVA|EFECTIVO|KARTENZAHLUNG|GEGEBEN|TARIFA)\b"""
     )
+
+    /** Quantity column of item rows printed as columns: "1", "12". */
+    private val COLUMN_COUNT = Regex("""^\d{1,3}$""")
+
+    /** Unit price column, with up to four decimals: "6,7220", "0.2957", "2,03". */
+    private val COLUMN_UNIT_PRICE = Regex("""^(\d{1,5})[.,](\d{2,4})$""")
+
+    /** A line total with a VAT mark glued on: "6.37I" read "6.371", "0,89I" read "0,89rt*". */
+    private val MARKED_AMOUNT = Regex("""^(\d{1,5}[.,]\d{2})\S{1,3}$""")
 
     /** Words shorter than this share of the text's usual height are specks, never a name. */
     private const val SPECK_HEIGHT = 0.5
@@ -361,6 +374,10 @@ object ReceiptParser {
         val quantity: Int = 1,
         /** The amount is the price of one unit ("Einzelpreis"), not the line total. */
         val isUnitPrice: Boolean = false,
+        /** The line total as read, when the quantity and unit price columns corrected it. */
+        val readCents: Long? = null,
+        /** [quantity] times the printed unit price makes [cents] (see [ParsedItem.quantityChecked]). */
+        val quantityChecked: Boolean = false,
     ) {
         fun toItem(name: Name) = ParsedItem(
             name = name.text,
@@ -368,13 +385,55 @@ object ReceiptParser {
             // "2 * NAME" / "Einzelpreis 4,50": the line total is both units.
             priceCents = if (isUnitPrice) cents * name.count else cents,
             quantity = if (name.count > 1) name.count else quantity,
+            quantityChecked = quantityChecked && name.count <= 1,
             vatCode = vatCode,
             vatRate = vatRate,
             priceConfidence = priceWord.confidence,
             nameConfidence = name.confidence,
+            correctedFromCents = readCents,
             rowIndex = rowIndex,
             extraRows = listOfNotNull(name.rowIndex),
         )
+    }
+
+    /**
+     * A row printed as columns, name / quantity / unit price / line total
+     * ("BACI CHOCOLATE EST  1  6,3739  6.371"), whose quantity times unit price, rounded
+     * to the cent, is the line total as read or one character away from it. Words after
+     * the line total (VAT marks, specks) are ignored. Null if the row is not like that.
+     */
+    private fun readColumnsLine(row: ReceiptRow, index: Int): Line? {
+        val words = row.words
+        for (i in words.size - 3 downTo 1) {
+            val count = COLUMN_COUNT.matchEntire(words[i].text)?.value?.toLong()?.takeIf { it >= 1 } ?: continue
+            val unit = COLUMN_UNIT_PRICE.matchEntire(words[i + 1].text) ?: continue
+            val (units, decimals) = unit.destructured
+            val unitTenThousandths = units.toLong() * 10_000 + decimals.padEnd(4, '0').toLong()
+            val expected = (count * unitTenThousandths + 50) / 100
+            if (expected <= 0) continue
+            val totalWord = words[i + 2]
+            val read = Amounts.parseCents(totalWord.text)
+                ?: MARKED_AMOUNT.matchEntire(totalWord.text)?.groupValues?.get(1)?.let(Amounts::parseCents)
+                ?: continue
+            val fits = read == expected ||
+                editDistance(Amounts.format(read), Amounts.format(expected)) == 1
+            if (!fits) continue
+            val name = cleanName(words.subList(0, i))
+            if (!name.isValid) continue
+            return Line(
+                cents = expected,
+                priceWord = totalWord,
+                name = name,
+                vatCode = null,
+                vatRate = null,
+                isDiscount = false,
+                rowIndex = index,
+                quantity = count.toInt(),
+                readCents = read.takeIf { it != expected },
+                quantityChecked = true,
+            )
+        }
+        return null
     }
 
     /**
@@ -388,6 +447,7 @@ object ReceiptParser {
         columns: Columns,
         count: Int? = null,
     ): Line? {
+        if (count == null) readColumnsLine(row, index)?.let { return it }
         val words = row.words
         val amounts = words.indices.filter { Amounts.parseCents(words[it].text) != null }
         if (amounts.isEmpty()) return null
@@ -618,12 +678,14 @@ object ReceiptParser {
         private val priceCenter: Double?,
         private val vatCenter: Double?,
     ) {
-        /** The row without words left of the description column; null if nothing is left. */
+        /**
+         * The row without segments lying wholly left of the description column; null if
+         * nothing is left. Whole segments, since names may start left of an indented
+         * header ("SAN CARLOS AZUCAR" under "Descripción").
+         */
         fun trim(row: ReceiptRow): ReceiptRow? {
             val left = descriptionLeft ?: return row
-            val segments = row.segmentWords
-                .map { segment -> segment.filter { it.box.right >= left } }
-                .filter { it.isNotEmpty() }
+            val segments = row.segmentWords.filter { segment -> segment.any { it.box.right >= left } }
             if (segments.isEmpty()) return null
             return ReceiptRow(segments.flatten(), segments)
         }
@@ -756,10 +818,14 @@ object ReceiptParser {
             if (!isTotal && !isPayment || NOT_TOTAL.any { it in line }) null else lastAmount(rows[index])
         }
 
-    /** Amounts of the tax lines from row [from] on: VAT included, or tax to add. */
+    /**
+     * Amounts of the tax lines from row [from] on: VAT included, or tax to add. Subtotals
+     * are not, even when they name the tax ("Subtotal sin IVA 102,85", Ecuador).
+     */
     private fun taxAmounts(rows: List<ReceiptRow>, upper: List<String>, from: Int): List<Long> =
         (from until rows.size).mapNotNull { index ->
-            if (TAX_LINE.any { it in upper[index] }) lastAmount(rows[index]) else null
+            val line = upper[index]
+            if (TAX_LINE.any { it in line } && SUBTOTAL.none { it in line }) lastAmount(rows[index]) else null
         }
 
     /**
@@ -769,11 +835,19 @@ object ReceiptParser {
      * alone already make the total or the payment, so nothing is added. A subtotal
      * equal to the items does not count as paid: "SUBTOTAL 10,00 / TAX 0,80 / TOTAL
      * 10,80" has tax 0,80.
+     *
+     * A cent off is rounding: line totals rounded one by one add up to a cent more or
+     * less than the subtotal the tax was computed on (Ecuador: items 102,86, "Subtotal
+     * 102,85", "IVA 7,24", "TOTAL 110,09"). Then the tax is what was paid minus the
+     * items, so that the receipt adds up to what was paid.
      */
     private fun addedTax(itemsTotal: Long, paid: List<Long>, taxes: List<Long>): Long? {
         if (itemsTotal <= 0 || taxes.isEmpty() || itemsTotal in paid) return null
         val options = if (taxes.size > 1) taxes + taxes.sum() else taxes
-        return options.firstOrNull { tax -> itemsTotal + tax in paid }
+        options.firstOrNull { tax -> itemsTotal + tax in paid }?.let { return it }
+        return options.firstNotNullOfOrNull { tax ->
+            paid.firstOrNull { abs(itemsTotal + tax - it) == 1L }?.let { it - itemsTotal }
+        }
     }
 
     /**

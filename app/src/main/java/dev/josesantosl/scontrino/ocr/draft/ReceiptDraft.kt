@@ -111,17 +111,26 @@ object ReceiptDraftBuilder {
         // product (one misread) still group together.
         val existingByName = mutableMapOf<String, Product>()
         // Items sold by weight only group when they weigh the same.
-        val grouped = linkedMapOf<Triple<String, Long, Double?>, Int>()
-        val rows = mutableMapOf<Triple<String, Long, Double?>, List<Int>>()
-        val corrections = mutableMapOf<Triple<String, Long, Double?>, ItemCorrection>()
+        // Keyed by name, unit price in cents (may have decimals, see below) and weight.
+        val grouped = linkedMapOf<Triple<String, Double, Double?>, Int>()
+        val rows = mutableMapOf<Triple<String, Double, Double?>, List<Int>>()
+        val corrections = mutableMapOf<Triple<String, Double, Double?>, ItemCorrection>()
         for (item in parsed.items) {
             val existing = matcher.match(item.name)
             val name = existing?.name ?: item.name
             if (existing != null) existingByName[name] = existing
             // ItemEntry holds the unit price; a line "2 x 0,79 = 1,58" becomes 2 × 0,79,
-            // unless a discount makes the units differ in price.
-            val perUnit = item.quantity > 1 && item.netCents % item.quantity == 0L
-            val unitCents = if (perUnit) item.netCents / item.quantity else item.netCents
+            // unless a discount makes the units differ in price. Where the parser checked
+            // the quantity against a printed unit price, that price may fall between cents
+            // ("5 × 6,7220 = 33,61", prices before tax): it is kept exact, 6,722, so that
+            // the units still make the line total; the screens show it rounded up to the
+            // cent. An unchecked count that doesn't divide the price ("3" misread for "1")
+            // stays one unit at the line total.
+            val perUnit = item.quantity > 1 && (
+                item.netCents % item.quantity == 0L ||
+                    item.quantityChecked && item.discountCents == 0L
+                )
+            val unitCents = if (perUnit) item.netCents.toDouble() / item.quantity else item.netCents.toDouble()
             val units = if (perUnit) item.quantity else 1
             val key = Triple(name, unitCents, item.weightGrams)
             grouped[key] = (grouped[key] ?: 0) + units

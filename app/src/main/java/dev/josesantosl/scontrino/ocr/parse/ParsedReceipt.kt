@@ -44,6 +44,12 @@ data class ParsedItem(
      */
     val quantity: Int = 1,
     /**
+     * Whether [quantity] times a printed unit price was checked to make [priceCents]
+     * ("5  6,7220  33,61"), so the units may cost a fraction of a cent each. A count
+     * read alone (a units column, "3 CANÓNIGOS  1,19" misread for 1) is not checked.
+     */
+    val quantityChecked: Boolean = false,
+    /**
      * Weight in grams of an item sold by weight, from a line such as
      * "1,378 kg  3,15 €/kg  4,34" (Spain); null when the receipt prints none.
      */

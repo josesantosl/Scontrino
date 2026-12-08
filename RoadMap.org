@@ -414,6 +414,21 @@ CLOSED: [2026-12-03 Thu]
 - Weight lines in pounds ("1.25 lb @ 2.99 /lb 3.74"), and weight lines matched
   to the item above by weight × price per unit (also German "0,852 kg x 2,10
   EUR/kg").
+** DONE Quantity, unit price and line total columns; tax printed apart
+CLOSED: [2026-12-08 Tue]
+From a real receipt (Ecuador) that prints prices before tax and adds the tax at
+the bottom.
+- A row "name  quantity  unit price  line total" is checked by multiplying: it
+  confirms a line total with a tax mark glued on ("6.37I" read "6.371"), fixes
+  one misread character ("2.32" for 6 × 0,4696) and gives the quantity.
+- Unit prices that fall between cents (33,61 / 5 = 6,722) are kept exact, so the
+  units still make the line total; screens show them rounded up to the cent.
+  Only for quantities checked that way: a count read alone stays one unit.
+- Names starting left of an indented "Descripción" header are no longer cut.
+- Subtotal lines per tax rate ("Tarifa 0", "Tarifa 15") close the item list, and
+  subtotals that name the tax ("Subtotal sin IVA") are not taken for the tax.
+- Tax added on top a cent off the printed one (line totals rounded one by one)
+  is set to what was paid minus the items.
 ** STRT Regression tests on real receipt photos
 Unit tests cover everything after OCR, but preprocessing and Tesseract had no
 automated tests: a preprocessing change could silently break receipts that read

@@ -49,10 +49,10 @@
     {"name": "Continente", "color": "#E2001A", "countries": ["PT"]},
     {"name": "Pingo Doce", "color": "#6CB33F", "countries": ["PT"]},
 
-    {"name": "Supermaxi", "countries": ["EC"]},
-    {"name": "Megamaxi", "countries": ["EC"]},
-    {"name": "Mi Comisariato", "countries": ["EC"]},
-    {"name": "Mini", "countries": ["EC"]},
-    {"name": "TuTi", "countries": ["EC"]}
+    {"name": "Supermaxi", "color": "#E2001A", "countries": ["EC"]},
+    {"name": "Megamaxi", "color": "#E2001A", "countries": ["EC"]},
+    {"name": "Mi Comisariato", "color": "#E2001A", "countries": ["EC"]},
+    {"name": "Mini", "color": "#E2001A", "countries": ["EC"]},
+    {"name": "TuTi", "color": "#100E9F", "countries": ["EC"]}
   ]
 }

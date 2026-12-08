@@ -34,4 +34,12 @@ class MoneyTest {
         Locale.setDefault(Locale.ITALY)
         assertEquals("€12,50", Money.format(12.5, "EUR"))
     }
+
+    @Test
+    fun `unit prices between cents round up, prices in cents stay`() {
+        assertEquals(6.73, Money.roundUpToCents(33.61 / 5), 1e-9)
+        assertEquals(0.30, Money.roundUpToCents(0.89 / 3), 1e-9)
+        assertEquals(2.41, Money.roundUpToCents(2.41), 1e-9)
+        assertEquals(0.29, Money.roundUpToCents(0.29), 1e-9)
+    }
 }

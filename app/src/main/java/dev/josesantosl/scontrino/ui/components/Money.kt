@@ -41,6 +41,14 @@ object Money {
         return if (symbol.length == 1) "$symbol$number" else "$symbol $number"
     }
 
+    /**
+     * A unit price as shown: rounded up to the cent. Unit prices may be kept with more
+     * decimals (6,722 = 33,61 / 5, see ReceiptDraftBuilder) so that the units make the
+     * line total; shown, the unit costs 6,73. Prices already in cents stay as they are
+     * (the small margin absorbs floating-point noise such as 241.00000000000003).
+     */
+    fun roundUpToCents(price: Double): Double = kotlin.math.ceil(price * 100 - 1e-6) / 100
+
     /** Name for the settings, e.g. "Euro (€)"; custom symbols are shown as typed. */
     fun displayName(currency: String): String {
         val iso = currency.uppercase(Locale.ROOT)
