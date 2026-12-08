@@ -94,6 +94,9 @@ object ReceiptParser {
     /** A line total with a VAT mark glued on: "6.37I" read "6.371", "0,89I" read "0,89rt*". */
     private val MARKED_AMOUNT = Regex("""^(\d{1,5}[.,]\d{2})\S{1,3}$""")
 
+    /** A price with its VAT letter glued on: "1,99L" for "1,99 L" (Crai). */
+    private val GLUED_VAT_LETTER = Regex("""^(\d{1,5}[.,]\d{2})([A-Z])$""")
+
     /** Words shorter than this share of the text's usual height are specks, never a name. */
     private const val SPECK_HEIGHT = 0.5
 
@@ -450,14 +453,22 @@ object ReceiptParser {
         if (count == null) readColumnsLine(row, index)?.let { return it }
         val words = row.words
         val amounts = words.indices.filter { Amounts.parseCents(words[it].text) != null }
+            // "1,99L": the VAT letter glued to the price, only trusted under the price column.
+            .ifEmpty {
+                listOfNotNull(words.indices.lastOrNull()?.takeIf { last ->
+                    GLUED_VAT_LETTER.matches(words[last].text) && columns.isUnderPrice(words[last])
+                })
+            }
         if (amounts.isEmpty()) return null
         // "2,19  22,00": with a VAT column, the rate is the last amount, not the price.
         val columnRate = columns.vatRate(words[amounts.last()]).takeIf { amounts.size > 1 }
         val priceIndex = if (columnRate != null) amounts[amounts.size - 2] else amounts.last()
         val priceWord = words[priceIndex]
-        val cents = Amounts.parseCents(priceWord.text)!!
+        val glued = GLUED_VAT_LETTER.matchEntire(priceWord.text)
+        val cents = Amounts.parseCents(glued?.groupValues?.get(1) ?: priceWord.text)!!
 
-        val vatLetter = words.getOrNull(priceIndex + 1)?.text?.takeIf { VAT_LETTER.matches(it) }
+        val vatLetter = (glued?.groupValues?.get(2) ?: words.getOrNull(priceIndex + 1)?.text)
+            ?.takeIf { VAT_LETTER.matches(it) }
         val percentWord = words.subList(0, priceIndex).lastOrNull { Amounts.parsePercent(it.text) != null }
         val vatRate = percentWord?.let { Amounts.parsePercent(it.text) }
             ?: columnRate
@@ -466,7 +477,9 @@ object ReceiptParser {
         // The name is the first column, unless the price shares it (short rows).
         val firstSegment = row.segmentWords.first()
         val inline = if (count == null) inlineQuantity(words.subList(0, priceIndex), cents) else null
-        val nameWords = (if (priceWord in firstSegment) words.subList(0, priceIndex) else firstSegment)
+        // A first segment of specks only ("| =" left of the name) is no name either.
+        val specks = firstSegment.none { word -> word.text.any { it.isLetterOrDigit() } }
+        val nameWords = (if (priceWord in firstSegment || specks) words.subList(0, priceIndex) else firstSegment)
             .filterNot { word -> inline?.second?.any { it === word } == true }
             // With a units column, the unit price sits between the name and the price.
             .filterNot { word -> count != null && Amounts.parseCents(word.text) != null }
@@ -690,6 +703,12 @@ object ReceiptParser {
             return ReceiptRow(segments.flatten(), segments)
         }
 
+        /**
+         * Whether [word] ends at or right of the middle of the price header, so it is in
+         * the price or VAT column, not in the name ("BIRRA 0,33L"). False without a header.
+         */
+        fun isUnderPrice(word: OcrWord): Boolean = priceCenter?.let { word.box.right >= it } == true
+
         /** The VAT rate if [word] is a plain number under the VAT column ("22,00"). */
         fun vatRate(word: OcrWord): Double? {
             val vat = vatCenter ?: return null
@@ -763,7 +782,7 @@ object ReceiptParser {
         // Confidence of the words that make the name itself, not of codes or specks.
         val nameWords = words.filter { word -> word.text.any { it.isLetter() } }
         return Name(
-            text = nameTokens.joinToString(" ").trim { it in ".,;:|-_=" || it.isWhitespace() },
+            text = nameTokens.joinToString(" ").trim { it in ".,;:|-_=\"'‘’" || it.isWhitespace() },
             code = if (hasCode) codes.last() else null,
             confidence = if (nameWords.isEmpty()) 0f else nameWords.map { it.confidence }.average().toFloat(),
             rowIndex = rowIndex,

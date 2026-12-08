@@ -26,6 +26,25 @@ class ReceiptParserTest {
         return ReceiptRow(words = segmentWords.flatten(), segmentWords = segmentWords)
     }
 
+    /**
+     * A row with real positions: each segment starts at its x; words are 20 px per
+     * character with 20 px gaps, as on a ~1300 px wide receipt photo.
+     */
+    private fun placedRow(vararg segments: Pair<Int, String>): ReceiptRow {
+        val segmentWords = segments.map { (x, segment) ->
+            var left = x
+            segment.split(" ").filter { it.isNotBlank() }.map { text ->
+                OcrWord(text, BoundingBox(left, 0, left + 20 * text.length, 40), 95f).also {
+                    left += 20 * text.length + 20
+                }
+            }
+        }
+        return ReceiptRow(words = segmentWords.flatten(), segmentWords = segmentWords)
+    }
+
+    /** Crai's header: DESCRIZIONE at the left, PREZZO(€) centred at x 1010, IVA right of it. */
+    private val craiHeader = placedRow(140 to "DESCRIZIONE", 920 to "PREZZO(€) IVA")
+
     @Test
     fun `items between the column header and the total`() {
         val parsed = ReceiptParser.parse(
@@ -404,6 +423,73 @@ class ReceiptParserTest {
         assertEquals("COLA", parsed.items.single().name)
         assertEquals(55L, parsed.items.single().priceCents)
         assertEquals(listOf(0, 1), parsed.items.single().rows)
+    }
+
+    @Test
+    fun `a price with the VAT letter glued on is read under the price column`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                craiHeader,
+                placedRow(210 to "WHISKAS TEMPTATIONS", 1090 to "1,99L"),
+                placedRow(210 to "TOTALE COMPLESSIVO", 1090 to "1,99"),
+            )
+        )
+        assertEquals("WHISKAS TEMPTATIONS", parsed.items.single().name)
+        assertEquals(199L, parsed.items.single().priceCents)
+    }
+
+    @Test
+    fun `a glued amount is not a price without a column header`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                placedRow(210 to "WHISKAS TEMPTATIONS", 1090 to "1,99L"),
+                placedRow(210 to "TOTALE", 1090 to "1,99"),
+            )
+        )
+        assertTrue(parsed.items.isEmpty())
+    }
+
+    @Test
+    fun `litres at the end of a wrapped name are not a price`() {
+        // "0,75L" ends far left of the price column: the price is on the next row.
+        val parsed = ReceiptParser.parse(
+            listOf(
+                craiHeader,
+                placedRow(210 to "BIRRA MORETTI 0,75L"),
+                placedRow(1090 to "1,29 L"),
+                placedRow(210 to "TOTALE COMPLESSIVO", 1090 to "1,29"),
+            )
+        )
+        assertEquals("BIRRA MORETTI 0,75L", parsed.items.single().name)
+        assertEquals(129L, parsed.items.single().priceCents)
+    }
+
+    @Test
+    fun `litres in a name with its price stay in the name`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                craiHeader,
+                placedRow(210 to "ACQUA NATURALE 0,75L", 1090 to "0,39 L"),
+                placedRow(210 to "VINO ROSSO 1,5L", 1090 to "3,99L"),
+                placedRow(210 to "TOTALE COMPLESSIVO", 1090 to "4,38"),
+            )
+        )
+        assertEquals(listOf("ACQUA NATURALE 0,75L", "VINO ROSSO 1,5L"), parsed.items.map { it.name })
+        assertEquals(listOf(39L, 399L), parsed.items.map { it.priceCents })
+    }
+
+    @Test
+    fun `specks as the first column are not the name, quotes are trimmed`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("DESCRIZIONE", "PREZZO(€) IVA"),
+                row("| =", "SEITAN CRAI 2006", "2,49 L"),
+                row("\"BURGER CRAI SPINACI", "2,59 L"),
+                row("TOTALE COMPLESSIVO", "5,08"),
+            )
+        )
+        assertEquals(listOf("SEITAN CRAI 200G", "BURGER CRAI SPINACI"), parsed.items.map { it.name })
+        assertEquals(listOf(249L, 259L), parsed.items.map { it.priceCents })
     }
 
     @Test
