@@ -46,9 +46,17 @@ class TaxRatesTest {
     }
 
     @Test
-    fun `only the US, Canada and Puerto Rico add taxes at the till`() {
-        listOf("US", "CA", "PR", "us").forEach { assertTrue(it, SettingsRepository.regionAddsTaxAtTill(it)) }
+    fun `only the US, Canada, Puerto Rico, Ecuador and Panama add taxes at the till`() {
+        listOf("US", "CA", "PR", "EC", "PA", "us").forEach { assertTrue(it, SettingsRepository.regionAddsTaxAtTill(it)) }
         listOf("IT", "ES", "MX", "GB", "").forEach { assertFalse(it, SettingsRepository.regionAddsTaxAtTill(it)) }
+    }
+
+    @Test
+    fun `the first currency follows the region, dollar elsewhere`() {
+        listOf("IT", "es", "BG", "HR", "MC", "RE").forEach { assertEquals(it, "EUR", SettingsRepository.currencyForRegion(it)) }
+        assertEquals("CNY", SettingsRepository.currencyForRegion("CN"))
+        listOf("CH", "LI").forEach { assertEquals(it, "CHF", SettingsRepository.currencyForRegion(it)) }
+        listOf("US", "MX", "GB", "BR", "HK", "").forEach { assertEquals(it, "USD", SettingsRepository.currencyForRegion(it)) }
     }
 
     @Test

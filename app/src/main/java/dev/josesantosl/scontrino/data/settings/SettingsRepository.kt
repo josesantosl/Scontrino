@@ -22,8 +22,11 @@ class SettingsRepository private constructor(context: Context) {
     /** BCP 47 tag ("es", "it"...), or empty to follow the system language. */
     val language: StateFlow<String> = _language.asStateFlow()
 
-    private val _currency = MutableStateFlow(prefs.getString(KEY_CURRENCY, null) ?: DEFAULT_CURRENCY)
-    /** Currency of new receipts and of the statistics. */
+    private val _currency = MutableStateFlow(storedCurrency(prefs))
+    /**
+     * Currency of new receipts and of the statistics. Its first value comes from the
+     * device's region (see [currencyForRegion]) and is stored at once.
+     */
     val currency: StateFlow<String> = _currency.asStateFlow()
 
     private val _taxIncluded = MutableStateFlow(storedTaxIncluded(prefs))
@@ -197,7 +200,8 @@ class SettingsRepository private constructor(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_CURRENCY = "EUR"
+        /** Currency of the regions not listed in [currencyForRegion]. */
+        const val DEFAULT_CURRENCY = "USD"
         private const val FILE = "settings"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_CURRENCY = "currency"
@@ -242,10 +246,13 @@ class SettingsRepository private constructor(context: Context) {
         fun storedReceiptLanguages(context: Context): List<String> = storedReceiptLanguages(preferences(context))
 
         /**
-         * Regions where shelf prices exclude taxes and the till adds them: the United States,
-         * Canada and Puerto Rico. Only used for the first value of [taxIncluded].
+         * Regions where receipts list the items without taxes and add them at the bottom: the
+         * United States, Canada, Puerto Rico and Panama (shelf prices exclude them too; Panama's
+         * Law 473 will change its shelves from 2027, not its fiscal receipts) and Ecuador (shelf
+         * prices include IVA, but receipts print "Subtotal sin IVA" + IVA). Only used for the
+         * first value of [taxIncluded].
          */
-        private val TAX_AT_TILL_REGIONS = setOf("US", "CA", "PR")
+        private val TAX_AT_TILL_REGIONS = setOf("US", "CA", "PR", "EC", "PA")
 
         /** Whether the device's region (not the app language's) adds taxes at the till. */
         fun regionAddsTaxAtTill(region: String): Boolean = region.uppercase(Locale.ROOT) in TAX_AT_TILL_REGIONS
@@ -260,6 +267,34 @@ class SettingsRepository private constructor(context: Context) {
             val included = !regionAddsTaxAtTill(region)
             prefs.edit { putBoolean(KEY_TAX_INCLUDED, included) }
             return included
+        }
+
+        /** Euro area members, plus the microstates, territories and countries that use the euro. */
+        private val EURO_REGIONS = setOf(
+            "AT", "BE", "BG", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT",
+            "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK",
+            "AD", "MC", "SM", "VA", "ME", "XK",
+            "AX", "BL", "GF", "GP", "MF", "MQ", "PM", "RE", "YT",
+        )
+
+        /** Euro in the euro area, yuan in China, franc in Switzerland and Liechtenstein, else dollar. */
+        fun currencyForRegion(region: String): String = when (region.uppercase(Locale.ROOT)) {
+            in EURO_REGIONS -> "EUR"
+            "CN" -> "CNY"
+            "CH", "LI" -> "CHF"
+            else -> DEFAULT_CURRENCY
+        }
+
+        /**
+         * The stored setting or, the first time, a guess from the system region, stored so that
+         * changing the region later doesn't change it behind the user's back.
+         */
+        private fun storedCurrency(prefs: SharedPreferences): String {
+            prefs.getString(KEY_CURRENCY, null)?.let { return it }
+            val region = Resources.getSystem().configuration.locales[0]?.country.orEmpty()
+            val currency = currencyForRegion(region)
+            prefs.edit { putString(KEY_CURRENCY, currency) }
+            return currency
         }
 
         private fun storedTaxRates(prefs: SharedPreferences) = TaxRates(

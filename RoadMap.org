@@ -240,8 +240,10 @@ and let the app fill the tax in.
   main switch: it's set once and rarely touched, so one clear target beats a
   quick toggle. (A row split in two, like Wi-Fi, was tried first.)
 - On first launch the switch starts off when the device's region is the US,
-  Canada or Puerto Rico, where the till adds the tax; on elsewhere. Stored at
-  once, so a later region change doesn't flip it.
+  Canada, Puerto Rico or Panama, where the till adds the tax, or Ecuador, whose
+  receipts list items without IVA and add it at the bottom; on elsewhere.
+  Stored at once, so a later region change doesn't flip it. Japan (外税 or
+  内税 depending on the chain) and Venezuela wait for a real receipt.
 - Taxes screen, below the switch and only while it's off: a general rate, a reduced rate for food (0% where groceries are
   exempt), and the list of categories with a "reduced rate" switch each, food
   categories on by default. Custom categories can be marked too.
@@ -653,7 +655,9 @@ can be moved too. Card numbers are never shown on the cards.
 CLOSED: [2026-11-08 Sun]
 Language changes without restarting the app. Currency is stored per receipt;
 changing it asks whether to apply it to all receipts or only new ones (no
-conversion).
+conversion). The first currency comes from the device's region, once: euro in
+the euro area, yuan in China, CHF in Switzerland and Liechtenstein, dollar
+elsewhere.
 ** DONE Simplified Chinese and the yuan
 CLOSED: [2026-11-09 Mon]
 ** DONE Dark mode, on by default
