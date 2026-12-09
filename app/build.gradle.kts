@@ -15,7 +15,7 @@ val keystoreProperties = Properties().apply {
 
 // Bump this for each version. Release gets baseVersionCode * 10 and beta * 10 + 1, so on the
 // Play closed track a tester always gets the beta build over the production one.
-val baseVersionCode = 2
+val baseVersionCode = 3
 
 android {
     namespace = "dev.josesantosl.scontrino"
