@@ -71,6 +71,19 @@ object ReceiptParser {
     private val TOTAL = listOf("TOTAL", "SUMME", "ZU ZAHLEN", "A PAYER", "À PAYER")
 
     /**
+     * "TOT 72,79" (Alcampo). Only at the start of a line, so that a column header
+     * "EUROS/TOT" (Eroski) or a name such as "TOTOPOS" is not taken for it.
+     */
+    private val SHORT_TOTAL = Regex("""^\W*TOT\b""")
+
+    /**
+     * Payment and change lines with an amount ("TARJETA 19,43", "CAMBIO 0,00", Spain):
+     * they close the item list when the total line was misread. With an amount only,
+     * so that a header line naming a loyalty card does not.
+     */
+    private val PAYMENT_AMOUNT = Regex("""\b(TARJETA|CAMBIO)\b""")
+
+    /**
      * Subtotals: they close the item list but are not what was paid. Italian "SUBTOTALE",
      * Spanish/Portuguese/English "SUBTOTAL", French "SOUS-TOTAL", German "Zwischensumme".
      */
@@ -208,7 +221,9 @@ object ReceiptParser {
         val columns = Columns.of(rows.getOrNull(columnHeader))
         val start = if (columnHeader >= 0) columnHeader + 1 else 0
         val end = (start until rows.size).firstOrNull { index ->
-            TOTAL.any { it in upper[index] } || AFTER_ITEMS.containsMatchIn(upper[index])
+            val line = upper[index]
+            TOTAL.any { it in line } || AFTER_ITEMS.containsMatchIn(line) || SHORT_TOTAL.containsMatchIn(line.trim()) ||
+                PAYMENT_AMOUNT.containsMatchIn(line) && lastAmount(rows[index]) != null
         } ?: rows.size
         val textHeight = rows.flatMap { row -> row.words.map { it.box.height } }.sorted().let { heights ->
             if (heights.isEmpty()) 0 else heights[heights.size / 2]
@@ -503,11 +518,14 @@ object ReceiptParser {
 
     /**
      * Whether the item rows start with a units column ("1 CANÓNIGOS  1,19"): most
-     * rows with a name between [start] and [end] begin with a small number.
+     * rows with a name and an amount between [start] and [end] begin with a small
+     * number. Rows without an amount are left out: where the column header was not
+     * read, the store's address and the invoice number lie in that range too.
      */
     private fun hasCountColumn(rows: List<ReceiptRow>, start: Int, end: Int): Boolean {
         val named = (start until end).map { rows[it] }
             .filter { row -> row.words.any { word -> word.text.count { it.isLetter() } >= 2 } }
+            .filter { row -> row.words.any { Amounts.parseCents(it.text) != null } }
         val counted = named.count { leadingCount(it) != null }
         return counted >= 3 && counted * 5 >= named.size * 3
     }
@@ -832,7 +850,8 @@ object ReceiptParser {
     ): List<Long> =
         (from until rows.size).filter { it != skip }.mapNotNull { index ->
             val line = upper[index]
-            val isTotal = TOTAL.any { it in line } && (includeSubtotals || SUBTOTAL.none { it in line })
+            val isTotal = (TOTAL.any { it in line } || SHORT_TOTAL.containsMatchIn(line.trim())) &&
+                (includeSubtotals || SUBTOTAL.none { it in line })
             val isPayment = PAYMENT.any { it in line }
             if (!isTotal && !isPayment || NOT_TOTAL.any { it in line }) null else lastAmount(rows[index])
         }

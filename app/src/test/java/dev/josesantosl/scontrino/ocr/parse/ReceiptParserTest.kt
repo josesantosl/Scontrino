@@ -722,4 +722,64 @@ class ReceiptParserTest {
         )
         assertTrue(parsed.footerLines.first().startsWith("Summe"))
     }
+
+    @Test
+    fun `Alcampo TOT closes the item list and is the total`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("ALCAMPO"),
+                row("ZUMO NARANJA", "1,85 B"),
+                row("TOT", "1,85"),
+                row("TARJETA", "1,85"),
+            )
+        )
+        assertEquals(listOf("ZUMO NARANJA"), parsed.items.map { it.name })
+        assertEquals(185L, parsed.totalCents)
+    }
+
+    @Test
+    fun `a card payment closes the item list when the total was misread`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("ZUMO MANZANA", "0,79 B"),
+                row("LECHE", "1,21 B"),
+                row("EX", "2,00"),
+                row("TARJETA", "2,00"),
+                row("CAMBIO", "0,00"),
+            )
+        )
+        // "EX" (TOT misread) stays an item; the payment line does not.
+        assertEquals(listOf("ZUMO MANZANA", "LECHE", "EX"), parsed.items.map { it.name })
+    }
+
+    @Test
+    fun `a TOT column header and a loyalty card line do not close the item list`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("TARJETA CLUB EROSKI"),
+                row("EUROS/TOT ING.CLUB"),
+                row("TOTOPOS", "1,50"),
+                row("TOTAL", "1,50"),
+            )
+        )
+        assertEquals(listOf("TOTOPOS"), parsed.items.map { it.name })
+    }
+
+    @Test
+    fun `the units column is found without a header, among the store's address lines`() {
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("MERCADONA, S.A. A-46103834"),
+                row("AVDA. DE GOYA 61"),
+                row("50005 ZARAGOZA"),
+                row("TELÉFONO: 976000000"),
+                row("FACTURA SIMPLIFICADA: 4628-015-580123"),
+                row("1 ALLIOLI SOBRE", "1,60"),
+                row("1 MIGAS", "1,90"),
+                row("1 FIDEUA", "4,75"),
+                row("TOTAL (€)", "8,25"),
+            )
+        )
+        assertEquals(listOf("ALLIOLI SOBRE", "MIGAS", "FIDEUA"), parsed.items.map { it.name })
+    }
 }

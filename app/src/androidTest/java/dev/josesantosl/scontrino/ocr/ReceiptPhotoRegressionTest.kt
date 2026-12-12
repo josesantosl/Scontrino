@@ -262,7 +262,8 @@ class ReceiptPhotoRegressionTest {
                 )
             }
 
-            private fun Pair<String, Long>.show() = "\"$first\" %d,%02d".format(second / 100, second % 100)
+            // The name is an argument, not part of the format: names hold '%' ("CORNY 0% CHOCOLEC").
+            private fun Pair<String, Long>.show() = "\"%s\" %d,%02d".format(first, second / 100, second % 100)
         }
     }
 
