@@ -15,5 +15,8 @@ class StoreRepository(private val storeDao: StoreDao) {
 
     suspend fun getById(id: Int) = storeDao.getById(id)
 
+    /** Stores whose name contains [query], the ones with a loyalty card first. */
     suspend fun search(query: String) = storeDao.search("%$query%")
+
+    suspend fun setColor(id: Int, color: Long) = storeDao.setColor(id, color)
 }

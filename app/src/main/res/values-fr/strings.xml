@@ -60,6 +60,7 @@
     <string name="edit_receipt_title">Modifier le reçu</string>
     <string name="delete_receipt_title">Supprimer le reçu</string>
     <string name="delete_receipt_message">Voulez-vous vraiment supprimer ce reçu?</string>
+    <string name="store_color_hint">Couleur du magasin · s\'applique à tous ses reçus</string>
     <string name="delete_confirm">Supprimer</string>
     <string name="delete_cancel">Annuler</string>
     <string name="delete_card_title">Supprimer la carte</string>

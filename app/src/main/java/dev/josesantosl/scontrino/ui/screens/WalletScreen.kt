@@ -55,6 +55,7 @@ import dev.josesantosl.scontrino.ui.components.hueColors
 import androidx.compose.ui.graphics.Brush
 import dev.josesantosl.scontrino.ui.components.LaunchableApp
 import dev.josesantosl.scontrino.ui.components.PaymentApps
+import dev.josesantosl.scontrino.ui.components.rememberSuggestionRegion
 import dev.josesantosl.scontrino.ui.tutorial.LocalTutorial
 import dev.josesantosl.scontrino.ui.tutorial.TutorialTarget
 import dev.josesantosl.scontrino.ui.tutorial.tutorialTarget
@@ -201,7 +202,9 @@ fun WalletScreen(viewModel: WalletViewModel) {
         )
     }
 
+    // On every visit: a store's colour may have changed from a receipt meanwhile.
     LaunchedEffect(Unit) {
+        viewModel.loadCards()
         viewModel.loadStores()
     }
 
@@ -474,8 +477,9 @@ fun CardDialog(
     var showScanner by remember { mutableStateOf(false) }
 
     var nameExpanded by remember { mutableStateOf(false) }
-    val filteredStoreSuggestions = remember(name, availableStores, knownStores) {
-        StoreSuggestions.filter(name, availableStores.map { it.name }, knownStores.map { it.name })
+    val region = rememberSuggestionRegion(availableStores, knownStores)
+    val filteredStoreSuggestions = remember(name, availableStores, knownStores, region) {
+        StoreSuggestions.filter(name, availableStores.map { it.name }, knownStores, region)
     }
 
     val context = LocalContext.current
@@ -627,13 +631,14 @@ fun CardDialog(
  * "Select color" label, the [cardColors] in two rows of six spread over the whole width
  * (each circle up to 40 dp, smaller if the dialog is narrow) and a "Custom color" row that
  * opens [ColorPickerDialog]. A colour outside the palette shows up selected in that row.
+ * [selected] null = none yet (a store without colour).
  */
 @Composable
-private fun CardColorPicker(selected: Long, onSelect: (Long) -> Unit) {
+internal fun CardColorPicker(selected: Long?, onSelect: (Long) -> Unit) {
     var showCustom by remember { mutableStateOf(false) }
     if (showCustom) {
         ColorPickerDialog(
-            initial = selected,
+            initial = selected ?: cardColors[0],
             onConfirm = {
                 onSelect(it)
                 showCustom = false
@@ -666,7 +671,7 @@ private fun CardColorPicker(selected: Long, onSelect: (Long) -> Unit) {
         }
     }
 
-    val isCustom = selected !in cardColors
+    val isCustom = selected != null && selected !in cardColors
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -678,7 +683,7 @@ private fun CardColorPicker(selected: Long, onSelect: (Long) -> Unit) {
     ) {
         if (isCustom) {
             ColorOption(
-                color = Color(selected),
+                color = Color(selected!!),
                 isSelected = true,
                 onClick = { showCustom = true },
                 modifier = Modifier.size(32.dp)
@@ -693,7 +698,7 @@ private fun CardColorPicker(selected: Long, onSelect: (Long) -> Unit) {
         }
         Text(
             text = if (isCustom) {
-                stringResource(R.string.wallet_custom_color) + "  ·  #%06X".format(selected and 0xFFFFFF)
+                stringResource(R.string.wallet_custom_color) + "  ·  #%06X".format(selected!! and 0xFFFFFF)
             } else {
                 stringResource(R.string.wallet_custom_color)
             },

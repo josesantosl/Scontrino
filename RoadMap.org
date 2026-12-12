@@ -276,10 +276,14 @@ in the background, except the scan's photo.
 A small list of national chains bundled with the app (assets/stores.json), the
 same for every install: no guess by region. It is app data, kept apart from the
 user's stores, which still start empty.
-- Store names: typing suggests the chains after your own stores, never with an
-  empty field.
-- Wallet: picking a chain for a new card offers its brand colour. A store gets a
-  colour only through its card, as before.
+- Store names: typing suggests the chains after your own stores, from the start
+  of a word, never with an empty field. Chains of your region from the 2nd
+  letter, the rest from the 4th. The region is worked out on the phone, never
+  stored: from your stores that are chains of one country, then the tax ids of
+  scanned receipts, then the system region only if your currency agrees with
+  it. Otherwise unknown, and every chain waits for the 4th letter.
+- Colours: a chain's store gets its brand colour when it is first saved, from a
+  receipt or a card. A colour you picked is never replaced.
 - Scanning: a receipt whose tax id belongs to a chain is prefilled with its
   name, only when none of your stores matches. Never by name: "Dia" or "Coop"
   would match ordinary words. Tax ids only from real receipts, since franchised
@@ -649,6 +653,13 @@ Long press (or the pencil in the barcode view) edits a card. Name and colour
 belong to the store: renaming to another existing store moves the card there.
 Reorder mode adds drag handles and saves on every drop; the payment app card
 can be moved too. Card numbers are never shown on the cards.
+** STRT Store colours without a loyalty card
+Many people have no supermarket cards, and creating a fake one just to colour
+a store made no sense. A colour now belongs to the store alone: long press on a
+receipt opens its store's colour, with the store name as the title so it is
+clear it isn't the receipt's. Deleting the receipt moved to a trash icon there,
+still asking first. Where two stores share a name, the one with a card is still
+preferred, now by looking at the cards themselves.
 
 * Settings
 ** DONE Settings tab with language and currency

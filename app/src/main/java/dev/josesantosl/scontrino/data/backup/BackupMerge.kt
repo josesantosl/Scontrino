@@ -51,8 +51,9 @@ object BackupMerge {
         receiptUids: Set<String>,
         products: List<Product> = emptyList(),
     ): ImportPlan {
-        // Stores with a colour first, like when a receipt is saved: they are the loyalty card holders.
-        val existing = stores.sortedByDescending { it.color != null }
+        // Stores with a loyalty card first, like when a receipt is saved.
+        val cardStores = cards.mapTo(HashSet()) { it.storeId }
+        val existing = stores.sortedByDescending { it.id in cardStores }
         val newStores = mutableListOf<BackupData.Store>()
         val fills = LinkedHashMap<Int, Store>()
         val targets = backup.stores.map { store ->

@@ -67,6 +67,7 @@
     <string name="edit_receipt_title">Editar recibo</string>
     <string name="delete_receipt_title">Apagar recibo</string>
     <string name="delete_receipt_message">Quer mesmo apagar este recibo?</string>
+    <string name="store_color_hint">Cor da loja · vale para todos os recibos dela</string>
     <string name="delete_confirm">Apagar</string>
     <string name="delete_cancel">Cancelar</string>
 

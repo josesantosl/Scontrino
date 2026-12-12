@@ -69,6 +69,7 @@ import dev.josesantosl.scontrino.ui.components.Money
 import dev.josesantosl.scontrino.ui.components.Dates
 import dev.josesantosl.scontrino.ui.components.AliasDialog
 import dev.josesantosl.scontrino.ui.components.CategoryPickerDialog
+import dev.josesantosl.scontrino.ui.components.rememberSuggestionRegion
 import dev.josesantosl.scontrino.ui.theme.CategoryIcons
 import dev.josesantosl.scontrino.ui.theme.displayName
 import dev.josesantosl.scontrino.ui.theme.displayColor
@@ -579,8 +580,9 @@ fun AddReceiptScreen(
             }
             item {
                 var storeExpanded by remember { mutableStateOf(false) }
-                val filteredStoreSuggestions = remember(storeName, availableStores, knownStores) {
-                    StoreSuggestions.filter(storeName, availableStores.map { it.name }, knownStores.map { it.name })
+                val region = rememberSuggestionRegion(availableStores, knownStores)
+                val filteredStoreSuggestions = remember(storeName, availableStores, knownStores, region) {
+                    StoreSuggestions.filter(storeName, availableStores.map { it.name }, knownStores, region)
                 }
 
                 ExposedDropdownMenuBox(

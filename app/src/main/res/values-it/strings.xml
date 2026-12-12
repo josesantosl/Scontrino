@@ -60,6 +60,7 @@
     <string name="edit_receipt_title">Modifica scontrino</string>
     <string name="delete_receipt_title">Elimina scontrino</string>
     <string name="delete_receipt_message">Sei sicuro di voler eliminare questo scontrino?</string>
+    <string name="store_color_hint">Colore del negozio · vale per tutti i suoi scontrini</string>
     <string name="delete_confirm">Elimina</string>
     <string name="delete_cancel">Annulla</string>
     <string name="delete_card_title">Elimina carta</string>

@@ -177,18 +177,9 @@ class ReceiptViewModel(
         tax: Double = 0.0,
         storeVatNumber: String? = null,
     ) {
-        val trimmedStoreName = storeName.trim()
         viewModelScope.launch {
-            // 1. Get or create store - Prioritizes stores that already have a color (loyalty card holders)
-            val storeResults = storeRepository.search(trimmedStoreName)
-            val store = storeResults
-                .filter { it.name.equals(trimmedStoreName, ignoreCase = true) }
-                .sortedByDescending { it.color != null }
-                .firstOrNull()
-                ?: run {
-                    val id = storeRepository.insert(Store(name = trimmedStoreName))
-                    Store(id = id.toInt(), name = trimmedStoreName)
-                }
+            // 1. Get or create store
+            val store = storeFor(storeName)
             if (storeVatNumber != null && store.vatNumber == null) {
                 storeRepository.update(store.copy(vatNumber = storeVatNumber))
             }
@@ -213,6 +204,28 @@ class ReceiptViewModel(
             receiptRepository.insert(receipt, roomItems)
 
             // 6. Refresh UI
+            loadReceipts()
+            loadStoresAndProducts()
+        }
+    }
+
+    /**
+     * The store called [name] (any case; one with a loyalty card wins), or a new one. A new
+     * store of a bundled chain gets its brand colour, so nobody needs a card just for that.
+     */
+    private suspend fun storeFor(name: String): Store {
+        val trimmed = name.trim()
+        storeRepository.search(trimmed).firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
+            ?.let { return it }
+        val color = storeCatalog().firstOrNull { it.name.equals(trimmed, ignoreCase = true) }?.color
+        val store = Store(name = trimmed, color = color)
+        return store.copy(id = storeRepository.insert(store).toInt())
+    }
+
+    /** Colour of the store [storeId], on all its receipts and on its loyalty cards. */
+    fun setStoreColor(storeId: Int, color: Long) {
+        viewModelScope.launch {
+            storeRepository.setColor(storeId, color)
             loadReceipts()
             loadStoresAndProducts()
         }
@@ -275,18 +288,8 @@ class ReceiptViewModel(
         items: List<ItemEntry>,
         tax: Double = 0.0,
     ) {
-        val trimmedStoreName = storeName.trim()
         viewModelScope.launch {
-            // 1. Resolve store with color priority
-            val storeResults = storeRepository.search(trimmedStoreName)
-            val store = storeResults
-                .filter { it.name.equals(trimmedStoreName, ignoreCase = true) }
-                .sortedByDescending { it.color != null }
-                .firstOrNull()
-                ?: run {
-                    val id = storeRepository.insert(Store(name = trimmedStoreName))
-                    Store(id = id.toInt(), name = trimmedStoreName)
-                }
+            val store = storeFor(storeName)
 
             val updatedReceipt = receipt.copy(
                 date = date,

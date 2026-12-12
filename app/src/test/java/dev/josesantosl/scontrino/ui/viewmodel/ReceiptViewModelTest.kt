@@ -183,6 +183,32 @@ class ReceiptViewModelTest {
     }
 
     @Test
+    fun `a new store of a bundled chain gets its brand colour, an existing one keeps its own`() = runTest {
+        val catalog = listOf(
+            dev.josesantosl.scontrino.data.catalog.KnownStore("Lidl", 0xFF0050AA, emptyList()),
+            dev.josesantosl.scontrino.data.catalog.KnownStore("Coop", 0xFFE30613, emptyList()),
+        )
+        viewModel = ReceiptViewModel(
+            receiptRepository, storeRepository, productRepository, itemRepository, categoryRepository,
+            storeCatalog = { catalog },
+        )
+        whenever(storeRepository.search("lidl")).thenReturn(emptyList())
+        whenever(storeRepository.search("Coop")).thenReturn(listOf(Store(4, "Coop", color = 0xFF00FF00)))
+        whenever(storeRepository.search("Mercato")).thenReturn(emptyList())
+        whenever(storeRepository.insert(any())).thenReturn(7L)
+
+        viewModel.saveReceipt("lidl", 1L, null, emptyList())
+        viewModel.saveReceipt("Coop", 1L, null, emptyList())
+        viewModel.saveReceipt("Mercato", 1L, null, emptyList())
+        advanceUntilIdle()
+
+        verify(storeRepository).insert(Store(name = "lidl", color = 0xFF0050AA))
+        verify(storeRepository).insert(Store(name = "Mercato", color = null))
+        verify(storeRepository, never()).update(any())
+        verify(receiptRepository).insert(argThat { storeId == 4 }, any())
+    }
+
+    @Test
     fun `loadStoresAndProducts updates stores and products state flows`() = runTest {
         val testStores = listOf(Store(1, "Mercadona"), Store(2, "Carrefour"))
         val testProducts = listOf(Product(1, "Pan", 1), Product(2, "Leche", 1))

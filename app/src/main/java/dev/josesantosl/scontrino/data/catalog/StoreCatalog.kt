@@ -17,6 +17,8 @@ data class KnownStore(
      * ids seen on real receipts: chains run by franchisees print each owner's own id.
      */
     val vatNumbers: List<String>,
+    /** Where it has shops (ISO 3166 codes): its name is suggested early there. */
+    val countries: List<String> = emptyList(),
 )
 
 /**
@@ -47,13 +49,18 @@ class StoreCatalog(private val readJson: () -> String) {
             val array = JSONObject(json).getJSONArray("stores")
             return (0 until array.length()).map { i ->
                 val store = array.getJSONObject(i)
-                val vats = store.optJSONArray("vatNumbers")
                 KnownStore(
                     name = store.getString("name"),
                     color = store.optString("color").takeIf { it.isNotEmpty() }?.let(::parseColor),
-                    vatNumbers = if (vats == null) emptyList() else (0 until vats.length()).map(vats::getString),
+                    vatNumbers = store.strings("vatNumbers"),
+                    countries = store.strings("countries"),
                 )
             }
+        }
+
+        private fun JSONObject.strings(key: String): List<String> {
+            val array = optJSONArray(key) ?: return emptyList()
+            return (0 until array.length()).map(array::getString)
         }
 
         /** `#RRGGBB` as an opaque ARGB colour. */
@@ -64,29 +71,52 @@ class StoreCatalog(private val readJson: () -> String) {
     }
 }
 
-/** Store name suggestions while typing: the user's own stores first, then the catalog's. */
+/**
+ * Store name suggestions while typing: the user's own stores first, then the catalog's. The
+ * catalog only helps to type, never advertises: a chain shows up once its name is being
+ * typed, sooner in the user's region (see [SuggestionRegion]).
+ */
 object StoreSuggestions {
 
     const val LIMIT = 5
 
+    /** Letters before a chain of the user's region is suggested. */
+    const val REGION_MIN_LENGTH = 2
+
+    /** Letters before any other chain is suggested, or any chain if the region is unknown. */
+    const val OTHER_MIN_LENGTH = 4
+
     /**
-     * Names containing [query] (case and accents ignored), except [query] itself. Catalog
-     * names already among [own] are not repeated. Nothing for a blank query: the catalog is
-     * only a help to type, never a list to scroll.
+     * [own] names containing [query] (case and accents ignored), then [known] chains with a
+     * word starting with it, those of [region] (null = unknown) first. Never [query] itself,
+     * and no chain already among [own]. Nothing for a blank query.
      */
-    fun filter(query: String, own: List<String>, known: List<String>): List<String> {
+    fun filter(query: String, own: List<String>, known: List<KnownStore>, region: Set<String>?): List<String> {
         val wanted = normalize(query.trim())
         if (wanted.isEmpty()) return emptyList()
         val ownKeys = own.map(::normalize).toSet()
-        return (own.distinct() + known.filter { normalize(it) !in ownKeys })
-            .filter { name ->
-                val key = normalize(name)
-                key.contains(wanted) && key != wanted
+        val ownMatches = own.distinct().filter { name ->
+            val key = normalize(name)
+            key.contains(wanted) && key != wanted
+        }
+        val chains = known
+            .filter { chain ->
+                val key = normalize(chain.name)
+                val inRegion = region != null && chain.countries.any { it in region }
+                val minLength = if (inRegion) REGION_MIN_LENGTH else OTHER_MIN_LENGTH
+                key !in ownKeys && key != wanted && wanted.length >= minLength && startsAWord(key, wanted)
             }
-            .take(LIMIT)
+            .sortedByDescending { chain -> region != null && chain.countries.any { it in region } }
+            .map { it.name }
+        return (ownMatches + chains).take(LIMIT)
     }
 
-    private fun normalize(text: String): String =
+    /** "pingo doce" starts a word with "do"; "intermarche" doesn't with "marche". */
+    private fun startsAWord(name: String, prefix: String): Boolean =
+        name.startsWith(prefix) ||
+            Regex("[^\\p{L}\\p{N}]+").findAll(name).any { name.startsWith(prefix, it.range.last + 1) }
+
+    internal fun normalize(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD)
             .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
             .lowercase(Locale.ROOT)

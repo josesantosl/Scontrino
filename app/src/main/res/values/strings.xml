@@ -67,6 +67,7 @@
     <string name="edit_receipt_title">Edit receipt</string>
     <string name="delete_receipt_title">Delete receipt</string>
     <string name="delete_receipt_message">Are you sure you want to delete this receipt?</string>
+    <string name="store_color_hint">Store color · used on all its receipts</string>
     <string name="delete_confirm">Delete</string>
     <string name="delete_cancel">Cancel</string>
 

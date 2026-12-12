@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.*
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -48,6 +50,8 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
         mutableStateOf<ReceiptWithStoreName?>(null)
     }
     var receiptToDelete by remember { mutableStateOf<ReceiptWithStoreName?>(null) }
+    // Long press on a receipt: its store's colour, and the way to delete the receipt.
+    var storeColorReceipt by remember { mutableStateOf<ReceiptWithStoreName?>(null) }
     // Opened from the list (main button) or from the new receipt screen (top bar button);
     // leaving it goes back to where it was opened from.
     var showScan by rememberSaveable { mutableStateOf(false) }
@@ -243,6 +247,21 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
             )
         }
         else -> {
+            storeColorReceipt?.let { receipt ->
+                StoreColorDialog(
+                    storeName = receipt.storeName,
+                    storeColor = receipt.storeColor,
+                    onSave = { color ->
+                        viewModel.setStoreColor(receipt.receipt.storeId, color)
+                        storeColorReceipt = null
+                    },
+                    onDelete = {
+                        storeColorReceipt = null
+                        receiptToDelete = receipt
+                    },
+                    onDismiss = { storeColorReceipt = null },
+                )
+            }
             // Dialog de confirmación de borrado
             receiptToDelete?.let { receipt ->
                 AlertDialog(
@@ -335,7 +354,7 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
                                 editingReceipt = receiptWithStore
                             },
                             onLongClick = {
-                                receiptToDelete = receiptWithStore
+                                storeColorReceipt = receiptWithStore
                             }
                         )
                     }
@@ -343,6 +362,70 @@ fun ReceiptsScreen(viewModel: ReceiptViewModel) {
             }
         }
     }
+}
+
+/**
+ * Colour of a receipt's store, for people without a loyalty card there (a card sets it too).
+ * The store name is the title, so it is clear the colour is the store's, not the receipt's.
+ * The trash icon deletes the receipt, after the usual confirmation.
+ */
+@Composable
+private fun StoreColorDialog(
+    storeName: String,
+    storeColor: Long?,
+    onSave: (Long) -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var selected by remember { mutableStateOf(storeColor) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = storeName,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.store_color_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = stringResource(R.string.delete_receipt_title),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CardColorPicker(selected = selected, onSelect = { selected = it })
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { selected?.let(onSave) },
+                enabled = selected != null && selected != storeColor,
+            ) {
+                Text(stringResource(R.string.wallet_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.wallet_cancel))
+            }
+        },
+    )
 }
 
 /** The developer's own tip: a receipt typed before shopping works as the shopping list. */

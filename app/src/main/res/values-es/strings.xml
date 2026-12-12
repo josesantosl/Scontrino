@@ -60,6 +60,7 @@
     <string name="edit_receipt_title">Editar ticket</string>
     <string name="delete_receipt_title">Eliminar ticket</string>
     <string name="delete_receipt_message">¿Seguro que quieres eliminar este ticket?</string>
+    <string name="store_color_hint">Color de la tienda · se aplica a todos sus tickets</string>
     <string name="delete_confirm">Eliminar</string>
     <string name="delete_cancel">Cancelar</string>
     <string name="delete_card_title">Eliminar tarjeta</string>

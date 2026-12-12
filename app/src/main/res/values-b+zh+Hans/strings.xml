@@ -67,6 +67,7 @@
     <string name="edit_receipt_title">编辑小票</string>
     <string name="delete_receipt_title">删除小票</string>
     <string name="delete_receipt_message">确定要删除这张小票吗？</string>
+    <string name="store_color_hint">商店颜色 · 适用于该商店的所有小票</string>
     <string name="delete_confirm">删除</string>
     <string name="delete_cancel">取消</string>
 

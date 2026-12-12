@@ -39,8 +39,7 @@ object StoreMatcher {
                 compareByDescending<Triple<Store, Int, Int>> { it.second }
                     // "Carrefour Express" is more specific than "Carrefour".
                     .thenByDescending { it.third }
-                    // Same rule as when saving: stores with a loyalty card first.
-                    .thenByDescending { it.first.color != null }
+                // Ties keep the order of [stores]: StoreDao lists those with a loyalty card first.
             )
             .firstOrNull()
         if (byName != null) return Match(byName.first, Reason.NAME)
