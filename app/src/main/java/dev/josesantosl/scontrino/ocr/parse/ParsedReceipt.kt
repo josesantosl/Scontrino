@@ -22,6 +22,12 @@ data class ParsedReceipt(
      * plus it make the total. Null where prices include VAT.
      */
     val taxCents: Long? = null,
+    /**
+     * Where the items don't add up to the total and several prices are one character
+     * away from making them add up, so none was corrected: item index → that price.
+     * The user's price history may tell which one was misread.
+     */
+    val priceCandidates: Map<Int, Long> = emptyMap(),
 ) {
     val itemsTotalCents: Long get() = items.sumOf { it.netCents }
 
@@ -78,6 +84,9 @@ data class ParsedItem(
     val extraRows: List<Int> = emptyList(),
 ) {
     val netCents: Long get() = priceCents - discountCents
+
+    /** This item priced [cents] so that the receipt adds up, keeping the price as read. */
+    fun corrected(cents: Long) = copy(priceCents = cents, correctedFromCents = priceCents)
 
     /** Every row this item was read from, top to bottom. */
     val rows: List<Int> get() = (extraRows + rowIndex).distinct().sorted()

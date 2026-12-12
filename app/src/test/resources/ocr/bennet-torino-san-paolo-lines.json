@@ -8,14 +8,15 @@
       {"name": "CONT.LEGGEREZZA G", "price": "2,99", "discount": "0,90", "code": "353406", "vatCode": "B"},
       {"name": "SOVADRINK CLASSICO LT 1", "price": "2,49", "discount": "0,75", "vatCode": "D",
         "note": "Printed SOYADRINK."},
-      {"name": "FARINATA", "price": "2,35", "correctedFrom": "2,39", "code": "349", "vatCode": "C",
-        "note": "Printed 2,35, read 2,39; found among seven one-digit candidates by confidence."},
+      {"name": "FARINATA", "price": "2,39", "code": "349", "vatCode": "C",
+        "note": "Printed 2,35, read 2,39. Seven prices are one digit away from making up the 4 cents, so none is corrected."},
       {"name": "CATISFACTION SALMONE GR", "price": "3,99"},
       {"name": "NATU' GATTO POLLO GR", "price": "0,99"},
       {"name": "NATU' GATTO POLLO GR", "price": "0,99"},
       {"name": "GRAN CEREALE CIOC. MB GR", "price": "1,60"}
     ],
     "total": "17,68",
+    "consistent": false,
     "vatNumber": "07071700152",
     "note": "The large total was read as '1768'; the payment lines give 17,68."
   },

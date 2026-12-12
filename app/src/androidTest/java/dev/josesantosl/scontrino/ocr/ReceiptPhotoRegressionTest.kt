@@ -216,6 +216,8 @@ class ReceiptPhotoRegressionTest {
         /** Fields (total, date, tax number) given in "expected". */
         val fieldsExpected: Int,
         val details: String,
+        /** Prices the parser changed, by outcome: [FIXED], [BROKE] or [UNCLEAR]. */
+        val corrections: Map<String, Int> = emptyMap(),
     ) {
         fun summary(): String =
             "items $items/$count, names $names/$count, prices $prices/$count, extra $extra, " +
@@ -240,9 +242,23 @@ class ReceiptPhotoRegressionTest {
 
                 val missing = wanted.minusEach(read)
                 val unexpected = read.minusEach(wanted)
+                val corrected = parsed.items.mapNotNull { item ->
+                    val readCents = item.correctedFromCents ?: return@mapNotNull null
+                    val name = normalize(item.name)
+                    val printed = wanted.filter { it.first == name }.map { it.second }
+                    val prices = printed.ifEmpty { wanted.map { it.second } }
+                    val outcome = when {
+                        item.priceCents in prices && readCents !in prices -> FIXED
+                        readCents in prices && item.priceCents !in prices -> BROKE
+                        else -> UNCLEAR
+                    }
+                    val price = "%d,%02d".format(item.priceCents / 100, item.priceCents % 100)
+                    outcome to "${Pair(name, readCents).show()} -> $price $outcome"
+                }
                 val details = buildString {
                     if (missing.isNotEmpty()) append("  not read: ${missing.joinToString { it.show() }}\n")
                     if (unexpected.isNotEmpty()) append("  read instead: ${unexpected.joinToString { it.show() }}\n")
+                    if (corrected.isNotEmpty()) append("  corrected: ${corrected.joinToString { it.second }}\n")
                 }.trimEnd()
 
                 val fields = buildSet {
@@ -259,8 +275,18 @@ class ReceiptPhotoRegressionTest {
                     count = wanted.size,
                     fieldsExpected = listOf("total", "date", "vatNumber").count { expected.has(it) },
                     details = details,
+                    corrections = corrected.groupingBy { it.first }.eachCount(),
                 )
             }
+
+            /**
+             * Outcomes of a corrected price, against what is printed (the item of that name,
+             * or any item if the name was misread): the read price was wrong and the new one
+             * is right; the read one was right; neither is.
+             */
+            const val FIXED = "fixed"
+            const val BROKE = "BROKE"
+            const val UNCLEAR = "unclear"
 
             // The name is an argument, not part of the format: names hold '%' ("CORNY 0% CHOCOLEC").
             private fun Pair<String, Long>.show() = "\"%s\" %d,%02d".format(first, second / 100, second % 100)
@@ -281,7 +307,9 @@ class ReceiptPhotoRegressionTest {
             return "$label: items ${scores.sumOf { it.items }}/$count, names ${scores.sumOf { it.names }}/$count, " +
                 "prices ${scores.sumOf { it.prices }}/$count, extra ${scores.sumOf { it.extra }}, " +
                 "fields ${scores.sumOf { it.fieldsRight.size }}/${scores.sumOf { it.fieldsExpected }}, " +
-                "points ${scores.sumOf { it.points }}"
+                "points ${scores.sumOf { it.points }}; corrected prices: " +
+                listOf(Score.FIXED, Score.BROKE, Score.UNCLEAR)
+                    .joinToString { outcome -> "${scores.sumOf { it.corrections[outcome] ?: 0 }} $outcome" }
         }
 
         /** Where the variant reads better or worse than the default, by points. */

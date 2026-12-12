@@ -165,6 +165,33 @@ object ReceiptDraftBuilder {
     }
 
     /**
+     * Where several prices could be the misread one ([ParsedReceipt.priceCandidates]),
+     * corrects the one whose correction gives the price of that product's last purchase
+     * in this store ([history]), when it is the only such one and its price as read is
+     * not that one: "FARINATA 2,39" bought at 2,35 last time. Otherwise [parsed] as is.
+     * Names are matched to the user's [products] as in [build].
+     */
+    fun withHistoryPrices(parsed: ParsedReceipt, products: List<Product>, history: PurchaseHistory): ParsedReceipt {
+        if (parsed.priceCandidates.isEmpty()) return parsed
+        val matcher = ProductNameMatcher.Index(products)
+        val date = parsed.date?.let { utcMidnight(it.year, it.month, it.day) }
+        val confirmed = parsed.priceCandidates.filter { (index, cents) ->
+            val item = parsed.items[index]
+            val name = matcher.match(item.name)?.name ?: item.name
+            val last = history.lastPurchase(name, date) ?: return@filter false
+            // History keeps the price of one unit, after discounts, as the draft does.
+            fun isLast(lineCents: Long) =
+                Math.round(last.price * 100 * item.quantity) == lineCents - item.discountCents
+            isLast(cents) && !isLast(item.priceCents)
+        }
+        val (index, cents) = confirmed.entries.singleOrNull() ?: return parsed
+        return parsed.copy(
+            items = parsed.items.toMutableList().also { it[index] = it[index].corrected(cents) },
+            priceCandidates = emptyMap(),
+        )
+    }
+
+    /**
      * Fills the weight of the items that were bought before in the draft's store with the
      * same name and price (most receipts don't print weights). [history] is that store's.
      */

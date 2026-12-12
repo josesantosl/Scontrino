@@ -523,8 +523,9 @@ class ReceiptParserTest {
     }
 
     @Test
-    fun `among several possible corrections the least confident read wins`() {
-        // 4 cents too many: 2,99 → 2,95 or 2,39 → 2,35 are both one digit away.
+    fun `no correction when several prices could be the misread one`() {
+        // 4 cents too many: 2,99 → 2,95 or 2,39 → 2,35 are both one digit away, and the
+        // least confident read is not always the misread one (Kikkoman 3,99 vs wafer 1,79).
         val parsed = ReceiptParser.parse(
             listOf(
                 row("ACQUA", "2,99@92"),
@@ -532,7 +533,21 @@ class ReceiptParserTest {
                 row("TOTALE", "5,34"),
             )
         )
-        assertEquals(listOf(299L, 235L), parsed.items.map { it.priceCents })
+        assertEquals(listOf(299L, 239L), parsed.items.map { it.priceCents })
+        assertFalse(parsed.isConsistent)
+    }
+
+    @Test
+    fun `no correction when a row with an amount was left out of the items`() {
+        // Two bags not read as items: some price one digit away from 1,00 more is a coincidence.
+        val parsed = ReceiptParser.parse(
+            listOf(
+                row("TIRAS BACON", "1,87"),
+                row("| ,12", "0,12@20"),
+                row("TOT", "2,87"),
+            )
+        )
+        assertNull(parsed.items.firstOrNull { it.correctedFromCents != null })
     }
 
     @Test

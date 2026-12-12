@@ -76,8 +76,9 @@ class ReceiptDraftBuilderTest {
         assertEquals(4, contRows.size)
         assertEquals(1, ReceiptLineCrops.runs(contRows).size)
 
-        // The items still add up to the total paid.
-        assertEquals(17.68, draft.items.sumOf { it.price * it.quantity }, 1e-9)
+        // The items add up to the total paid but for FARINATA, read 2,39 for 2,35: several
+        // prices are one digit away from making up those 4 cents, so none is changed.
+        assertEquals(17.72, draft.items.sumOf { it.price * it.quantity }, 1e-9)
     }
 
     @Test
@@ -146,7 +147,7 @@ class ReceiptDraftBuilderTest {
 
         val item = draft.items.single { it.name == "Farinata" }
         assertEquals(6, item.categoryId)
-        assertEquals(2.35, item.price, 1e-9)
+        assertEquals(2.39, item.price, 1e-9)
     }
 
     @Test
@@ -245,5 +246,42 @@ class ReceiptDraftBuilderTest {
         assertEquals(1.0, items[0].weight)
         assertNull(items[1].weight) // different price: no guess
         assertEquals(400.0, items[2].weight) // already known: kept
+    }
+
+    private fun bennet() = ReceiptParser.parse(
+        ReceiptRowBuilder.build(OcrFixtures.words("bennet-torino-san-paolo-lines"), useEngineLines = true)
+    )
+
+    @Test
+    fun `the price history tells which of several prices was misread`() {
+        // FARINATA printed 2,35 and read 2,39: seven prices are one digit away from the 4 cents.
+        val parsed = bennet()
+        assertTrue(parsed.priceCandidates.size > 1)
+        val history = PurchaseHistory(listOf(PastPurchase("Farinata", price = 2.35, weight = null, date = 100L)))
+
+        val checked = ReceiptDraftBuilder.withHistoryPrices(parsed, products = emptyList(), history)
+
+        val farinata = checked.items.single { it.name == "FARINATA" }
+        assertEquals(235L, farinata.priceCents)
+        assertEquals(239L, farinata.correctedFromCents)
+        assertTrue(checked.isConsistent)
+        assertEquals(1, checked.items.count { it.correctedFromCents != null })
+    }
+
+    @Test
+    fun `no history correction when the price as read is the last one, or two candidates fit`() {
+        val parsed = bennet()
+        // Bought at 2,39 last time: the reading agrees with it, so it is not the misread one.
+        val same = PurchaseHistory(listOf(PastPurchase("FARINATA", price = 2.39, weight = null, date = 100L)))
+        assertEquals(parsed, ReceiptDraftBuilder.withHistoryPrices(parsed, emptyList(), same))
+
+        // Two candidates both fit their last price: not clear which one.
+        val both = PurchaseHistory(
+            listOf(
+                PastPurchase("FARINATA", price = 2.35, weight = null, date = 100L),
+                PastPurchase("PIZZA POMODORISSIM", price = 1.80, weight = null, date = 100L),
+            )
+        )
+        assertEquals(parsed, ReceiptDraftBuilder.withHistoryPrices(parsed, emptyList(), both))
     }
 }

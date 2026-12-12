@@ -142,15 +142,19 @@ class ReceiptViewModel(
     /**
      * Builds the prefilled data for the new receipt screen from a receipt read by
      * OCR, using the stores, products and categories already loaded. If the store is
-     * recognised, weights are taken from earlier purchases there at the same price.
+     * recognised, its earlier purchases tell which price was misread where several could
+     * be, and give the weights of items bought there at the same price.
      */
     suspend fun createDraft(parsed: ParsedReceipt): ReceiptDraft {
-        val draft = ReceiptDraftBuilder.build(
-            parsed, _stores.value, _products.value, _categories.value, knownStores = storeCatalog(),
+        val knownStores = storeCatalog()
+        fun build(receipt: ParsedReceipt) = ReceiptDraftBuilder.build(
+            receipt, _stores.value, _products.value, _categories.value, knownStores = knownStores,
         )
+        val draft = build(parsed)
         if (draft.storeName.isBlank()) return draft
         val history = PurchaseHistory(itemRepository.getPurchasesInStore(draft.storeName, excludeReceiptId = -1))
-        return ReceiptDraftBuilder.withKnownWeights(draft, history)
+        val checked = ReceiptDraftBuilder.withHistoryPrices(parsed, _products.value, history)
+        return ReceiptDraftBuilder.withKnownWeights(if (checked === parsed) draft else build(checked), history)
     }
 
     /**

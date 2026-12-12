@@ -7,8 +7,8 @@
       {"name": "MINESTRONE KNORR VER", "price": "2,89"},
       {"name": "BEVANDA SOIA CRAI BI", "price": "2,45", "note": "Printed 2,15, read with high confidence, so the sum check corrects another price."},
       {"name": "SALSA DI SOIA CRAI 1", "price": "2,19"},
-      {"name": "WHISKAS TEMPTATIONS", "price": "1,69", "correctedFrom": "1,99",
-        "note": "Printed and read 1,99 ('1,99L', the VAT letter glued on; a '-' speck before it). WRONG correction: the 2,15 read 2,45 leaves the items 0,30 over the total, and among the many prices one character away from fitting it this one is the least confident read."},
+      {"name": "WHISKAS TEMPTATIONS", "price": "1,99",
+        "note": "Printed and read 1,99 ('1,99L', the VAT letter glued on; a '-' speck before it). The 2,15 read 2,45 leaves the items 0,30 over the total; many prices are one character away from fitting it (this one 1,99 → 1,69), so none is corrected."},
       {"name": "X SNACK CATISFACTION", "price": "1,49", "note": "The leading '*' read '|X'."},
       {"name": "SNACK LIQUIDO FELIX", "price": "2,49"},
       {"name": "WAFER CRAI NOCCIOLA", "price": "1,29"},
@@ -19,6 +19,7 @@
       {"name": "SEITAN CRAI 200G", "price": "2,49", "note": "Specks '| =' as the row's first segment; 200G read 2006."}
     ],
     "total": "29,33",
+    "consistent": false,
     "date": null,
     "vatNumber": "10900810010",
     "note": "The large '29,33' read '18,3': the payment lines give the total. Date read '08/42/26 14:19'."

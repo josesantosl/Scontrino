@@ -354,10 +354,14 @@ object ReceiptParser {
         val paid = totalCandidates(rows, upper, from = end, includeSubtotals = false, skip = vatTable?.first)
         val tax = addedTax(itemsTotal, paid, taxAmounts(rows, upper, from = end))
         val total = if (tax != null) itemsTotal + tax else chooseTotal(totals, itemsTotal, vatTable?.second)
-        val checkedItems = if (total != null && tax == null) correctSingleMisread(items, total) else items
+        val candidates = if (total != null && tax == null) misreadCandidates(items, total, unparsed) else emptyMap()
+        val checkedItems = candidates.entries.singleOrNull()?.let { (index, cents) ->
+            items.toMutableList().also { it[index] = it[index].corrected(cents) }
+        } ?: items
 
         return ParsedReceipt(
             items = checkedItems,
+            priceCandidates = if (candidates.size > 1) candidates else emptyMap(),
             totalCents = total,
             date = ReceiptDateParser.find(rows.map { it.text }, monthFirstDates),
             vatNumber = upper.firstNotNullOfOrNull { line ->
@@ -923,27 +927,29 @@ object ReceiptParser {
     }
 
     /**
-     * If the items do not add up to the total, looks for one price that is a single
-     * character away from the value that would make them add up ("11,99" → "1,99",
-     * "2,39" → "2,35"). Among several candidates, the least confident OCR read wins.
-     * The original value is kept so the review screen can show the correction.
+     * If the items do not add up to the total, the prices that are a single character
+     * away from the value that would make them add up ("11,99" → "1,99", "2,39" →
+     * "2,35"): item index → that value. A single one is corrected, keeping the original
+     * so the review screen can show it; several are left for the price history to tell
+     * apart ("3,99" → "3,95" and "1,79" → "1,75" both make up 4 cents, and the least
+     * confident read is not always the misread one).
+     *
+     * None if a row of the item list with an amount was left out ([unparsed]): then
+     * items are missing, and a price one digit away from making up for them is a
+     * coincidence ("1,87" → "2,87" for two bags and an item not read). The receipt is
+     * then left not adding up, which the review screen shows.
      */
-    private fun correctSingleMisread(items: List<ParsedItem>, total: Long): List<ParsedItem> {
+    private fun misreadCandidates(items: List<ParsedItem>, total: Long, unparsed: List<String>): Map<Int, Long> {
         val difference = items.sumOf { it.netCents } - total
-        if (difference == 0L) return items
-
-        val candidate = items.withIndex()
-            .filter { (_, item) ->
-                val fixed = item.priceCents - difference
+        if (difference == 0L) return emptyMap()
+        val leftOut = unparsed.any { text -> text.split(' ').any { (Amounts.parseCents(it) ?: 0) > 0 } }
+        if (leftOut) return emptyMap()
+        return items.withIndex().mapNotNull { (index, item) ->
+            val fixed = item.priceCents - difference
+            (index to fixed).takeIf {
                 fixed > 0 && editDistance(Amounts.format(item.priceCents), Amounts.format(fixed)) == 1
             }
-            .minByOrNull { (_, item) -> item.priceConfidence }
-            ?: return items
-
-        val (index, item) = candidate
-        return items.toMutableList().also {
-            it[index] = item.copy(priceCents = item.priceCents - difference, correctedFromCents = item.priceCents)
-        }
+        }.toMap()
     }
 
     // endregion
