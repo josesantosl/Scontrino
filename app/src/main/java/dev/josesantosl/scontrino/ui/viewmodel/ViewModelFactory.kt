@@ -1,5 +1,6 @@
 package dev.josesantosl.scontrino.ui.viewmodel
 
+import android.content.res.Resources
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import dev.josesantosl.scontrino.data.backup.BackupManager
@@ -31,6 +32,7 @@ class ViewModelFactory(
                     receiptRepository, storeRepository, productRepository, itemRepository, categoryRepository,
                     currencyProvider = { settingsRepository.currency.value },
                     storeCatalog = storeCatalog::stores,
+                    systemRegion = { Resources.getSystem().configuration.locales[0]?.country.orEmpty() },
                 )
             modelClass.isAssignableFrom(WalletViewModel::class.java) ->
                 WalletViewModel(loyaltyCardRepository, storeRepository, settingsRepository, storeCatalog::stores)

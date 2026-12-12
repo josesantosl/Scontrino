@@ -19,7 +19,16 @@ data class KnownStore(
     val vatNumbers: List<String>,
     /** Where it has shops (ISO 3166 codes): its name is suggested early there. */
     val countries: List<String> = emptyList(),
-)
+    /**
+     * Brand colour in countries where the same name is another company's (Coop in Italy and
+     * in Switzerland); [color] elsewhere.
+     */
+    val countryColors: Map<String, Long> = emptyMap(),
+) {
+    /** The brand colour in [region] (null = unknown), see [SuggestionRegion]. */
+    fun colorIn(region: Set<String>?): Long? =
+        region?.firstNotNullOfOrNull { countryColors[it] } ?: color
+}
 
 /**
  * Well-known chains of the countries the app targets, all of them in every install (no
@@ -54,6 +63,9 @@ class StoreCatalog(private val readJson: () -> String) {
                     color = store.optString("color").takeIf { it.isNotEmpty() }?.let(::parseColor),
                     vatNumbers = store.strings("vatNumbers"),
                     countries = store.strings("countries"),
+                    countryColors = store.optJSONObject("countryColors")?.let { colors ->
+                        colors.keys().asSequence().associateWith { parseColor(colors.getString(it)) }
+                    }.orEmpty(),
                 )
             }
         }

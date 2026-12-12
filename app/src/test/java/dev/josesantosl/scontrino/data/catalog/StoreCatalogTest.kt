@@ -39,7 +39,16 @@ class StoreCatalogTest {
     @Test
     fun `colours are opaque`() {
         assertEquals(0xFF0050AAL, bundled.single { it.name == "Lidl" }.color)
-        assertTrue(bundled.mapNotNull { it.color }.all { it ushr 24 == 0xFFL })
+        assertTrue((bundled.mapNotNull { it.color } + bundled.flatMap { it.countryColors.values }).all { it ushr 24 == 0xFFL })
+    }
+
+    @Test
+    fun `a chain named alike in two countries takes the colour of the user's region`() {
+        val coop = bundled.single { it.name == "Coop" }
+        assertEquals(0xFFFF5404L, coop.colorIn(setOf("CH")))
+        assertEquals(0xFFE30613L, coop.colorIn(setOf("IT")))
+        assertEquals(0xFFE30613L, coop.colorIn(null))
+        assertEquals(coop.countryColors.keys, coop.countryColors.keys.filterTo(HashSet()) { it in coop.countries })
     }
 
     @Test

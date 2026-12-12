@@ -3,6 +3,7 @@ package dev.josesantosl.scontrino.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.josesantosl.scontrino.data.catalog.KnownStore
+import dev.josesantosl.scontrino.data.catalog.SuggestionRegion
 import dev.josesantosl.scontrino.data.model.Item
 import dev.josesantosl.scontrino.data.model.Product
 import dev.josesantosl.scontrino.data.model.Receipt
@@ -37,6 +38,8 @@ class ReceiptViewModel(
     private val currencyProvider: () -> String = { "EUR" },
     /** Bundled chains (StoreCatalog): store name suggestions and scanned tax ids. */
     private val storeCatalog: suspend () -> List<KnownStore> = { emptyList() },
+    /** The system's region (ISO 3166), for the brand colour of chains named alike in two countries. */
+    private val systemRegion: () -> String = { "" },
 ) : ViewModel() {
 
     private val _knownStores = MutableStateFlow<List<KnownStore>>(emptyList())
@@ -217,7 +220,11 @@ class ReceiptViewModel(
         val trimmed = name.trim()
         storeRepository.search(trimmed).firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
             ?.let { return it }
-        val color = storeCatalog().firstOrNull { it.name.equals(trimmed, ignoreCase = true) }?.color
+        val catalog = storeCatalog()
+        val color = catalog.firstOrNull { it.name.equals(trimmed, ignoreCase = true) }?.let { chain ->
+            if (chain.countryColors.isEmpty()) chain.color
+            else chain.colorIn(SuggestionRegion.of(storeRepository.getAll(), catalog, systemRegion(), currencyProvider()))
+        }
         val store = Store(name = trimmed, color = color)
         return store.copy(id = storeRepository.insert(store).toInt())
     }

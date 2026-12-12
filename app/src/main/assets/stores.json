@@ -1,7 +1,7 @@
 {
   "stores": [
-    {"name": "Lidl", "color": "#0050AA", "countries": ["IT", "ES", "FR", "DE", "GB", "US", "PT"], "vatNumbers": ["02275030233"]},
-    {"name": "Aldi", "countries": ["IT", "ES", "FR", "DE", "GB", "US", "PT"]},
+    {"name": "Lidl", "color": "#0050AA", "countries": ["IT", "ES", "FR", "DE", "GB", "US", "PT", "CH"], "vatNumbers": ["02275030233"]},
+    {"name": "Aldi", "countries": ["IT", "ES", "FR", "DE", "GB", "US", "PT", "CH"]},
     {"name": "Carrefour", "color": "#004E9F", "countries": ["IT", "ES", "FR"], "vatNumbers": ["02924950963"]},
     {"name": "Auchan", "color": "#E2001A", "countries": ["FR", "PT"]},
     {"name": "Intermarché", "color": "#E2001A", "countries": ["FR", "PT"]},
@@ -9,7 +9,7 @@
     {"name": "Penny", "color": "#CD1414", "countries": ["IT", "DE"]},
 
     {"name": "Conad", "countries": ["IT"]},
-    {"name": "Coop", "color": "#E30613", "countries": ["IT"]},
+    {"name": "Coop", "color": "#E30613", "countryColors": {"CH": "#FF5404"}, "countries": ["IT", "CH"]},
     {"name": "Esselunga", "countries": ["IT"]},
     {"name": "Eurospin", "countries": ["IT"]},
     {"name": "Crai", "countries": ["IT"]},
@@ -48,6 +48,12 @@
 
     {"name": "Continente", "color": "#E2001A", "countries": ["PT"]},
     {"name": "Pingo Doce", "color": "#6CB33F", "countries": ["PT"]},
+
+    {"name": "Migros", "color": "#F5821F", "countries": ["CH"]},
+    {"name": "Migrolino", "color": "#EE7203", "countries": ["CH"]},
+    {"name": "Denner", "color": "#E4332B", "countries": ["CH"]},
+    {"name": "Volg", "color": "#104680", "countries": ["CH"]},
+    {"name": "Landi", "countries": ["CH"]},
 
     {"name": "Supermaxi", "color": "#E2001A", "countries": ["EC"]},
     {"name": "Megamaxi", "color": "#E2001A", "countries": ["EC"]},

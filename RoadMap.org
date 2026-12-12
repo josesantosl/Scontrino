@@ -283,7 +283,12 @@ user's stores, which still start empty.
   scanned receipts, then the system region only if your currency agrees with
   it. Otherwise unknown, and every chain waits for the 4th letter.
 - Colours: a chain's store gets its brand colour when it is first saved, from a
-  receipt or a card. A colour you picked is never replaced.
+  receipt or a card. A colour you picked is never replaced. Where one name is
+  two companies (Coop in Italy and in Switzerland), your region's colour wins.
+  Colours are read from the logos' SVG files on Wikimedia Commons where there
+  is one.
+- Switzerland: Migros, Migrolino, Coop, Denner, Volg and Landi; Lidl and Aldi
+  too.
 - Scanning: a receipt whose tax id belongs to a chain is prefilled with its
   name, only when none of your stores matches. Never by name: "Dia" or "Coop"
   would match ordinary words. Tax ids only from real receipts, since franchised

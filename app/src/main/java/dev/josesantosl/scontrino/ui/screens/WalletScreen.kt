@@ -570,7 +570,7 @@ fun CardDialog(
                                         // The user's own colour first, else the chain's brand colour.
                                         val color = availableStores
                                             .firstOrNull { it.name.equals(suggestion, ignoreCase = true) }?.color
-                                            ?: knownStores.firstOrNull { it.name == suggestion }?.color
+                                            ?: knownStores.firstOrNull { it.name == suggestion }?.colorIn(region)
                                         if (color != null) selectedColor = color
                                     }
                                 )
